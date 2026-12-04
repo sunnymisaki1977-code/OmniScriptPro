@@ -8,19 +8,49 @@ import { NextResponse } from "next/server";
 function loadAccessCodes(): Record<string, string> {
   const raw = process.env.AUTH_ACCESS_CODES;
   if (!raw) return {};
+
+  let cleaned = raw.trim();
+  // 容錯：移除在 Vercel UI 貼上時可能誤帶的外層單引號或雙引號
+  if (
+    (cleaned.startsWith("'") && cleaned.endsWith("'")) ||
+    (cleaned.startsWith('"') && cleaned.endsWith('"'))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+  // 容錯：若帶有跳脫雙引號 (例如 {\"A\":\"b\"})，先還原
+  if (cleaned.includes('\\"')) {
+    cleaned = cleaned.replace(/\\"/g, '"');
+  }
+
   try {
-    const parsed = JSON.parse(raw);
-    const normalized: Record<string, string> = {};
-    for (const [key, value] of Object.entries(parsed)) {
-      if (typeof value === 'string') {
-        normalized[key.trim().toUpperCase()] = value;
+    const parsed = JSON.parse(cleaned);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const normalized: Record<string, string> = {};
+      for (const [key, value] of Object.entries(parsed)) {
+        if (typeof value === 'string') {
+          normalized[key.trim().toUpperCase()] = value.trim();
+        }
+      }
+      return normalized;
+    }
+  } catch {
+    // 若非 JSON，嘗試相容 KEY:theme,KEY2:theme2 格式
+    const fallback: Record<string, string> = {};
+    for (const pair of cleaned.split(',')) {
+      const idx = pair.indexOf(':');
+      if (idx > 0) {
+        const k = pair.slice(0, idx).trim().replace(/^["']|["']$/g, '').toUpperCase();
+        const v = pair.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+        if (k && v) fallback[k] = v;
       }
     }
-    return normalized;
-  } catch {
-    console.error('Invalid AUTH_ACCESS_CODES JSON format');
-    return {};
+    if (Object.keys(fallback).length > 0) {
+      return fallback;
+    }
+    console.error(`Invalid AUTH_ACCESS_CODES format (length=${raw.length})`);
   }
+
+  return {};
 }
 
 function loadMasterCodes(): string[] {
