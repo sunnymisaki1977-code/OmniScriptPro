@@ -262,7 +262,7 @@ export const AUDIENCE_THEMES = {
   proposal: {
     id: 'proposal',
     ambientGlow: 'bg-emerald-500',
-    title: '商務簡報',
+    title: '商務論文',
     subtitle: 'Emerald Green 翡翠綠',
     desc: '清晰專業的翡翠綠色調。專為全領域知識萃取與提案文案設計。',
     gradient: 'from-[#10B981] to-[#059669]',
@@ -431,11 +431,11 @@ export const THEME_STEPS = {
   fintech: [
     { id: 1, name: '核心企劃知識', icon: 'Database', category: 'Research', desc: '針對財經主題進行定義釐清、歷史數據比對與市場影響評估', type: "text", dependsOn: ["theme"] },
     { id: 2, name: '主軸腳本文案', icon: 'FileText', category: 'Content', desc: '根據總經背景，產出 8 分鐘的長影片文案與程式化輸出。', type: "text", dependsOn: ["theme", "step1"] },
-    { id: 3, name: '影音 SEO 標題優化', icon: 'Search', category: 'Optimization', desc: '生成高點擊財經標題、標籤與說明欄內容。', type: "text", dependsOn: ["theme", "step2"] },
-    { id: 4, name: '擴散式影音文案', icon: 'Video', category: 'Content', desc: '產出 60 秒內的精簡財經爆款短影片文案。', type: "text", dependsOn: ["theme", "step1"] },
+    { id: 3, name: 'SEO 標題優化', icon: 'Search', category: 'Optimization', desc: '生成高點擊財經標題、標籤與說明欄內容。', type: "text", dependsOn: ["theme", "step2"] },
+    { id: 4, name: '擴散式文案', icon: 'Video', category: 'Content', desc: '產出 60 秒內的精簡財經爆款短影片文案。', type: "text", dependsOn: ["theme", "step1"] },
     { id: 5, name: '擴散式 SEO 標籤優化', icon: 'Search', category: 'Optimization', desc: '生成短影片標題與標籤。', type: "text", dependsOn: ["theme", "step4"] },
-    { id: 6, name: '影音點擊率 (CTR) 圖像', icon: 'ImageIcon', category: 'Visuals', desc: '生成 16:9 YouTube 縮圖文案與 FinTech 風格繪圖指令。', type: "code", language: "markdown", dependsOn: ["theme", "step3"], aspectRatio: "16:9" },
-    { id: 7, name: '擴散式影音吸睛圖像', icon: 'ImageIcon', category: 'Visuals', desc: '生成 9:16 短影音縮圖文案與 FinTech 風格繪圖指令。', type: "code", language: "markdown", dependsOn: ["theme", "step5"], aspectRatio: "9:16" },
+    { id: 6, name: '擊率 (CTR) 圖像', icon: 'ImageIcon', category: 'Visuals', desc: '生成 16:9 YouTube 縮圖文案與 FinTech 風格繪圖指令。', type: "code", language: "markdown", dependsOn: ["theme", "step3"], aspectRatio: "16:9" },
+    { id: 7, name: '擴散式吸睛圖像', icon: 'ImageIcon', category: 'Visuals', desc: '生成 9:16 短影音縮圖文案與 FinTech 風格繪圖指令。', type: "code", language: "markdown", dependsOn: ["theme", "step5"], aspectRatio: "9:16" },
     { id: 8, name: '風格化情境視覺', icon: 'ImageIcon', category: 'Visuals', desc: '生成 16:9 財經意象行銷海報。', type: "code", language: "markdown", dependsOn: ["theme"], aspectRatio: "16:9" },
     { id: 9, name: 'Suno AI 情緒配樂', icon: 'Music', category: 'Audio', desc: '生成符合市場氛圍的音樂指令。', type: "code", language: "markdown", dependsOn: ["theme", "step1"] },
     { id: 10, name: '全平台社群推播文案', icon: 'Facebook', category: 'Distribution', desc: '一鍵生成數據圖卡提示詞與財經社群正文', type: "social", language: "markdown", dependsOn: ["theme", "step1"] }
@@ -455,11 +455,11 @@ export const THEME_STEPS = {
   proposal: [
     { id: 1, name: '核心企劃知識', icon: 'Database', category: 'Research', desc: '接收使用者輸入的文章，自動判斷領域並萃取結構化知識底稿', type: 'text', dependsOn: ['theme'] },
     { id: 2, name: '主軸腳本文案', icon: 'FileText', category: 'Content', desc: '根據文章內容動態判斷敘事風格，產出 8 分鐘長影片腳本', type: 'text', dependsOn: ['theme', 'step1'] },
-    { id: 3, name: '影音 SEO 標題優化', icon: 'Search', category: 'Optimization', desc: '動態適應各類文章，生成高點擊標題與說明', type: 'text', dependsOn: ['theme', 'step2'] },
-    { id: 4, name: '擴散式短影音文案', icon: 'Video', category: 'Content', desc: '萃取文章最精華片段，產出 180 秒極快節奏爆款短片腳本', type: 'text', dependsOn: ['theme', 'step2'] },
+    { id: 3, name: 'SEO 標題優化', icon: 'Search', category: 'Optimization', desc: '動態適應各類文章，生成高點擊標題與說明', type: 'text', dependsOn: ['theme', 'step2'] },
+    { id: 4, name: '擴散式文案', icon: 'Video', category: 'Content', desc: '萃取文章最精華片段，產出 180 秒極快節奏爆款短片腳本', type: 'text', dependsOn: ['theme', 'step2'] },
     { id: 5, name: '擴散式 SEO 標籤優化', icon: 'Search', category: 'Optimization', desc: '生成短影片封面字卡與標籤', type: 'text', dependsOn: ['theme', 'step4'] },
-    { id: 6, name: '影音點擊率 (CTR) 圖像', icon: 'ImageIcon', category: 'Visuals', desc: '自動判斷文章視覺，生成 16:9 YouTube 縮圖繪圖指令', type: 'code', language: 'markdown', dependsOn: ['theme', 'step2'], aspectRatio: '16:9' },
-    { id: 7, name: '擴散式影音吸睛圖像', icon: 'ImageIcon', category: 'Visuals', desc: '自動判斷文章視覺風格，生成 9:16 短影音縮圖繪圖指令', type: 'code', language: 'markdown', dependsOn: ['theme', 'step4'], aspectRatio: '9:16' },
+    { id: 6, name: '點擊率 (CTR) 圖像', icon: 'ImageIcon', category: 'Visuals', desc: '自動判斷文章視覺，生成 16:9 YouTube 縮圖繪圖指令', type: 'code', language: 'markdown', dependsOn: ['theme', 'step2'], aspectRatio: '16:9' },
+    { id: 7, name: '擴散式吸睛圖像', icon: 'ImageIcon', category: 'Visuals', desc: '自動判斷文章視覺風格，生成 9:16 短影音縮圖繪圖指令', type: 'code', language: 'markdown', dependsOn: ['theme', 'step4'], aspectRatio: '9:16' },
     { id: 8, name: '風格化情境視覺', icon: 'ImageIcon', category: 'Visuals', desc: '自動判斷文章視覺，生成 16:9 情境視覺海報', type: 'code', language: 'markdown', dependsOn: ['theme', 'step2'], aspectRatio: '16:9' },
     { id: 9, name: 'Suno AI 情緒配樂', icon: 'Music', category: 'Audio', desc: '動態分析文章情緒起伏，生成 3 組 Suno AI 音樂指令', type: 'code', language: 'markdown', dependsOn: ['theme', 'step2'] },
     { id: 10, name: '全平台社群推播文案', icon: 'Facebook', category: 'Distribution', desc: '一鍵生成多風格圖卡提示詞與社群正文', type: 'social', language: 'markdown', dependsOn: ['theme', 'step1'] }
