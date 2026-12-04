@@ -4275,16 +4275,16 @@ const handleLogin = async (e: React.FormEvent) => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium text-slate-600">
                           {[
                             { label: '📈 FinTech 財經知識・AI 解析', code: 'fintech2026', showCode: false, enabled: true },
-                            { label: '🎓 EdTech 知識賦能', code: 'edtech2026', showCode: true, enabled: true },
-                            { label: '💼 企劃文案・論文', code: 'proposal2026', showCode: true, enabled: true },
-                            { label: '🏛️ 民俗信仰・文化傳承', code: 'culture2026', showCode: true, enabled: false },
-                            { label: '💄 美妝保養・悅己美學', code: 'beauty2026', showCode: true, enabled: false },
-                            { label: '✈️ 旅遊生活・世界漫遊', code: 'travel2026', showCode: true, enabled: false },
-                            { label: '🍳 美食料理・風味探索', code: 'food2026', showCode: true, enabled: false },
-                            { label: '🐾 寵物照護・幸福陪伴', code: 'pet2026', showCode: true, enabled: false },
-                            { label: '📖 文化轉譯・銘印說書', code: 'story2026', showCode: true, enabled: false },
-                            { label: '🧚 文化轉譯・銘印童話', code: 'fairytales2026', showCode: true, enabled: false },
-                            { label: '🏆 黑客松競賽企劃', code: 'competition2026', showCode: true, enabled: false },
+                            { label: '💼 商務・論文', code: 'proposal2026', showCode: false, enabled: true },
+                            { label: '🎓 EdTech 知識賦能', code: '未開放', showCode: true, enabled: false },
+                            { label: '🏛️ 民俗信仰・文化傳承', code: '未開放', showCode: true, enabled: false },
+                            { label: '💄 美妝保養・悅己美學', code: '未開放', showCode: true, enabled: false },
+                            { label: '✈️ 旅遊生活・世界漫遊', code: '未開放', showCode: true, enabled: false },
+                            { label: '🍳 美食料理・風味探索', code: '未開放', showCode: true, enabled: false },
+                            { label: '🐾 寵物照護・幸福陪伴', code: '未開放', showCode: true, enabled: false },
+                            { label: '📖 文化轉譯・銘印說書', code: '未開放', showCode: true, enabled: false },
+                            { label: '🧚 文化轉譯・銘印童話', code: '未開放', showCode: true, enabled: false },
+                            { label: '🏆 黑客松競賽企劃', code: '未開放', showCode: true, enabled: false },
                           ].map((item) => (
                             <div
                               key={item.code}
