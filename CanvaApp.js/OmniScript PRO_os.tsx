@@ -4082,19 +4082,20 @@ const handleLogin = async (e: React.FormEvent) => {
               { id: 'Extreme', icon: BookOpen, label: '極速影片中心' }
             ].map((tab) => {
               const isActive = activeTab === tab.id;
+              const isTabEnabled = isAuthenticated && (isGlobalMaster || tab.id === 'creation');
               return (
                 <div key={tab.id} className="space-y-1.5">
                   <button 
-                    disabled={!isAuthenticated}
+                    disabled={!isTabEnabled}
                     onClick={() => {
-                      if (!isAuthenticated) return;
+                      if (!isTabEnabled) return;
                       if (tab.id === 'creation' && stepContents[1] && stepContents[1].length > 10) {
                         setViewState('workspace');
                       }
                       setActiveTab(tab.id);
                     }}
                     className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-xs transition-all text-left border relative ${
-                      !isAuthenticated
+                      !isTabEnabled
                         ? (isActive
                             ? `${curTheme.bgActive} ${curTheme.textActive} ${curTheme.borderActive} cursor-not-allowed opacity-80`
                             : 'text-[#64748B] border-transparent opacity-45 cursor-not-allowed')
