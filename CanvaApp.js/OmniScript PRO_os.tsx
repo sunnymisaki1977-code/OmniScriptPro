@@ -4085,16 +4085,22 @@ const handleLogin = async (e: React.FormEvent) => {
               return (
                 <div key={tab.id} className="space-y-1.5">
                   <button 
+                    disabled={!isAuthenticated}
                     onClick={() => {
-                      if (tab.id === 'creation' && isAuthenticated && stepContents[1] && stepContents[1].length > 10) {
+                      if (!isAuthenticated) return;
+                      if (tab.id === 'creation' && stepContents[1] && stepContents[1].length > 10) {
                         setViewState('workspace');
                       }
                       setActiveTab(tab.id);
                     }}
                     className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-xs transition-all text-left border relative ${
-                      isActive 
-                        ? `${curTheme.bgActive} ${curTheme.textActive} ${curTheme.borderActive}` 
-                        : 'text-[#64748B] border-transparent hover:text-[#1E293B] hover:bg-slate-50'
+                      !isAuthenticated
+                        ? (isActive
+                            ? `${curTheme.bgActive} ${curTheme.textActive} ${curTheme.borderActive} cursor-not-allowed opacity-80`
+                            : 'text-[#64748B] border-transparent opacity-45 cursor-not-allowed')
+                        : (isActive 
+                            ? `${curTheme.bgActive} ${curTheme.textActive} ${curTheme.borderActive}` 
+                            : 'text-[#64748B] border-transparent hover:text-[#1E293B] hover:bg-slate-50')
                     }`}
                   >
                     {/* Left indicator active line */}
