@@ -2931,7 +2931,7 @@ export default function App() {
     const map: Record<string, string> = {
       heritage: '民俗信仰', beauty: '美妝保養', travelpreneur: '旅遊生活',
       food: '美食探店', pet: '寵物照護', fintech: '財經知識',
-      story: '銘印說書', 'fairy tales': '銘印童話', proposal: '企劃文案',
+      story: '銘印說書', 'thesis': '論文轉譯', proposal: '商務提案',
       edtech: '教育科技', competition: '競賽企劃'
     };
     return map[themeId] || '財經知識';
@@ -4275,7 +4275,7 @@ const handleLogin = async (e: React.FormEvent) => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium text-slate-600">
                           {[
                             { label: '📈 FinTech 財經知識・AI 解析', code: 'fintech2026', showCode: false, enabled: true },
-                            { label: '💼 商務・論文', code: 'proposal2026', showCode: false, enabled: true },
+                            { label: '💼 商務提案', code: 'proposal2026', showCode: false, enabled: true },
                             { label: '🎓 EdTech 知識賦能', code: '未開放', showCode: true, enabled: false },
                             { label: '🏛️ 民俗信仰・文化傳承', code: '未開放', showCode: true, enabled: false },
                             { label: '💄 美妝保養・悅己美學', code: '未開放', showCode: true, enabled: false },
@@ -4283,7 +4283,7 @@ const handleLogin = async (e: React.FormEvent) => {
                             { label: '🍳 美食料理・風味探索', code: '未開放', showCode: true, enabled: false },
                             { label: '🐾 寵物照護・幸福陪伴', code: '未開放', showCode: true, enabled: false },
                             { label: '📖 文化轉譯・銘印說書', code: '未開放', showCode: true, enabled: false },
-                            { label: '🧚 文化轉譯・銘印童話', code: '未開放', showCode: true, enabled: false },
+                            { label: '🧚 論文轉譯', code: '未開放', showCode: true, enabled: false },
                             { label: '🏆 黑客松競賽企劃', code: '未開放', showCode: true, enabled: false },
                           ].map((item) => (
                             <div
