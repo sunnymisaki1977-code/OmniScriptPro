@@ -434,13 +434,13 @@ export const THEME_STEPS = {
     { id: 3, name: 'SEO 標題優化', icon: 'Search', category: 'Optimization', desc: '生成高點擊財經標題、標籤與說明欄內容。', type: "text", dependsOn: ["theme", "step2"] },
     { id: 4, name: '擴散式文案', icon: 'Video', category: 'Content', desc: '產出 60 秒內的精簡財經爆款短影片文案。', type: "text", dependsOn: ["theme", "step1"] },
     { id: 5, name: '擴散式 SEO 標籤優化', icon: 'Search', category: 'Optimization', desc: '生成短影片標題與標籤。', type: "text", dependsOn: ["theme", "step4"] },
-    { id: 6, name: '擊率 (CTR) 圖像', icon: 'ImageIcon', category: 'Visuals', desc: '生成 16:9 YouTube 縮圖文案與 FinTech 風格繪圖指令。', type: "code", language: "markdown", dependsOn: ["theme", "step3"], aspectRatio: "16:9" },
+    { id: 6, name: '點擊率 (CTR) 圖像', icon: 'ImageIcon', category: 'Visuals', desc: '生成 16:9 YouTube 縮圖文案與 FinTech 風格繪圖指令。', type: "code", language: "markdown", dependsOn: ["theme", "step3"], aspectRatio: "16:9" },
     { id: 7, name: '擴散式吸睛圖像', icon: 'ImageIcon', category: 'Visuals', desc: '生成 9:16 短影音縮圖文案與 FinTech 風格繪圖指令。', type: "code", language: "markdown", dependsOn: ["theme", "step5"], aspectRatio: "9:16" },
     { id: 8, name: '風格化情境視覺', icon: 'ImageIcon', category: 'Visuals', desc: '生成 16:9 財經意象行銷海報。', type: "code", language: "markdown", dependsOn: ["theme"], aspectRatio: "16:9" },
     { id: 9, name: 'Suno AI 情緒配樂', icon: 'Music', category: 'Audio', desc: '生成符合市場氛圍的音樂指令。', type: "code", language: "markdown", dependsOn: ["theme", "step1"] },
     { id: 10, name: '全平台社群推播文案', icon: 'Facebook', category: 'Distribution', desc: '一鍵生成數據圖卡提示詞與財經社群正文', type: "social", language: "markdown", dependsOn: ["theme", "step1"] }
   ],
-  "fairy tales": [
+  "thesis": [
     { id: 1, name: '核心企劃知識', icon: 'Database', category: 'Research', desc: '基於知名著作，撰寫適合兒童聆聽的 1500 字奇幻童話故事', type: 'text', dependsOn: ['theme'] },
     { id: 2, name: '主軸腳本文案', icon: 'FileText', category: 'Content', desc: '根據故事文本，產出兒童繪本風格的動畫配音腳本', type: 'text', dependsOn: ['theme', 'step1'] },
     { id: 3, name: '影音 SEO 標題優化', icon: 'Search', category: 'Optimization', desc: '生成吸引家長與小朋友點擊的親子童話題與說明', type: 'text', dependsOn: ['theme', 'step2'] },
