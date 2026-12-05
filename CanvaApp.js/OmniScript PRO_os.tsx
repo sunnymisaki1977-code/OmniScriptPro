@@ -4237,7 +4237,7 @@ const handleLogin = async (e: React.FormEvent) => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium text-slate-600">
                           {[
                             { label: '📈 FinTech 財經知識・AI 解析', code: 'fintech2026', showCode: false, enabled: true },
-                            { label: '💼 商務提案', code: '未開放', showCode: false, enabled: false },
+                            { label: '💼 商務提案', code: '未開放', showCode: true, enabled: false },
                             { label: '🎓 EdTech 知識賦能', code: '未開放', showCode: true, enabled: false },
                             { label: '🏛️ 民俗信仰・文化傳承', code: '未開放', showCode: true, enabled: false },
                             { label: '💄 美妝保養・悅己美學', code: '未開放', showCode: true, enabled: false },
