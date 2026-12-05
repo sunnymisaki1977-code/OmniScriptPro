@@ -2409,7 +2409,7 @@ export default function App() {
   const getDynamicThemePlaceholder = (themeKey: string) => {
     switch (themeKey) {
       case 'fintech':
-        return "例如：7. AI 宏觀風控與選股決策引擎 (可點擊「📥 匯入昨日持股」自動帶入)";
+        return "點擊「📥 功能鍵」自動帶入)";
       case 'heritage':
       case 'story':
         return "例如：藥師佛琉璃之光：東方醫學信仰與身心解密";
@@ -4395,28 +4395,7 @@ const handleLogin = async (e: React.FormEvent) => {
                             <span>⚡ AI {getThemeLabel(audienceTheme)}快訊雷達 (一鍵抓取)</span>
                           </>
                         )}
-                      </button>
-                      {audienceTheme === 'fintech' && (
-                        <div className="flex items-center gap-2 ml-2">
-                          <button
-                            onClick={() => {
-                              if (!dplanInput.trim()) {
-                                fetch('/api/fintech/latest-datapack')
-                                  .then(r => r.json())
-                                  .then(res => {
-                                    if (res.success && res.data) {
-                                      setDplanInput(JSON.stringify(res.data, null, 2));
-                                    }
-                                  })
-                                  .catch(() => {});
-                              }
-                              setShowDPlanModal(true);
-                            }}
-                            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs shadow hover:scale-105 transition-all cursor-pointer"
-                            title="匯入昨日 D-Plan / DataPack JSON，自動解析持股與現金並整合今日盤前基準"
-                          >
-                            <span>📥 匯入昨日持股</span>
-                          </button>
+      
                           <button
                             onClick={handleFetchBenchmark}
                             disabled={isFetchingBenchmark}
