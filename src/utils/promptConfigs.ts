@@ -2737,12 +2737,7 @@ ${ctx.customContext}` : `1. 隔夜美股四大指數 (DJIA, S&P 500, Nasdaq, SOX
 
 ### 三、 商業模式護城河與競爭格局
 1. [針對主要競爭對手價格戰或市占率消長對應策略的提問]
-2. [針對關鍵技術迭代或轉型瓶頸的實質效益提問]
-
-
-
-
-`;
+2. [針對關鍵技術迭代或轉型瓶頸的實質效益提問]`;
 }
     },
 
@@ -2890,14 +2885,14 @@ ${ctx.step1}
     type: "code",
     language: "markdown",
     dependsOn: ["theme", "step2"],
-    prompt: (ctx: any) => `針對主題「${ctx.step2}」生成 3 組財經 YouTube 縮圖設計 (16:9)。參考：${ctx.step3}
+    prompt: (ctx: any) => `針對主題「${ctx.step2}」生成 3 組財經 YouTube 縮圖設計 (16:9)。
 【格式絕對鎖定指令】：你是一個自動化資料轉換 API。
-請【完全且嚴格】拷貝下方模板。AI Prompt 必須包含：holographic stock charts, neon glowing lines, professional Bloomberg terminal aesthetic, corporate blue and gold accents, data visualization, cinematic lighting, ultra detailed, large bold financial typography.
+請【完全且嚴格】拷貝下方模板。
 
 ### 第一組：[縮圖名稱]
 主標：[震撼財經主標]
 副標：[補充痛點副標]
-中文：[中文 Prompt 畫面描述，如：一隻發光的機械牛衝破紅色下降趨勢線...]
+中文：[畫面描述，大而醒目主標副標設計]
 （請重複輸出第二組、第三組）`
   },
 
@@ -2908,14 +2903,13 @@ ${ctx.step1}
     type: "code",
     language: "markdown",
     dependsOn: ["theme", "step4"],
-    prompt: (ctx: any) => `針對主題「${ctx.step4}」生成 3 組財經短影音縮圖設計 (9:16)。參考：${ctx.step5}
+    prompt: (ctx: any) => `針對主題「${ctx.step4}」生成 3 組財經短影音縮圖設計 (9:16)。
 
 【格式絕對鎖定指令】：你是一個自動化資料轉換 API。
-AI Prompt 必須包含：holographic stock charts, neon glowing lines, professional Bloomberg terminal aesthetic, corporate blue and gold accents, data visualization, cinematic lighting, ultra detailed, large bold financial typography, extreme vertical composition.
 
 ### 第一組：[縮圖名稱]
 高點擊文案：[痛點主標]
-中文：[中文 Prompt 畫面描述]
+中文：[畫面描述]
 （請重複輸出第二組、第三組）`
   },
 
@@ -2927,11 +2921,10 @@ AI Prompt 必須包含：holographic stock charts, neon glowing lines, professio
     language: "markdown",
     dependsOn: ["theme", "step2"],
     prompt: (ctx: any) => `針對「${ctx.step2}」生成 3 組 16:9 財經行銷海報。
-視覺設計包含：holographic stock charts, neon glowing lines, professional Bloomberg terminal aesthetic, corporate blue and gold accents, data visualization, cinematic lighting, cyberpunk finance。需充滿市場博弈與專業數據感。
 
 【格式絕對鎖定指令】：你是一個自動化資料轉換 API。
 ### 第一組：[行銷海報名稱]
-中文：[中文 Prompt 畫面描述，華爾街名言：[與該主題相關的投資大師名言，如巴菲特、索羅斯語錄]]
+中文：[ 畫面描述，大而醒目設計華爾街名言]
 （請重複輸出第二組、第三組）`
   },
 
@@ -2968,22 +2961,42 @@ Suno AI Prompt：[例如：Upbeat synthwave, driving electronic bass, energetic 
     language: "markdown",
     dependsOn: ["theme", "step1"],
     prompt: (ctx: any) => `你現在是首席財經資訊設計總監與社群主編。根據下方的【總經史料】，為主題「${ctx.step1}」打造一組 IG 財經圖卡懶人包。
-史料：${ctx.step1}
+背景資料：${ctx.step1}
 
-### 任務一：生成財經資訊圖卡 Prompt (1:1 或 4:5 構圖)
-請萃取五個【數據亮點】。
 
-請直接輸出：
-AI Prompt (中文):
-以「${ctx.step1}」為核心，採用 professional corporate infographic, Bloomberg terminal aesthetic。生成一套包含 5 個資訊區塊的財經圖表排版。
+請嚴格遵循以下二大任務與格式要求：
+
+---
+### 任務一：生成動態視覺 Prompt (Midjourney / Imagen)
+請從${ctx.step1}萃取五個【蒙太奇資訊】。
+  視覺公式（必須包含）  ：
+畫面必須融合【動態分割構圖（Dynamic Segmented Layout）】、【漫畫跨頁插圖（Comic Book Splash Page with Insets）】與【蒙太奇資訊圖表（Montage Infographic）】三種視覺語言。
+
+### 任務二：撰寫社群發布正文
+使用生動、能引起現代人共鳴的語氣。轉化為 3~5 點易讀的亮點解析。
+
+---
+
+### 🎨 視覺 Prompt
+現在，請嚴格依照以下格式直接輸出（請保留所有 Markdown 符號與中括號內的英文特徵，請用你的創意補齊對應欄位）：
+
+#### 16:9 動態分割構圖提示詞
+**AI Prompt (中文):**
+運用【動態分割構圖（Dynamic Segmented Layout）】以及【跨頁插圖（Comic Book Splash Page with Insets）】組合併接成一張【蒙太奇資訊圖表（Montage Infographic）】。
+
+**主標題：** 《[請填入主標題]》
+
 區塊 1 數據：[填寫亮點1]
 區塊 2 數據：[填寫亮點2]
 區塊 3 數據：[填寫亮點3]
 區塊 4 數據：[填寫亮點4]
 區塊 5 數據：[填寫亮點5]
 
+--ar 16:9 --v 6.0
 
-### 任務二：社群發布正文
+
+
+### 📱 社群發布正文
 [帶有 Emoji 的時事痛點開場白]
 [條列 4 點核心數據解析，用白話文解釋對投資人的影響]
 [互動提問：詢問粉絲對後市的看法]
