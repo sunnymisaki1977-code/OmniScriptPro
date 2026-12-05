@@ -68,58 +68,6 @@ async function ensurePdfJsLoaded(): Promise<any> {
   });
 }
 
-function extractFigureCatalogFromText(text: string): FigureCatalogItem[] {
-  if (!text) return [];
-
-  try {
-    const markerRegex = /\[FIGURE_CATALOG_START\]([\s\S]*?)\[FIGURE_CATALOG_END\]/i;
-    const markerMatch = text.match(markerRegex);
-    let jsonStr = '';
-
-    if (markerMatch && markerMatch[1]) {
-      jsonStr = markerMatch[1].trim();
-    } else {
-      const jsonBlockRegex = /```(?:json)?\s*(\[\s*\{[\s\S]*?"box_2d"[\s\S]*?\}\s*\])\s*```/i;
-      const jsonBlockMatch = text.match(jsonBlockRegex);
-      if (jsonBlockMatch && jsonBlockMatch[1]) {
-        jsonStr = jsonBlockMatch[1].trim();
-      }
-    }
-
-    if (!jsonStr) return [];
-
-    jsonStr = jsonStr.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-
-    const parsed = JSON.parse(jsonStr);
-    if (!Array.isArray(parsed)) return [];
-
-    const catalog: FigureCatalogItem[] = [];
-    for (const item of parsed) {
-      if (!item.id || !item.page || !Array.isArray(item.box_2d) || item.box_2d.length !== 4) {
-        continue;
-      }
-
-      catalog.push({
-        id: String(item.id).trim(),
-        title: String(item.title || item.id).trim(),
-        page: Math.max(1, parseInt(String(item.page), 10) || 1),
-        box_2d: [
-          Math.max(0, Math.min(1000, Number(item.box_2d[0]) || 0)),
-          Math.max(0, Math.min(1000, Number(item.box_2d[1]) || 0)),
-          Math.max(0, Math.min(1000, Number(item.box_2d[2]) || 1000)),
-          Math.max(0, Math.min(1000, Number(item.box_2d[3]) || 1000))
-        ],
-        caption: item.caption ? String(item.caption).trim() : undefined
-      });
-    }
-
-    return catalog;
-  } catch (err) {
-    console.warn('[pdfFigureCropper] 解析圖表目錄 JSON 失敗:', err);
-    return [];
-  }
-}
-
 function base64ToUint8Array(base64: string): Uint8Array {
   const cleanBase64 = base64.replace(/^data:[^;]+;base64,/, '').trim();
   const binaryString = window.atob(cleanBase64);
@@ -3075,11 +3023,27 @@ export default function App() {
     }
   };
 
-  // 📸 原生多模態圖表自動辨識與無損裁切引擎
+  // 📸 原生多模態圖表自動辨識與無損裁切引擎 (座標解析於後端執行，裁切於前端執行)
   const handleAutoCropFigures = async (step1Text: string, docFile: any) => {
     if (!docFile || !docFile.base64 || !step1Text) return;
-    
-    const catalog = extractFigureCatalogFromText(step1Text);
+
+    const parseEndpoint = (typeof window !== 'undefined' && window.location.origin.includes('localhost'))
+      ? '/api/pdf/parse-figures'
+      : 'https://omni-script-pro.vercel.app/api/pdf/parse-figures';
+
+    let catalog: FigureCatalogItem[] = [];
+    try {
+      const parseRes = await fetch(parseEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: step1Text })
+      });
+      const parseData = await parseRes.json();
+      catalog = Array.isArray(parseData?.catalog) ? parseData.catalog : [];
+    } catch (err) {
+      console.warn('[pdfFigureCropper] 呼叫後端解析圖表座標失敗:', err);
+    }
+
     if (!catalog || catalog.length === 0) {
       console.log('[pdfFigureCropper] 未偵測到圖表座標目錄標籤');
       return;
@@ -4273,7 +4237,7 @@ const handleLogin = async (e: React.FormEvent) => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium text-slate-600">
                           {[
                             { label: '📈 FinTech 財經知識・AI 解析', code: 'fintech2026', showCode: false, enabled: true },
-                            { label: '💼 商務提案', code: 'proposal2026', showCode: false, enabled: true },
+                            { label: '💼 商務提案', code: '未開放', showCode: false, enabled: false },
                             { label: '🎓 EdTech 知識賦能', code: '未開放', showCode: true, enabled: false },
                             { label: '🏛️ 民俗信仰・文化傳承', code: '未開放', showCode: true, enabled: false },
                             { label: '💄 美妝保養・悅己美學', code: '未開放', showCode: true, enabled: false },
