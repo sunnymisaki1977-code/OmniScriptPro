@@ -47,12 +47,8 @@ import re
 # 剪映專業版草稿自動注入腳本 (${isJa ? '日文旁白版本' : '中文旁白版本'})
 # ==========================================
 
-JIANYING_DRAFT_BASE = os.environ.get(
-    "JIANYING_DRAFT_DIR",
-    os.path.join(os.path.expanduser("~"), "AppData", "Local", "JianyingPro", "User Data", "Projects", "com.lveditor.draft")
-)
-DRAFT_PATH_JA ="C:/Users/sunny/AppData/Local/JianyingPro/User Data/Projects/com.lveditor.draft/"${draftSubPathJa}"/draft_content.json"
-DRAFT_PATH_DEFAULT ="C:/Users/sunny/AppData/Local/JianyingPro/User Data/Projects/com.lveditor.draft/"${draftSubPathDefault}"/draft_content.json"
+DRAFT_PATH_JA ="C:/Users/sunny/AppData/Local/JianyingPro/User Data/Projects/com.lveditor.draft/${draftSubPathJa}/draft_content.json"
+DRAFT_PATH_DEFAULT ="C:/Users/sunny/AppData/Local/JianyingPro/User Data/Projects/com.lveditor.draft/${draftSubPathDefault}/draft_content.json"
 # 若為日文匯出且剪映存在「${folderName}_日文」草稿則優先寫入，否則寫入「${folderName}」
 DRAFT_PATH = DRAFT_PATH_JA if ("${isJa}" == "True" and os.path.exists(DRAFT_PATH_JA)) else DRAFT_PATH_DEFAULT
 
