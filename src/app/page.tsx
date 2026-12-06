@@ -274,7 +274,7 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.25] mix-blend-overlay pointer-events-none z-0" />
 
         {/* Navbar */}
-        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/40 bg-white/40 backdrop-blur-xl transition-colors duration-500 shadow-sm">
+        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-transparent bg-transparent backdrop-blur-xl transition-colors duration-500 shadow-sm">
           <div className="w-full px-4 md:px-8 h-[80px] relative flex items-center justify-between">
             <Link
               href="/"
@@ -331,9 +331,9 @@ export default function LandingPage() {
             </div>
 
             <div className="relative z-20 px-6 sm:px-12 w-full max-w-5xl mx-auto py-12 flex flex-col items-center justify-center text-center">
-              <div className="absolute inset-0 bg-gradient-to-br from-white/50 via-white/30 to-white/15 backdrop-blur-2xl rounded-[2.5rem] border border-white/70 shadow-[0_20px_80px_rgba(10,46,92,0.08)] -z-10" />
+              <div className="absolute inset-0 bg-gradient-to-br from-white/50 via-white/30 to-white/15 backdrop-blur-2xl rounded-[2.5rem] border border-white/50 shadow-[0_20px_80px_rgba(10,46,92,0.08)] -z-10" />
 
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/75 border border-white text-[#0A2E5C] text-xs sm:text-sm font-bold mb-6 shadow-sm">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 border border-white/50 text-[#0A2E5C] text-xs sm:text-sm font-bold mb-6 shadow-sm">
                 <Code className="w-4 h-4 text-[#10B981]" />
                 <span>營運流程優化 × AI 自動化架構 × 全端實作作品集</span>
               </div>
@@ -360,7 +360,7 @@ export default function LandingPage() {
                 </Link>
                 <a
                   href="#vocus-column"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/80 text-[#0A2E5C] border border-white font-bold text-sm sm:text-base shadow-sm hover:bg-white transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/80 text-[#0A2E5C] border border-white/50 font-bold text-sm sm:text-base shadow-sm hover:bg-white transition-colors"
                 >
                   <BookOpen className="w-4 h-4 text-[#10B981]" />
                   <span>閱讀方格子技術專欄</span>
@@ -373,7 +373,7 @@ export default function LandingPage() {
               {highlights.map((item) => (
                 <div
                   key={item.label}
-                  className="p-5 rounded-2xl bg-white/65 backdrop-blur-xl border border-white/80 shadow-sm text-left"
+                  className="p-5 rounded-2xl bg-white/65 backdrop-blur-xl border border-white/50 shadow-sm text-left"
                 >
                   <div className="text-xs font-bold text-slate-500 mb-1">
                     {item.label}
@@ -435,7 +435,7 @@ export default function LandingPage() {
                       onClick={() => setActiveTab(idx)}
                       className={`min-h-[64px] text-left px-6 py-5 rounded-[1.5rem] transition-all duration-300 group ${
                         activeTab === idx
-                          ? "bg-white/65 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative overflow-hidden transform scale-[1.02]"
+                          ? "bg-white/65 backdrop-blur-xl border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative overflow-hidden transform scale-[1.02]"
                           : "bg-white/25 backdrop-blur-sm border border-transparent hover:bg-white/45"
                       }`}
                     >
@@ -485,7 +485,7 @@ export default function LandingPage() {
                         : "max-w-2xl"
                     } mx-auto transition-all duration-500`}
                   >
-                    <div className="relative bg-white/65 backdrop-blur-xl border border-white/80 shadow-lg rounded-[2rem] md:rounded-[2.5rem] p-2 md:p-3 overflow-hidden">
+                    <div className="relative bg-white/65 backdrop-blur-xl border border-white/50 shadow-lg rounded-[2rem] md:rounded-[2.5rem] p-2 md:p-3 overflow-hidden">
                       <LazyYoutube
                         playlistId={audiences[activeTab].playlistId}
                         previewVideoId={audiences[activeTab].previewVideoId}
@@ -509,7 +509,7 @@ export default function LandingPage() {
             <div className="max-w-7xl mx-auto relative z-10">
               <div className="flex flex-col-reverse lg:grid lg:grid-cols-12 gap-12 items-center">
                 <div className="lg:col-span-7 flex flex-col justify-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 border border-white text-[#0A2E5C] text-sm font-bold mb-6 w-max shadow-sm">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 border border-white/50 text-[#0A2E5C] text-sm font-bold mb-6 w-max shadow-sm">
                     <Award className="w-4 h-4 text-[#10B981]" />
                     <span className="tracking-wide">前台營運實戰驗證</span>
                   </div>
