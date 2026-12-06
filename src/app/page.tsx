@@ -242,7 +242,7 @@ export default function LandingPage() {
       textClass: "text-red-700",
       features: ["實戰驗證", "SEO 流量漏斗", "歷史節氣"],
       playlistId: "PLXwsv8aBr2qw",
-      previewVideoId: "O7J4dqfsOns",
+      previewVideoId: "VbJBbRsGeWc",
       isShorts: false,
       flipData: {
         frontImage: [
@@ -608,11 +608,9 @@ export default function LandingPage() {
                     <div className="absolute -inset-4 bg-gradient-to-tr from-[#0A2E5C] to-[#10B981] rounded-[2.5rem] blur-2xl opacity-20" />
                     <div className="relative bg-white/60 backdrop-blur-2xl border border-white/80 shadow-[0_20px_50px_rgba(10,46,92,0.1)] p-3 md:p-4 rounded-[2rem]">
                       <LazyYoutube
-                        playlistId="PLFI4BuLJuuBg"
-      previewVideoId: "eIQ8CIagSAQ",
-
-                        title="@genimprint 實戰紀錄片"
-                        isShorts={true}
+                        playlistId="PL0WZUXr5VzkcDbUbMjUIUeom8T4ksmhxK"
+                             title="@genimprint 實戰紀錄片"
+                        isShorts={flase}
                         colorClass="from-slate-200 to-slate-400"
                         className="w-full mx-auto"
                       />
