@@ -22,7 +22,7 @@ import FlipCard from "@/components/FlipCard";
 import { ChannelStats } from "@/components/ui/ChannelStats";
 
 // 🔗 請在此替換為你的方格子沙龍與文章實際網址
-const VOCUS_PROFILE_URL = "https://vocus.cc/";
+const VOCUS_PROFILE_URL = "https://vocus.cc/salon/GenImprint/room/ai-ppt-lab";
 
 const vocusArticles = [
   {
@@ -331,7 +331,7 @@ export default function LandingPage() {
               </h1>
 
               <p className="text-base sm:text-lg text-slate-700 max-w-3xl mt-6 mb-8 leading-relaxed font-medium">
-                具備 14～15 年電商營運與跨部門管理經驗，結合資訊管理研究所訓練與全端 AI 開發能力。獨立建置 <strong>OmniScript PRO</strong> 跨界內容與知識轉譯系統，兼顧實務防呆、數據查核與低維運成本。
+                具備客服團隊管理與跨部門管理經驗，結合資訊管理研究所訓練與全端 AI 開發能力。獨立建置 <strong>OmniScript PRO</strong> 跨界內容與知識轉譯系統，兼顧實務防呆、數據查核與低維運成本。
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-4">
