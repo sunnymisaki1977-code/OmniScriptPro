@@ -235,8 +235,8 @@ export default function LandingPage() {
       bgClass: "bg-red-100",
       textClass: "text-red-700",
       features: ["實戰驗證", "SEO 流量漏斗", "歷史節氣"],
-      playlistId: "PLS7BJQ4awAeM",
-      previewVideoId: "Anq2dnER4TA",
+      playlistId: "PLXwsv8aBr2qw",
+      previewVideoId: "O7J4dqfsOns",
       isShorts: true,
       flipData: {
         frontImage: [
@@ -447,7 +447,7 @@ export default function LandingPage() {
                   四大領域跨界轉譯實績
                 </h2>
                 <p className="text-base md:text-lg text-slate-700 max-w-4xl mx-auto font-medium">
-                  同一套核心管線可依場景切換分析視角與輸出格式，涵蓋科技金融、資訊服務、知識賦能與文化內容實戰。
+                  同一套核心管線可依場景切換分析視角與輸出格式，涵蓋科技金融、旅遊、知識賦能與文化內容實戰。
                 </p>
               </div>
 
@@ -578,7 +578,7 @@ export default function LandingPage() {
                         知識與視覺治理機制
                       </div>
                       <div className="text-[#0A2E5C] font-black text-lg sm:text-xl">
-                        Notion 庫 × 三層生圖解耦
+                        Notion × 三層生圖解耦
                       </div>
                     </div>
                   </div>
@@ -707,7 +707,7 @@ export default function LandingPage() {
                   <Database className="w-7 h-7 text-white" />
                 </div>
                 <h3 className="text-2xl font-black mb-2 text-[#1E293B]">
-                  混合式 RAG 與千筆知識庫
+                  混合式 RAG 與知識庫
                 </h3>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#10B981]/10 border border-[#10B981]/20 mb-4">
                   <span className="text-[11px] font-bold text-[#10B981] tracking-wider">
@@ -715,7 +715,7 @@ export default function LandingPage() {
                   </span>
                 </div>
                 <p className="text-slate-600 leading-relaxed text-sm font-medium">
-                  整合逾千筆 Notion
+                  整合 Notion
                   結構化知識資產與即時搜尋定錨，降低長文本與財經數據轉譯幻覺，讓每次產出都能接續既有脈絡與查核基準。
                 </p>
               </div>
@@ -729,7 +729,7 @@ export default function LandingPage() {
                 </h3>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#D4AF37]/10 border border-[#D4AF37]/20 mb-4">
                   <span className="text-[11px] font-bold text-amber-700 tracking-wider">
-                    原生圖表對齊 × 視覺／字卡／旁白分層
+                    原生圖表 × 視覺／字卡／講稿
                   </span>
                 </div>
                 <p className="text-slate-600 leading-relaxed text-sm font-medium">
@@ -750,8 +750,7 @@ export default function LandingPage() {
                   </span>
                 </div>
                 <p className="text-slate-600 leading-relaxed text-sm font-medium">
-                  以 14～15
-                  年營運與客服管理經驗設計防呆與人工審核節點，把繁瑣的整理、提案與內容產製轉化為可交接、可擴充的標準流程。
+                  以營運與客服管理經驗設計防呆與人工審核節點，把繁瑣的整理、提案與內容產製轉化為可交接、可擴充的標準流程。
                 </p>
               </div>
             </div>
