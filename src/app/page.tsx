@@ -307,7 +307,49 @@ export default function LandingPage() {
               <span className="text-base md:text-lg font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-[#0A2E5C] to-[#10B981]">
                 Misaki｜作品集
               </span>
+            </Link>
 
+            <div className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
+              <a
+                href="#showcase"
+                className="hover:text-[#0A2E5C] transition-colors"
+              >
+                四大領域實績
+              </a>
+              <a
+                href="#case-study"
+                className="hover:text-[#0A2E5C] transition-colors"
+              >
+                前台營運驗證
+              </a>
+              <a
+                href="#vocus-column"
+                className="hover:text-[#0A2E5C] transition-colors"
+              >
+                方格子專欄
+              </a>
+              <a
+                href="#architecture"
+                className="hover:text-[#0A2E5C] transition-colors"
+              >
+                技術護城河
+              </a>
+              <a
+                href="#contact"
+                className="hover:text-[#0A2E5C] transition-colors"
+              >
+                職涯與合作
+              </a>
+            </div>
+
+            <Link
+              href="/workspace"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0A2E5C] text-white text-sm font-bold shadow-md hover:bg-[#10B981] transition-colors shrink-0"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>進入工作區</span>
+            </Link>
+          </div>
         </nav>
 
         <main className="relative z-10">
@@ -567,7 +609,7 @@ export default function LandingPage() {
                     <div className="relative bg-white/60 backdrop-blur-2xl border border-white/80 shadow-[0_20px_50px_rgba(10,46,92,0.1)] p-3 md:p-4 rounded-[2rem]">
                       <LazyYoutube
                         playlistId="PLFI4BuLJuuBg"
-                             title="@genimprint 實戰紀錄片"
+                        title="@genimprint 實戰紀錄片"
                         isShorts={true}
                         colorClass="from-slate-200 to-slate-400"
                         className="w-full mx-auto"
@@ -661,7 +703,7 @@ export default function LandingPage() {
             </div>
           </section>
 
-          {/* 5. 核心武器與職涯／合作 CTA（還原三張卡片各自專屬品牌色光影） */}
+          {/* 5. 核心武器與職涯／合作 CTA */}
           <section
             id="architecture"
             className="py-24 px-6 max-w-7xl mx-auto relative z-10"
