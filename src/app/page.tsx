@@ -20,7 +20,7 @@ import FlipCard from "@/components/FlipCard";
 import { ChannelStats } from "@/components/ui/ChannelStats";
 
 // 🔗 請在此替換為你的方格子沙龍與文章實際網址
-const VOCUS_PROFILE_URL = "https://vocus.cc/salon/GenImprint/room/ai-ppt-lab";
+const VOCUS_PROFILE_URL = "https://vocus.cc/salon/GenImprint/room/TechFin";
 
 const vocusArticles = [
   {
