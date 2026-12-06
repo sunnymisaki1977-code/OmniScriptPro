@@ -145,7 +145,36 @@ export default function LandingPage() {
         systemTasks: ["✓ 啟動彭博量化矩陣", "✓ 官方數據真實性查核", "✓ 生成全息圖表 AI 視覺指令"]
       }
     },
-        { 
+    { 
+      id: "techravel",
+      title: "Techravel 旅遊探索",
+      desc: "專為旅遊內容創作者、觀光品牌與旅行規劃打造。結合路線整理、文化背景考據與高質感視覺生成，自動產出吸睛的旅遊攻略與沉浸式景點導覽。",
+      color: "from-indigo-500 to-purple-600",
+      glowColor: "bg-indigo-500",
+      bgClass: "bg-indigo-100",
+      textClass: "text-indigo-700",
+      features: ["景點深度導覽", "行程動線規劃", "旅遊視覺生成"],
+      playlistId: "PLJiiiXnK3Xf0",
+      previewVideoId: "E-cMoaWOHnM",
+      isShorts: false,
+      flipData: {
+        frontImage: [
+          "/2026_大阪旅遊全攻略 P1.jpg",
+          "/2026_大阪旅遊全攻略 P3.jpg",
+          "/2026_大阪旅遊全攻略 P2.jpg",
+        ],
+        frontText:
+          "從交通動線、私房景點到在地文化故事，一鍵將繁瑣旅遊資料轉譯為讓人立刻想出發的精緻圖文與影音導覽...",
+        frontTags: "#Techravel #旅遊攻略 #深度旅行",
+        backInput: "熱門旅遊目的地行程規劃與在地文化導覽",
+        systemTasks: [
+          "✓ 啟動 Techravel 旅遊導覽矩陣",
+          "✓ 整合交通動線與景點亮點",
+          "✓ 生成沉浸式旅拍視覺指令",
+        ]
+      }
+    },
+    { 
       id: "edtech",
       title: "TechEd 知識賦能", 
       desc: "專為商務及學術打造。將知識系統化拆解為易於吸收的簡報教學模組。", 
