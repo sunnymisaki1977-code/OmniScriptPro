@@ -272,8 +272,8 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto px-4 md:px-8 h-[80px] flex items-center justify-between gap-4">
             <Link href="/" className="flex items-center gap-3 shrink-0">
               <img
-                src="/OmniScript%20logo.png"
-                alt="OmniScript PRO"
+                src="/"
+                alt=""
                 className="h-10 md:h-11 object-contain drop-shadow-sm hover:scale-105 transition-transform"
               />
               <span className="hidden sm:inline-block text-sm font-bold tracking-wider text-[#0A2E5C]">
