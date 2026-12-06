@@ -181,7 +181,7 @@ export default function LandingPage() {
       previewVideoId: "j1PawReFT0A",
       isShorts: false,
       flipData: {
-        frontImage: ["/Tech_SaaS_p1.jpg", "/Tech_SaaS_p2.jpg", "/Tech_SaaS_p3.jpg"],
+        frontImage: ["/Managing_Pet_p2.jpg", "/Sensory_Medical_Aesthetics _p1.jpg", "/FinTech【技術救命訊號】精準抄底視角.jpg"],
         frontText:
           "從千筆 Notion 知識庫到多模態輸出，以實戰架構示範如何降低人工重複作業與維運成本。",
         frontTags: "#AI工作流 #系統架構 #知識管理",
@@ -207,9 +207,9 @@ export default function LandingPage() {
       isShorts: false,
       flipData: {
         frontImage: [
-          "",
-          "",
-          "",
+          "2026_大阪旅遊全攻略 P1.jpg",
+          "Golden_Mango_Summer_p1.jpg",
+          "Sensory_Medical_Aesthetics _p2.jpg",
         ],
         frontText:
           "把長篇報告與數據分析轉化為清晰簡報節點與可執行行動方案，縮短跨部門溝通與學習曲線。",
@@ -250,7 +250,7 @@ export default function LandingPage() {
   ];
 
   const highlights = [
-    { label: "營運與管理資歷", value: "14–15 年", sub: "電商營運・客服團隊・流程優化" },
+    { label: "營運與管理資歷", value: "8 年", sub: "電商營運・客服團隊・流程優化" },
     { label: "知識庫結構化沉澱", value: "1,000+ 筆", sub: "Notion 雙向閉環與歷史檢索" },
     { label: "2026 玉山 AI Cup", value: "#46 / 社會 #7", sub: "696 隊伍 24 日模擬策略實戰" },
     { label: "跨媒體內容矩陣", value: "影音 × 專欄", sub: "YouTube 頻道 × 方格子技術洞察" },
