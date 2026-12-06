@@ -608,7 +608,7 @@ export default function LandingPage() {
                     <div className="absolute -inset-4 bg-gradient-to-tr from-[#0A2E5C] to-[#10B981] rounded-[2.5rem] blur-2xl opacity-20" />
                     <div className="relative bg-white/60 backdrop-blur-2xl border border-white/80 shadow-[0_20px_50px_rgba(10,46,92,0.1)] p-3 md:p-4 rounded-[2rem]">
                       <LazyYoutube
-                        playlistId="PL0WZUXr5VzkcDbUbMjUIUeom8T4ksmhxK"
+                        playlistId="PLFI4BuLJuuBg"
                              title="@genimprint 實戰紀錄片"
                         isShorts={true}
                         colorClass="from-slate-200 to-slate-400"
