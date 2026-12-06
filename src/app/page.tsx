@@ -63,57 +63,38 @@ interface LazyYoutubeProps {
   className?: string;
 }
 
-const LazyYoutube = ({
-  playlistId,
-  previewVideoId,
-  title,
-  isShorts = false,
-  colorClass = "from-slate-700 to-slate-900",
-  className = "",
-}: LazyYoutubeProps) => {
+const LazyYoutube = ({ playlistId, previewVideoId, title, isShorts = false, colorClass = "from-slate-700 to-slate-900", className = "" }: LazyYoutubeProps) => {
   const [isLoaded, setIsLoaded] = useState(false);
-  const baseAspect = isShorts
-    ? "aspect-[9/16] rounded-[2rem] md:rounded-[2.5rem] border-[4px] md:border-[8px] border-[#0A2E5C]"
-    : "aspect-video rounded-2xl md:rounded-[2rem]";
-  const widthClass = className.includes("w-")
-    ? ""
-    : isShorts
-    ? "max-w-[280px] md:max-w-[320px] w-full mx-auto"
-    : "w-full";
+  const baseAspect = isShorts ? 'aspect-[9/16] rounded-[2rem] md:rounded-[2.5rem] border-[4px] md:border-[8px] border-[#0A2E5C]' : 'aspect-video rounded-2xl md:rounded-[2rem]';
+  const widthClass = className.includes('w-') ? '' : (isShorts ? 'max-w-[280px] md:max-w-[320px] w-full mx-auto' : 'w-full');
 
   return (
-    <div
-      className={`relative overflow-hidden bg-[#0A2E5C] group shadow-[0_15px_40px_rgba(10,46,92,0.3)] ${baseAspect} ${widthClass} ${className}`}
-    >
+    <div className={`relative overflow-hidden bg-[#0A2E5C] group shadow-[0_15px_40px_rgba(10,46,92,0.3)] ${baseAspect} ${widthClass} ${className}`}>
       {isShorts && (
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 md:w-32 h-5 md:h-6 bg-[#0A2E5C] rounded-b-xl md:rounded-b-2xl z-20 pointer-events-none flex justify-center items-end pb-1">
           <div className="w-12 md:w-16 h-1 rounded-full bg-black/50 border border-white/5" />
         </div>
       )}
       {!isLoaded ? (
-        <button
+        <button 
           onClick={() => setIsLoaded(true)}
           className="absolute inset-0 w-full h-full"
           aria-label={`Play video ${title}`}
         >
           {previewVideoId ? (
-            <img
-              src={`https://i.ytimg.com/vi/${previewVideoId}/maxresdefault.jpg`}
+            <img 
+              src={`https://i.ytimg.com/vi/${previewVideoId}/maxresdefault.jpg`} 
               alt={title}
               className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500 scale-105 group-hover:scale-100"
             />
           ) : (
-            <div
-              className={`absolute inset-0 w-full h-full bg-gradient-to-br ${colorClass} opacity-80 group-hover:opacity-100 transition-opacity duration-300`}
-            />
+            <div className={`absolute inset-0 w-full h-full bg-gradient-to-br ${colorClass} opacity-80 group-hover:opacity-100 transition-opacity duration-300`} />
           )}
           <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-500 flex flex-col items-center justify-center">
             <div className="w-14 h-14 md:w-16 md:h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-red-600 transition-all duration-300 mb-3 md:mb-4 border border-white/30">
               <Play className="w-6 h-6 md:w-8 md:h-8 text-white ml-1 fill-white" />
             </div>
-            <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase opacity-80 group-hover:opacity-100 transition-opacity">
-              Click to Play
-            </span>
+            <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase opacity-80 group-hover:opacity-100 transition-opacity">Click to Play</span>
           </div>
         </button>
       ) : (
@@ -128,6 +109,7 @@ const LazyYoutube = ({
     </div>
   );
 };
+
 
 export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
@@ -336,13 +318,7 @@ export default function LandingPage() {
               </a>
             </div>
 
-            <Link
-              href="/workspace"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0A2E5C] text-white text-sm font-bold shadow-md hover:bg-[#10B981] transition-colors shrink-0"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>進入工作區</span>
-            </Link>
+         
           </div>
         </nav>
 
