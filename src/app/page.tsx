@@ -242,6 +242,7 @@ export default function LandingPage() {
           <div className="w-full px-4 md:px-8 h-[80px] relative flex items-center justify-between">
             <div className="flex items-center gap-2 shrink-0 relative z-10">
              <img src="" alt="" className="h-10 md:h-12 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
+</div>
               <span className="hidden sm:inline-block text-sm font-bold tracking-wider text-[#0A2E5C]">
                 Misaki｜作品集
               </span>
