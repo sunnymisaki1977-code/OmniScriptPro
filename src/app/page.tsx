@@ -135,9 +135,9 @@ export default function LandingPage() {
       isShorts: false,
       flipData: {
         frontImage: [
-          "/FinTech【崩盤警示篇】.png",
-          "/FinTech【恐慌警示版】亞股血洗極限視覺.png",
-          "/FinTech【資金流向版】AI 引擎過熱解構.png"
+          "/第一組：【逆轉勝戰略風】.png",
+          "/第二組：【領袖影響力風】.png",
+          "/第三組：【財富獲利解密風】.png"
         ],
         frontText: "全球總經深度解析！聯準會最新政策與市場流動性推演，帶你用客觀數據看懂未來投資趨勢...",
         frontTags: "#總體經濟 #財經分析 #聯準會",
@@ -187,7 +187,7 @@ export default function LandingPage() {
       previewVideoId: "e5E1lGocIxY",
       isShorts: false,
       flipData: {
-        frontImage: ["/Edu_Training_p1.jpg", "/Edu_Training_p2.jpg", "/Edu_Training_p3.jpg"],
+        frontImage: ["/第一組：破除社群發文迷思篇.png", "/第二組：戰略成熟度階梯篇.png", "/第三組：數據驅動轉型篇.png"],
         frontText: "從單點創意到系統化 SOP！三分鐘帶你掌握內容團隊高產能背後的專案管理與營運心法...",
         frontTags: "#專案管理 #營運SOP #知識轉譯",
         backInput: "數位內容團隊的 SOP 制定與產能優化",
@@ -202,15 +202,15 @@ export default function LandingPage() {
       glowColor: "bg-red-500",
       bgClass: "bg-red-100",
       textClass: "text-red-700",
-      features: ["實戰驗證", "SEO 流量漏斗", "歷史謎因"],
+      features: ["實戰驗證", "SEO 流量漏斗", "歷史節氣"],
       playlistId: "PLS7BJQ4awAeM",
       previewVideoId: "Anq2dnER4TA",
       isShorts: true,
       flipData: {
-        frontImage: ["/Kongming_p1.jpg", "/Kongming_p2.jpg", "/Kongming_p3.jpg"],
-        frontText: "「諸葛孔明草船借箭？根本是古代版無本當沖！」用 10 秒迷因梗圖搭配洗腦 BGM，瞬間引爆演算法推播...",
-        frontTags: "#歷史迷因 #三國演義 #諸葛孔明",
-        backInput: "關於「諸葛孔明」的歷史迷因腳本",
+        frontImage: ["/第二組：台灣小雪烏金盛宴.png", "/第二組：民俗傳奇版.png", "/第二組：六月立秋秋老虎發威版.png"],
+        frontText: "「致敬古人智慧！根本是古代版數據庫！」用現代觀點轉譯古人生活智慧...",
+        frontTags: "#節氣 #無形文化 #古人智慧",
+        backInput: "關於「二十節氣」現代影響",
         systemTasks: ["✓ 啟動極速流量矩陣", "✓ 歷史考據與語氣轉換", "✓ 寫入短影音黃金 Hook"]
       }
     }
