@@ -292,7 +292,7 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.18] mix-blend-soft-light pointer-events-none z-0" />
 
         {/* Navbar */}
-        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.08] bg-[#0B0C10]/75 backdrop-blur-xl transition-colors duration-500">
+        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-transparent bg-[#0B0C10]/75 backdrop-blur-xl transition-colors duration-500">
           <div className="w-full px-4 md:px-8 h-[80px] relative flex items-center justify-between">
             <Link
               href="/"
