@@ -170,15 +170,15 @@ export default function LandingPage() {
     },
     {
       id: "techsaas",
-      title: "Tech 資訊服務與 AI 工作流",
-      desc: "展示以 Next.js、TypeScript、Python 與 Notion API 打造的端到端自動化管線，涵蓋多模型編排、容錯備援與商務提案快訊雷達。",
+      title: "多模態知識轉譯工作流",
+      desc: "多模態知識轉譯工作流概念解說 ",
       color: "from-indigo-500 to-purple-600",
       glowColor: "bg-indigo-500",
       bgClass: "bg-indigo-100",
       textClass: "text-indigo-700",
       features: ["全端與 API 整合", "多模型容錯備援", "B2B 提案快訊"],
       playlistId: "PLJiiiXnK3Xf0",
-      previewVideoId: "E-cMoaWOHnM",
+      previewVideoId: "j1PawReFT0A",
       isShorts: false,
       flipData: {
         frontImage: ["/Tech_SaaS_p1.jpg", "/Tech_SaaS_p2.jpg", "/Tech_SaaS_p3.jpg"],
@@ -207,9 +207,9 @@ export default function LandingPage() {
       isShorts: false,
       flipData: {
         frontImage: [
-          "/Edu_Training_p1.jpg",
-          "/Edu_Training_p2.jpg",
-          "/Edu_Training_p3.jpg",
+          "",
+          "",
+          "",
         ],
         frontText:
           "把長篇報告與數據分析轉化為清晰簡報節點與可執行行動方案，縮短跨部門溝通與學習曲線。",
