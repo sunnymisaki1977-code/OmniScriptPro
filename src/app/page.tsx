@@ -145,35 +145,15 @@ export default function LandingPage() {
         systemTasks: ["✓ 啟動彭博量化矩陣", "✓ 官方數據真實性查核", "✓ 生成全息圖表 AI 視覺指令"]
       }
     },
-    { 
-      id: "techsaas",
-      title: "Tech 資訊服務", 
-      desc: "專為軟體服務商與新創團隊設計。運用現代化 UI/UX 視覺語言，深入淺出拆解商業模式與硬核科技技術。", 
-      color: "from-indigo-500 to-purple-600",
-      glowColor: "bg-indigo-500",
-      bgClass: "bg-indigo-100",
-      textClass: "text-indigo-700",
-      features: ["商業模式", "SaaS產品解析", "科技前瞻"],
-      playlistId: "PLJiiiXnK3Xf0", 
-      previewVideoId: "E-cMoaWOHnM",
-      isShorts: false,
-      flipData: {
-        frontImage: ["/Tech_SaaS_p1.jpg", "/Tech_SaaS_p2.jpg", "/Tech_SaaS_p3.jpg"],
-        frontText: "突破人工產製瓶頸！深度拆解 AI 自動化內容矩陣的底層邏輯與 Vibe Coding 實戰應用...",
-        frontTags: "#AI自動化 #VibeCoding #SaaS",
-        backInput: "AI 內容自動化系統架構與商業應用",
-        systemTasks: ["✓ 啟動科技前瞻矩陣", "✓ 結構化系統邏輯", "✓ 配置賽博龐克視覺指令"]
-      }
-    },
-    { 
+        { 
       id: "edtech",
       title: "TechEd 知識賦能", 
-      desc: "專為線上教育平台打造。注入「企業藍金配色」建立信任感，將專業知識系統化拆解為易於吸收的教學模組。", 
+      desc: "專為商務及學術打造。將知識系統化拆解為易於吸收的簡報教學模組。", 
       color: "from-sky-400 to-blue-500",
       glowColor: "bg-sky-400",
       bgClass: "bg-sky-100",
       textClass: "text-sky-700",
-      features: ["知識萃取", "企業藍金配色", "痛點洞察"],
+      features: ["知識萃取", "商務簡報", "痛點洞察"],
       playlistId: "PLci_AF_ugqFA",
       previewVideoId: "e5E1lGocIxY",
       isShorts: false,
