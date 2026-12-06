@@ -305,7 +305,7 @@ export default function LandingPage() {
               className="flex items-center gap-2 shrink-0 relative z-10 hover:opacity-80 transition-opacity"
             >
               <span className="text-[20px] xl:text-[24px] tracking-[0.2em] font-medium text-transparent bg-clip-text bg-gradient-to-r from-[#0A2E5C] to-[#10B981]" style={{ fontFamily: "'Noto Serif TC', serif" }}>
-                  多模態知識轉譯<span className="mx-2 text-[#10B981] font-light">｜</span>Misaki Portfolio
+                  Misaki Portfolio
                 </span>
 
             </Link>
