@@ -30,25 +30,25 @@ const vocusArticles = [
     badgeColor: "bg-[#10B981]/15 text-[#0f766e] border-[#10B981]/30",
     title: "【AI 簡報工作流實測】RFM 客戶分群報告轉譯與中文字生圖三層解耦心法",
     summary:
-      "實測將 3 萬筆交易數據報告自動轉譯為 15 分鐘商業簡報與 5 張核心圖表掛載，並公開解決 AI 生圖中文字亂碼的「三層語意解耦＋動態開關」實戰架構。",
+      "實測將數據報告自動轉譯為商業簡報與核心圖表掛載，並公開解決 AI 生圖中文字亂碼的「三層語意解耦」實戰架構。",
     tags: ["#AI工作流", "#RFM模型", "#三層語意解耦"],
     url: VOCUS_PROFILE_URL,
   },
   {
-    category: "科技金融深度解析",
+    category: "產業與總經深度解析",
     badgeColor: "bg-blue-500/15 text-blue-800 border-blue-500/30",
-    title: "【總經深度解析】美國晶片法案補貼到期與 48D 稅收抵免斷崖風險評估",
+    title: "【趨勢深度解析】全球總經脈動、科技演進與政策週期多維度觀察",
     summary:
-      "結合即時數據定錨與歷史週期對照，拆解 48D 設備裝機（Tool-in）時間窗口對資本支出模型的衝擊，以及台積電與二線設備商的風險分化。",
-    tags: ["#科技金融", "#半導體供應鏈", "#政策風險"],
+      "結合即時數據定錨與歷史週期對照，拆解跨領域產業結構、資本流向與關鍵政策轉折。",
+    tags: ["#總經趨勢", "#科技金融", "#產業週期", "#政策觀察"],
     url: VOCUS_PROFILE_URL,
   },
   {
     category: "系統架構總覽",
     badgeColor: "bg-[#D4AF37]/20 text-amber-800 border-[#D4AF37]/40",
-    title: "從 14 年營運痛點出發：打造 OmniScript PRO 企業級 AI 知識轉譯引擎",
+    title: "從營運痛點出發：打造 OmniScript PRO 企業級 AI 知識轉譯引擎",
     summary:
-      "分享如何結合千筆 Notion 結構化知識庫、Hybrid RAG 與 Human-in-the-Loop 防呆機制，將繁瑣 SOP 與報告轉化為可複製的自動化產線。",
+      "分享如何結合 Notion 結構化知識庫、Hybrid RAG 與 Human-in-the-Loop 防呆機制，將繁瑣 SOP 與報告轉化為可複製的自動化產線。",
     tags: ["#知識管理", "#HybridRAG", "#營運優化"],
     url: VOCUS_PROFILE_URL,
   },
@@ -154,8 +154,8 @@ export default function LandingPage() {
       bgClass: "bg-indigo-100",
       textClass: "text-indigo-700",
       features: ["景點深度導覽", "行程動線規劃", "旅遊視覺生成"],
-      playlistId: "PLJiiiXnK3Xf0",
-      previewVideoId: "E-cMoaWOHnM",
+      playlistId: "PLCaj4rNP2njM",
+      previewVideoId: "CsgR2tQc36U",
       isShorts: false,
       flipData: {
         frontImage: [
@@ -237,15 +237,11 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.25] mix-blend-overlay pointer-events-none z-0" />
 
 
-        {/* Navbar */}
-        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/40 bg-white/55 backdrop-blur-xl transition-colors duration-500 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 md:px-8 h-[80px] flex items-center justify-between gap-4">
-            <Link href="/" className="flex items-center gap-3 shrink-0">
-              <img
-                src="/"
-                alt=""
-                className="h-10 md:h-11 object-contain drop-shadow-sm hover:scale-105 transition-transform"
-              />
+       {/* Navbar */}
+        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/40 bg-white/40 backdrop-blur-xl transition-colors duration-500 shadow-sm">
+          <div className="w-full px-4 md:px-8 h-[80px] relative flex items-center justify-between">
+            <div className="flex items-center gap-2 shrink-0 relative z-10">
+             <img src="" alt="" className="h-10 md:h-12 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
               <span className="hidden sm:inline-block text-sm font-bold tracking-wider text-[#0A2E5C]">
                 Misaki｜作品集
               </span>
@@ -497,7 +493,7 @@ export default function LandingPage() {
                         知識與視覺治理機制
                       </div>
                       <div className="text-[#0A2E5C] font-black text-lg sm:text-xl">
-                        千筆 Notion 庫 × 三層生圖解耦
+                         Notion 庫 × 三層生圖解耦
                       </div>
                     </div>
                   </div>
