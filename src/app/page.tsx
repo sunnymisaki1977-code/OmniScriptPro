@@ -16,6 +16,7 @@ import {
   BookOpen,
   ExternalLink,
   FileText,
+  Zap,
 } from "lucide-react";
 import FlipCard from "@/components/FlipCard";
 import { ChannelStats } from "@/components/ui/ChannelStats";
