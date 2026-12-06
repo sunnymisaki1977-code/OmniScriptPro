@@ -304,53 +304,10 @@ export default function LandingPage() {
               href="/"
               className="flex items-center gap-2 shrink-0 relative z-10 hover:opacity-80 transition-opacity"
             >
-              <span className="text-[20px] xl:text-[24px] tracking-[0.2em] font-medium text-transparent bg-clip-text bg-gradient-to-r from-[#0A2E5C] to-[#10B981]" style={{ fontFamily: "'Noto Serif TC', serif" }}>
-                  Misaki Portfolio
-                </span>
+              <span className="text-base md:text-lg font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-[#0A2E5C] to-[#10B981]">
+                Misaki｜作品集
+              </span>
 
-            </Link>
-
-            <div className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
-              <a
-                href="#showcase"
-                className="hover:text-[#0A2E5C] transition-colors"
-              >
-                四大領域實績
-              </a>
-              <a
-                href="#case-study"
-                className="hover:text-[#0A2E5C] transition-colors"
-              >
-                前台營運驗證
-              </a>
-              <a
-                href="#vocus-column"
-                className="hover:text-[#0A2E5C] transition-colors"
-              >
-                方格子專欄
-              </a>
-              <a
-                href="#architecture"
-                className="hover:text-[#0A2E5C] transition-colors"
-              >
-                技術護城河
-              </a>
-              <a
-                href="#contact"
-                className="hover:text-[#0A2E5C] transition-colors"
-              >
-                職涯與合作
-              </a>
-            </div>
-
-            <Link
-              href="/workspace"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0A2E5C] text-white text-sm font-bold shadow-md hover:bg-[#10B981] transition-colors shrink-0"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>進入工作區</span>
-            </Link>
-          </div>
         </nav>
 
         <main className="relative z-10">
