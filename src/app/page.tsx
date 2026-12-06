@@ -91,7 +91,7 @@ const LazyYoutube = ({ playlistId, previewVideoId, title, isShorts = false, colo
             <div className={`absolute inset-0 w-full h-full bg-gradient-to-br ${colorClass} opacity-80 group-hover:opacity-100 transition-opacity duration-300`} />
           )}
           <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-500 flex flex-col items-center justify-center">
-            <div className="w-14 h-14 md:w-16 md:h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-red-600 transition-all duration-300 mb-3 md:mb-4 border border-white/30">
+            <div className="w-14 h-14 md:w-16 md:h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-red-600 transition-all duration-300 mb-3 md:mb-4 border border-white/20">
               <Play className="w-6 h-6 md:w-8 md:h-8 text-white ml-1 fill-white" />
             </div>
             <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase opacity-80 group-hover:opacity-100 transition-opacity">Click to Play</span>
@@ -331,9 +331,9 @@ export default function LandingPage() {
             </div>
 
             <div className="relative z-20 px-6 sm:px-12 w-full max-w-5xl mx-auto py-12 flex flex-col items-center justify-center text-center">
-              <div className="absolute inset-0 bg-gradient-to-br from-white/50 via-white/30 to-white/15 backdrop-blur-2xl rounded-[2.5rem] border border-white/50 shadow-[0_20px_80px_rgba(10,46,92,0.08)] -z-10" />
+              <div className="absolute inset-0 bg-gradient-to-br from-white/50 via-white/30 to-white/15 backdrop-blur-2xl rounded-[2.5rem] border border-white/20 shadow-[0_20px_80px_rgba(10,46,92,0.08)] -z-10" />
 
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 border border-white/50 text-[#0A2E5C] text-xs sm:text-sm font-bold mb-6 shadow-sm">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 border border-white/20 text-[#0A2E5C] text-xs sm:text-sm font-bold mb-6 shadow-sm">
                 <Code className="w-4 h-4 text-[#10B981]" />
                 <span>營運流程優化 × AI 自動化架構 × 全端實作作品集</span>
               </div>
@@ -360,7 +360,7 @@ export default function LandingPage() {
                 </Link>
                 <a
                   href="#vocus-column"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/80 text-[#0A2E5C] border border-white/50 font-bold text-sm sm:text-base shadow-sm hover:bg-white transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/20 text-[#0A2E5C] border border-white/20 font-bold text-sm sm:text-base shadow-sm hover:bg-white transition-colors"
                 >
                   <BookOpen className="w-4 h-4 text-[#10B981]" />
                   <span>閱讀方格子技術專欄</span>
@@ -373,7 +373,7 @@ export default function LandingPage() {
               {highlights.map((item) => (
                 <div
                   key={item.label}
-                  className="p-5 rounded-2xl bg-white/65 backdrop-blur-xl border border-white/50 shadow-sm text-left"
+                  className="p-5 rounded-2xl bg-white/65 backdrop-blur-xl border border-white/20 shadow-sm text-left"
                 >
                   <div className="text-xs font-bold text-slate-500 mb-1">
                     {item.label}
@@ -435,8 +435,8 @@ export default function LandingPage() {
                       onClick={() => setActiveTab(idx)}
                       className={`min-h-[64px] text-left px-6 py-5 rounded-[1.5rem] transition-all duration-300 group ${
                         activeTab === idx
-                          ? "bg-white/65 backdrop-blur-xl border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative overflow-hidden transform scale-[1.02]"
-                          : "bg-white/25 backdrop-blur-sm border border-transparent hover:bg-white/45"
+                          ? "bg-white/65 backdrop-blur-xl border border-white/20 shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative overflow-hidden transform scale-[1.02]"
+                          : "bg-white/25 backdrop-blur-sm border border-transparent hover:bg-white/20"
                       }`}
                     >
                       {activeTab === idx && (
@@ -485,7 +485,7 @@ export default function LandingPage() {
                         : "max-w-2xl"
                     } mx-auto transition-all duration-500`}
                   >
-                    <div className="relative bg-white/65 backdrop-blur-xl border border-white/50 shadow-lg rounded-[2rem] md:rounded-[2.5rem] p-2 md:p-3 overflow-hidden">
+                    <div className="relative bg-white/65 backdrop-blur-xl border border-white/20 shadow-lg rounded-[2rem] md:rounded-[2.5rem] p-2 md:p-3 overflow-hidden">
                       <LazyYoutube
                         playlistId={audiences[activeTab].playlistId}
                         previewVideoId={audiences[activeTab].previewVideoId}
@@ -509,7 +509,7 @@ export default function LandingPage() {
             <div className="max-w-7xl mx-auto relative z-10">
               <div className="flex flex-col-reverse lg:grid lg:grid-cols-12 gap-12 items-center">
                 <div className="lg:col-span-7 flex flex-col justify-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 border border-white/50 text-[#0A2E5C] text-sm font-bold mb-6 w-max shadow-sm">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 border border-white/20 text-[#0A2E5C] text-sm font-bold mb-6 w-max shadow-sm">
                     <Award className="w-4 h-4 text-[#10B981]" />
                     <span className="tracking-wide">前台營運實戰驗證</span>
                   </div>
@@ -536,7 +536,7 @@ export default function LandingPage() {
                   </blockquote>
 
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="bg-white/65 border border-white/80 p-6 rounded-2xl backdrop-blur-xl shadow-sm">
+                    <div className="bg-white/65 border border-white/20 p-6 rounded-2xl backdrop-blur-xl shadow-sm">
                       <div className="text-slate-600 text-sm font-bold mb-2">
                         頻道起步與成長驗證
                       </div>
@@ -549,7 +549,7 @@ export default function LandingPage() {
                         </span>
                       </div>
                     </div>
-                    <div className="bg-white/65 border border-white/80 p-6 rounded-2xl backdrop-blur-xl shadow-sm">
+                    <div className="bg-white/20 border border-white/20 p-6 rounded-2xl backdrop-blur-xl shadow-sm">
                       <div className="text-slate-600 text-sm font-bold mb-2">
                         知識與視覺治理機制
                       </div>
@@ -566,7 +566,7 @@ export default function LandingPage() {
                 <div className="lg:col-span-5 w-full flex justify-center lg:justify-end">
                   <div className="w-full max-w-md relative group">
                     <div className="absolute -inset-4 bg-gradient-to-tr from-[#0A2E5C] to-[#10B981] rounded-[2.5rem] blur-2xl opacity-20" />
-                    <div className="relative bg-white/65 backdrop-blur-2xl border border-white/80 shadow-[0_20px_50px_rgba(10,46,92,0.1)] p-3 md:p-4 rounded-[2rem]">
+                    <div className="relative bg-white/65 backdrop-blur-2xl border border-white/20 shadow-[0_20px_50px_rgba(10,46,92,0.1)] p-3 md:p-4 rounded-[2rem]">
                       <LazyYoutube
                         playlistId="PL0WZUXr5VzkcDbUbMjUIUeom8T4ksmhxK"
                         title="@genimprint 實戰紀錄片"
@@ -586,7 +586,7 @@ export default function LandingPage() {
             <div className="max-w-7xl mx-auto relative z-10">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-white text-[#0A2E5C] text-xs sm:text-sm font-bold mb-4 shadow-sm">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 border border-white/20 text-[#0A2E5C] text-xs sm:text-sm font-bold mb-4 shadow-sm">
                     <BookOpen className="w-4 h-4 text-[#10B981]" />
                     <span>Vocus 方格子深度長文專欄</span>
                   </div>
@@ -603,7 +603,7 @@ export default function LandingPage() {
                   href={VOCUS_PROFILE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/80 hover:bg-[#0A2E5C] text-[#0A2E5C] hover:text-white border border-white font-bold text-sm shadow-sm transition-colors shrink-0 w-max"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/80 hover:bg-[#0A2E5C] text-[#0A2E5C] hover:text-white border border-white/20 font-bold text-sm shadow-sm transition-colors shrink-0 w-max"
                 >
                   <span>前往方格子沙龍總覽</span>
                   <ExternalLink className="w-4 h-4" />
@@ -614,7 +614,7 @@ export default function LandingPage() {
                 {vocusArticles.map((article) => (
                   <article
                     key={article.title}
-                    className="flex flex-col justify-between p-7 rounded-[2rem] bg-white/65 backdrop-blur-xl border border-white/85 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300"
+                    className="flex flex-col justify-between p-7 rounded-[2rem] bg-white/65 backdrop-blur-xl border border-white/20 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-5">
@@ -678,7 +678,7 @@ export default function LandingPage() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
-              <div className="group p-8 rounded-[2rem] bg-white/65 border border-white/80 shadow-sm hover:shadow-xl hover:border-[#10B981]/40 transition-all duration-300 backdrop-blur-xl">
+              <div className="group p-8 rounded-[2rem] bg-white/65 border border-white/20 shadow-sm hover:shadow-xl hover:border-[#10B981]/40 transition-all duration-300 backdrop-blur-xl">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#10B981] to-emerald-600 flex items-center justify-center mb-6">
                   <Database className="w-7 h-7 text-white" />
                 </div>
@@ -696,7 +696,7 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="group p-8 rounded-[2rem] bg-white/65 border border-white/80 shadow-sm hover:shadow-xl hover:border-[#D4AF37]/50 transition-all duration-300 backdrop-blur-xl">
+              <div className="group p-8 rounded-[2rem] bg-white/20 border border-white/20 shadow-sm hover:shadow-xl hover:border-[#D4AF37]/50 transition-all duration-300 backdrop-blur-xl">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#D4AF37] to-amber-500 flex items-center justify-center mb-6">
                   <Zap className="w-7 h-7 text-white" />
                 </div>
@@ -713,7 +713,7 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="group p-8 rounded-[2rem] bg-white/65 border border-white/80 shadow-sm hover:shadow-xl hover:border-[#0A2E5C]/40 transition-all duration-300 backdrop-blur-xl">
+              <div className="group p-8 rounded-[2rem] bg-white/20 border border-white/20 shadow-sm hover:shadow-xl hover:border-[#0A2E5C]/40 transition-all duration-300 backdrop-blur-xl">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0A2E5C] to-blue-800 flex items-center justify-center mb-6">
                   <Sliders className="w-7 h-7 text-white" />
                 </div>
