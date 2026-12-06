@@ -285,10 +285,10 @@ export default function LandingPage() {
     <div className="min-h-screen transition-colors duration-700 font-sans">
       {/* 60% 主色調：黑曜石 #0B0C10 與深海午夜藍 #0D1B2A 漸層基底 */}
       <div className="min-h-screen text-slate-100 selection:bg-[#10B981]/30 selection:text-[#00FF87] overflow-x-hidden relative scroll-smooth transition-colors duration-700 bg-gradient-to-br from-[#0B0C10] via-[#0D1B2A] to-[#0B0C10]">
-        {/* 全域背景環境光（30% 輔助青綠 + 10% 點綴電光紫） */}
-        <div className="fixed top-[-15%] left-[-10%] w-[55%] h-[55%] bg-[#00F2FE]/[0.07] blur-[130px] md:blur-[190px] rounded-full pointer-events-none z-0 transition-all duration-700" />
-        <div className="fixed bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#8B5CF6]/[0.09] blur-[130px] md:blur-[180px] rounded-full pointer-events-none z-0 transition-all duration-700" />
-        <div className="fixed top-[35%] left-[25%] w-[40%] h-[40%] bg-[#10B981]/[0.06] blur-[110px] md:blur-[160px] rounded-full pointer-events-none z-0 transition-all duration-700" />
+       {/* 全域背景環境光（強化可見度與光源疊加感） */}
+<div className="fixed top-[-15%] left-[-10%] w-[55%] h-[55%] bg-[#00F2FE]/[0.20] blur-[120px] md:blur-[150px] mix-blend-screen rounded-full pointer-events-none z-0 transition-all duration-700" />
+<div className="fixed bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#8B5CF6]/[0.24] blur-[120px] md:blur-[150px] mix-blend-screen rounded-full pointer-events-none z-0 transition-all duration-700" />
+<div className="fixed top-[35%] left-[25%] w-[45%] h-[45%] bg-[#10B981]/[0.18] blur-[110px] md:blur-[140px] mix-blend-screen rounded-full pointer-events-none z-0 transition-all duration-700" />
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.18] mix-blend-soft-light pointer-events-none z-0" />
 
         {/* Navbar */}
