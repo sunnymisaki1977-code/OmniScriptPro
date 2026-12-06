@@ -64,57 +64,38 @@ interface LazyYoutubeProps {
   className?: string;
 }
 
-const LazyYoutube = ({
-  playlistId,
-  previewVideoId,
-  title,
-  isShorts = false,
-  colorClass = "from-slate-700 to-slate-900",
-  className = "",
-}: LazyYoutubeProps) => {
+const LazyYoutube = ({ playlistId, previewVideoId, title, isShorts = false, colorClass = "from-slate-700 to-slate-900", className = "" }: LazyYoutubeProps) => {
   const [isLoaded, setIsLoaded] = useState(false);
-  const baseAspect = isShorts
-    ? "aspect-[9/16] rounded-[2rem] md:rounded-[2.5rem] border-[4px] md:border-[8px] border-[#0A2E5C]"
-    : "aspect-video rounded-2xl md:rounded-[2rem]";
-  const widthClass = className.includes("w-")
-    ? ""
-    : isShorts
-    ? "max-w-[280px] md:max-w-[320px] w-full mx-auto"
-    : "w-full";
+  const baseAspect = isShorts ? 'aspect-[9/16] rounded-[2rem] md:rounded-[2.5rem] border-[4px] md:border-[8px] border-[#0A2E5C]' : 'aspect-video rounded-2xl md:rounded-[2rem]';
+  const widthClass = className.includes('w-') ? '' : (isShorts ? 'max-w-[280px] md:max-w-[320px] w-full mx-auto' : 'w-full');
 
   return (
-    <div
-      className={`relative overflow-hidden bg-[#0A2E5C] group shadow-[0_15px_40px_rgba(10,46,92,0.3)] ${baseAspect} ${widthClass} ${className}`}
-    >
+    <div className={`relative overflow-hidden bg-[#0A2E5C] group shadow-[0_15px_40px_rgba(10,46,92,0.3)] ${baseAspect} ${widthClass} ${className}`}>
       {isShorts && (
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 md:w-32 h-5 md:h-6 bg-[#0A2E5C] rounded-b-xl md:rounded-b-2xl z-20 pointer-events-none flex justify-center items-end pb-1">
           <div className="w-12 md:w-16 h-1 rounded-full bg-black/50 border border-white/5" />
         </div>
       )}
       {!isLoaded ? (
-        <button
+        <button 
           onClick={() => setIsLoaded(true)}
           className="absolute inset-0 w-full h-full"
           aria-label={`Play video ${title}`}
         >
           {previewVideoId ? (
-            <img
-              src={`https://i.ytimg.com/vi/${previewVideoId}/maxresdefault.jpg`}
+            <img 
+              src={`https://i.ytimg.com/vi/${previewVideoId}/maxresdefault.jpg`} 
               alt={title}
               className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500 scale-105 group-hover:scale-100"
             />
           ) : (
-            <div
-              className={`absolute inset-0 w-full h-full bg-gradient-to-br ${colorClass} opacity-80 group-hover:opacity-100 transition-opacity duration-300`}
-            />
+            <div className={`absolute inset-0 w-full h-full bg-gradient-to-br ${colorClass} opacity-80 group-hover:opacity-100 transition-opacity duration-300`} />
           )}
           <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-500 flex flex-col items-center justify-center">
             <div className="w-14 h-14 md:w-16 md:h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-red-600 transition-all duration-300 mb-3 md:mb-4 border border-white/30">
               <Play className="w-6 h-6 md:w-8 md:h-8 text-white ml-1 fill-white" />
             </div>
-            <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase opacity-80 group-hover:opacity-100 transition-opacity">
-              Click to Play
-            </span>
+            <span className="text-white font-bold text-xs md:text-sm tracking-widest uppercase opacity-80 group-hover:opacity-100 transition-opacity">Click to Play</span>
           </div>
         </button>
       ) : (
@@ -138,16 +119,17 @@ export default function LandingPage() {
     setMounted(true);
   }, []);
 
+  // 跨界降維打擊：四大核心受眾模組
   const audiences = [
-    {
+    { 
       id: "fintech",
-      title: "TechFin 科技金融與總經",
-      desc: "結合即時搜尋查核、財經數據與結構化拆解，將宏觀政策、產業鏈變化與量化風控邏輯轉譯為高資訊密度的商業分析與影音腳本。",
+      title: "TechFin 科技金融", 
+      desc: "專為券商與金融機構打造。結合 RSS 總經數據抓取與「彭博全息視覺」，將艱澀市場訊號轉譯為高點擊率影音。", 
       color: "from-blue-600 to-teal-500",
       glowColor: "bg-blue-600",
       bgClass: "bg-blue-100",
       textClass: "text-blue-700",
-      features: ["總經與產業拆解", "數據定錨查核", "量化風控思維"],
+      features: ["總經數據", "全息量化視覺", "合規去幻覺"],
       playlistId: "PLDDnUDat-MmI",
       previewVideoId: "X2zk7iQPGd8",
       isShorts: false,
@@ -155,99 +137,76 @@ export default function LandingPage() {
         frontImage: [
           "/FinTech【崩盤警示篇】.png",
           "/FinTech【恐慌警示版】亞股血洗極限視覺.png",
-          "/FinTech【資金流向版】AI 引擎過熱解構.png",
+          "/FinTech【資金流向版】AI 引擎過熱解構.png"
         ],
-        frontText:
-          "宏觀政策、利率環境與供應鏈變數拆解，用客觀數據與跨資產視角梳理關鍵風險與結構機會。",
-        frontTags: "#科技金融 #總經分析 #產業拆解",
-        backInput: "宏觀政策變數與半導體供應鏈風險評估",
-        systemTasks: [
-          "✓ 啟動即時搜尋事實定錨",
-          "✓ 拆解指標邏輯與跨市場影響",
-          "✓ 產出簡報腳本與視覺指令",
-        ],
-      },
+        frontText: "全球總經深度解析！聯準會最新政策與市場流動性推演，帶你用客觀數據看懂未來投資趨勢...",
+        frontTags: "#總體經濟 #財經分析 #聯準會",
+        backInput: "聯準會最新利率決策與跨資產影響",
+        systemTasks: ["✓ 啟動彭博量化矩陣", "✓ 官方數據真實性查核", "✓ 生成全息圖表 AI 視覺指令"]
+      }
     },
-    {
+    { 
       id: "techsaas",
-      title: "多模態知識轉譯工作流",
-      desc: "多模態知識轉譯工作流概念解說 ",
+      title: "Tech 資訊服務", 
+      desc: "專為軟體服務商與新創團隊設計。運用現代化 UI/UX 視覺語言，深入淺出拆解商業模式與硬核科技技術。", 
       color: "from-indigo-500 to-purple-600",
       glowColor: "bg-indigo-500",
       bgClass: "bg-indigo-100",
       textClass: "text-indigo-700",
-      features: ["全端與 API 整合", "多模型容錯備援", "B2B 提案快訊"],
-      playlistId: "PLJiiiXnK3Xf0",
-      previewVideoId: "j1PawReFT0A",
+      features: ["商業模式", "SaaS產品解析", "科技前瞻"],
+      playlistId: "PLJiiiXnK3Xf0", 
+      previewVideoId: "E-cMoaWOHnM",
       isShorts: false,
       flipData: {
-        frontImage: ["/Managing_Pet_p2.jpg", "/Sensory_Medical_Aesthetics _p1.jpg", "/FinTech【技術救命訊號】精準抄底視角.jpg"],
-        frontText:
-          "從千筆 Notion 知識庫到多模態輸出，以實戰架構示範如何降低人工重複作業與維運成本。",
-        frontTags: "#AI工作流 #系統架構 #知識管理",
-        backInput: "企業知識庫檢索與多模態內容自動化",
-        systemTasks: [
-          "✓ 檢索千筆結構化知識庫",
-          "✓ 執行多階段轉譯與防呆校驗",
-          "✓ 輸出簡報、腳本與分鏡資產",
-        ],
-      },
+        frontImage: ["/Tech_SaaS_p1.jpg", "/Tech_SaaS_p2.jpg", "/Tech_SaaS_p3.jpg"],
+        frontText: "突破人工產製瓶頸！深度拆解 AI 自動化內容矩陣的底層邏輯與 Vibe Coding 實戰應用...",
+        frontTags: "#AI自動化 #VibeCoding #SaaS",
+        backInput: "AI 內容自動化系統架構與商業應用",
+        systemTasks: ["✓ 啟動科技前瞻矩陣", "✓ 結構化系統邏輯", "✓ 配置賽博龐克視覺指令"]
+      }
     },
-    {
+    { 
       id: "edtech",
-      title: "TechEd 知識賦能與商業報告",
-      desc: "針對論文、SOP 與商業數據分析報告進行結構化萃取，支援原生圖表自動掛載至簡報時間軸，讓複雜知識更快被團隊吸收與落地。",
+      title: "TechEd 知識賦能", 
+      desc: "專為線上教育平台打造。注入「企業藍金配色」建立信任感，將專業知識系統化拆解為易於吸收的教學模組。", 
       color: "from-sky-400 to-blue-500",
       glowColor: "bg-sky-400",
       bgClass: "bg-sky-100",
       textClass: "text-sky-700",
-      features: ["原生圖表掛載", "SOP 與報告轉譯", "RFM 商業洞察"],
+      features: ["知識萃取", "企業藍金配色", "痛點洞察"],
       playlistId: "PLci_AF_ugqFA",
       previewVideoId: "e5E1lGocIxY",
       isShorts: false,
       flipData: {
-        frontImage: [
-          "2026_大阪旅遊全攻略 P1.jpg",
-          "Golden_Mango_Summer_p1.jpg",
-          "Sensory_Medical_Aesthetics _p2.jpg",
-        ],
-        frontText:
-          "把長篇報告與數據分析轉化為清晰簡報節點與可執行行動方案，縮短跨部門溝通與學習曲線。",
-        frontTags: "#知識賦能 #數據報告 #流程優化",
-        backInput: "商業數據分群報告轉譯為 15 分鐘簡報",
-        systemTasks: [
-          "✓ 萃取核心指標與清洗邏輯",
-          "✓ 自動對齊原生圖表至對應段落",
-          "✓ 生成策略建議與講稿結構",
-        ],
-      },
+        frontImage: ["/Edu_Training_p1.jpg", "/Edu_Training_p2.jpg", "/Edu_Training_p3.jpg"],
+        frontText: "從單點創意到系統化 SOP！三分鐘帶你掌握內容團隊高產能背後的專案管理與營運心法...",
+        frontTags: "#專案管理 #營運SOP #知識轉譯",
+        backInput: "數位內容團隊的 SOP 制定與產能優化",
+        systemTasks: ["✓ 啟動專業信任矩陣", "✓ 知識結構與痛點放大", "✓ 生成沉浸式教學視覺"]
+      }
     },
-    {
+    { 
       id: "genimprint",
-      title: "世代銘印 (文史與多語系實戰)",
-      desc: "以自營頻道「世代銘印」作為真實營運實驗場，驗證長短影音、文史考據與多語系內容的單人高效產製與自然流量成長。",
+      title: "世代銘印 (文史矩陣)", 
+      desc: "前台實戰驗證！將文史哲學濃縮為具備強烈 SEO 擴散力的 YouTube Shorts 與跨平台影音，成功驅動自然流量。", 
       color: "from-red-500 to-orange-500",
       glowColor: "bg-red-500",
       bgClass: "bg-red-100",
       textClass: "text-red-700",
-      features: ["單人高產能實戰", "文史與節氣敘事", "SEO 流量漏斗"],
+      features: ["實戰驗證", "SEO 流量漏斗", "歷史謎因"],
       playlistId: "PLS7BJQ4awAeM",
       previewVideoId: "Anq2dnER4TA",
       isShorts: true,
       flipData: {
         frontImage: ["/Kongming_p1.jpg", "/Kongming_p2.jpg", "/Kongming_p3.jpg"],
-        frontText:
-          "將歷史典故、節氣文化與故事敘事轉化為吸睛短影音與專欄內容，在真實市場中持續驗證迭代。",
-        frontTags: "#世代銘印 #內容營運 #多模態創作",
-        backInput: "歷史文化故事轉譯為高完播短影音腳本",
-        systemTasks: [
-          "✓ 考據史料與建立敘事主軸",
-          "✓ 拆解視覺畫面、字卡與口白",
-          "✓ 優化標題與跨平台擴散結構",
-        ],
-      },
-    },
+        frontText: "「諸葛孔明草船借箭？根本是古代版無本當沖！」用 10 秒迷因梗圖搭配洗腦 BGM，瞬間引爆演算法推播...",
+        frontTags: "#歷史迷因 #三國演義 #諸葛孔明",
+        backInput: "關於「諸葛孔明」的歷史迷因腳本",
+        systemTasks: ["✓ 啟動極速流量矩陣", "✓ 歷史考據與語氣轉換", "✓ 寫入短影音黃金 Hook"]
+      }
+    }
   ];
+
 
   const highlights = [
     { label: "營運與管理資歷", value: "8 年", sub: "電商營運・客服團隊・流程優化" },
@@ -255,6 +214,7 @@ export default function LandingPage() {
     { label: "2026 玉山 AI Cup", value: "#46 / 社會 #7", sub: "696 隊伍 24 日模擬策略實戰" },
     { label: "跨媒體內容矩陣", value: "影音 × 專欄", sub: "YouTube 頻道 × 方格子技術洞察" },
   ];
+
 
   if (!mounted) return null;
 
