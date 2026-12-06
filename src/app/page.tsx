@@ -230,11 +230,12 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen transition-colors duration-700 font-sans">
       <div className="min-h-screen text-[#1E293B] selection:bg-indigo-500/30 overflow-x-hidden relative scroll-smooth transition-colors duration-700 bg-gradient-to-br from-[#F9F7F1] via-[#E8EDF2] to-[#E2E6ED]">
-        {/* 全域背景環境光 */}
-        <div className="fixed top-[-15%] left-[-10%] w-[60%] h-[60%] bg-[#0A2E5C]/[0.08] blur-[120px] md:blur-[180px] rounded-full pointer-events-none z-0" />
-        <div className="fixed bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#D4AF37]/[0.08] blur-[120px] md:blur-[160px] rounded-full pointer-events-none z-0" />
-        <div className="fixed top-[30%] left-[20%] w-[40%] h-[40%] bg-[#10B981]/[0.06] blur-[100px] md:blur-[150px] rounded-full pointer-events-none z-0" />
+      {/* 全域背景環境光 */}
+        <div className="fixed top-[-15%] left-[-10%] w-[60%] h-[60%] bg-[#0A2E5C]/[0.08] blur-[120px] md:blur-[180px] rounded-full pointer-events-none z-0 transition-all duration-700" />
+        <div className="fixed bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#D4AF37]/[0.08] blur-[120px] md:blur-[160px] rounded-full pointer-events-none z-0 transition-all duration-700" />
+        <div className="fixed top-[30%] left-[20%] w-[40%] h-[40%] bg-[#10B981]/[0.06] blur-[100px] md:blur-[150px] rounded-full pointer-events-none z-0 transition-all duration-700" />
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.25] mix-blend-overlay pointer-events-none z-0" />
+
 
         {/* Navbar */}
         <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/40 bg-white/55 backdrop-blur-xl transition-colors duration-500 shadow-sm">
@@ -246,7 +247,7 @@ export default function LandingPage() {
                 className="h-10 md:h-11 object-contain drop-shadow-sm hover:scale-105 transition-transform"
               />
               <span className="hidden sm:inline-block text-sm font-bold tracking-wider text-[#0A2E5C]">
-                江世銘 (Misaki)｜作品集
+                Misaki｜作品集
               </span>
             </Link>
 
@@ -702,11 +703,11 @@ export default function LandingPage() {
                   <span>方格子專欄</span>
                 </a>
                 <a
-                  href="mailto:your-email@example.com"
+                  href="mailto:sunnymisaki0624@gmail.com"
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 text-white border border-white/25 font-bold text-sm hover:bg-white/20 transition-colors"
                 >
                   <Mail className="w-4 h-4" />
-                  <span>聯繫江世銘</span>
+                  <span>聯繫我</span>
                 </a>
               </div>
             </div>
