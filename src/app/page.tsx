@@ -610,7 +610,7 @@ export default function LandingPage() {
                       <LazyYoutube
                         playlistId="PL0WZUXr5VzkcDbUbMjUIUeom8T4ksmhxK"
                              title="@genimprint 實戰紀錄片"
-                        isShorts={flase}
+                        isShorts={true}
                         colorClass="from-slate-200 to-slate-400"
                         className="w-full mx-auto"
                       />
