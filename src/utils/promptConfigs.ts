@@ -1264,19 +1264,21 @@ tools: ["google_search"],
 
 ${ctx.step1}
 
-請撰寫「${ctx.theme}」12分鐘YouTube旅遊攻略。
+請撰寫「${ctx.theme}」13分鐘YouTube旅遊攻略。
 
-【輸出模版】
-請嚴格遵守以下架構與字數規範撰寫：
-## 🎬 15分鐘：
+【格式絕對鎖定指令】：
+你現在是自動化資料轉換 API。禁止任何開場白或結語。請完全拷貝下方 Markdown 模板填寫。
+**旁白配音 (VO)**：化身為台灣超人氣旅遊節目主持人，語氣「旅遊風格」。
+
+【輸出模板】(請嚴格產出完整 52 個節點，由 [00:00 - 00:15] 連貫撰寫至 [12:45 - 13:00])：
 
 ### 💡
- (時間規劃：00:00 - 15:00，共 15 個節點)
-請依序產出 [00:00 - 01:00] 到 [14:00 - 15:00]：
+ (時間規劃：由 00:00 - 00:15 連貫撰寫至 12:45 - 13:00，共 52 個節點)
+請依序產出 [00:00 - 00:15] 到 [12:45 - 13:00]：
 - 視覺畫面建議：[描述搭配畫面，運用（Typography Art / Calligram）技巧，設計畫面字卡【中日雙語】文字編排變化]
 - 畫面字卡: [10 個字以內的【中日雙語】金句]
-- 旁白配音 (VO)：[依據核心主題撰寫旅遊風格中文旁白，至少 250 字] 
-- 旁白配音 (VO)：[日文旁白，至少 500 字] 
+- 旁白配音 (VO)：[依據核心主題撰寫旅遊風格中文旁白，至少 40-50 字] 
+- 旁白配音 (VO)：[日文旁白，至少 75-115 字]
 `    },
 
     {
@@ -1352,22 +1354,7 @@ ${ctx.step4}
 ### 第一組
 主標：
 副標：
-中文Prompt：
-
-Prompt需包含：
-
-travel photography,
-cinematic travel,
-golden hour,
-drone aerial,
-vibrant colors,
-luxury travel,
-editorial travel magazine,
-ultra detailed,,大而醒目藝術文字設計
-8k
-
-
-`
+中文Prompt：,大而醒目藝術文字設計`
     },
 
     {
@@ -1384,15 +1371,7 @@ ultra detailed,,大而醒目藝術文字設計
 ### 第一組
 標題：
 中文Prompt：
-
-Prompt需包含：
-
-travel photography,
-vacation mood,
-golden hour,
-drone shot,
-cinematic,
-ultra detailed,大而醒目藝術文字設計
+大而醒目藝術文字設計
 
 
 `
@@ -1412,21 +1391,7 @@ ultra detailed,大而醒目藝術文字設計
 ### 第一組
 主文案：
 副文案：
-中文Prompt：
-
-Prompt需包含：
-
-luxury travel poster,
-editorial travel,
-cinematic lighting,
-golden hour,
-drone view,
-vibrant colors,
-premium tourism,
-ultra detailed,大而醒目藝術文字設計
-
-
-`
+中文Prompt：大而醒目藝術文字設計`
     },
 
     {
@@ -1474,7 +1439,44 @@ Tempo`
 
 ${ctx.step1}
 
-請製作一篇完整社群貼文。
+
+請嚴格遵循以下二大任務與格式要求：
+
+---
+### 任務一：生成動態視覺 Prompt (Midjourney / Imagen)
+請從${ctx.step1}萃取五個【亮點資訊】。
+  視覺公式（必須包含）  ：
+畫面必須融合【動態分割構圖（Dynamic Segmented Layout）】、【漫畫跨頁插圖（Comic Book Splash Page with Insets）】與【蒙太奇資訊圖表（Montage Infographic）】三種視覺語言。
+
+### 任務二：撰寫社群發布正文
+使用生動、能引起現代人共鳴的語氣。
+
+---
+
+### 🎨 視覺 Prompt
+現在，請嚴格依照以下格式直接輸出：
+
+#### 16:9 動態分割構圖提示詞
+**AI Prompt (中文):**
+運用【動態分割構圖（Dynamic Segmented Layout）】以及【跨頁插圖（Comic Book Splash Page with Insets）】組合併接成一張【蒙太奇資訊圖表（Montage Infographic）】。
+
+**主標題：** 《[請填入主標題]》
+
+1. **亮點 1：**[名稱]
+   視覺描述： [亮點描述]。
+2. **亮點 2：**[名稱]
+   視覺描述：[亮點描述]。
+3. **亮點 3：**[名稱]
+   視覺描述：[亮點描述]。
+4. **亮點 4：**[名稱]
+   視覺描述：[亮點描述]。
+5. **亮點 5：**[名稱]
+   視覺描述：[亮點描述]。
+
+--ar 16:9 --v 6.0
+
+### 📱 社群發布正文
+
 
 內容包含：
 
