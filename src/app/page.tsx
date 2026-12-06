@@ -242,7 +242,7 @@ export default function LandingPage() {
       textClass: "text-red-700",
       features: ["實戰驗證", "SEO 流量漏斗", "歷史節氣"],
       playlistId: "PLXwsv8aBr2qw",
-      previewVideoId: "VbJBbRsGeWc",
+      previewVideoId: "O7J4dqfsOns",
       isShorts: false,
       flipData: {
         frontImage: [
