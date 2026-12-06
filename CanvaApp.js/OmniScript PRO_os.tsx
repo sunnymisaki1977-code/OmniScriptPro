@@ -15,8 +15,6 @@ import {
 
 // ============================================================================
 // 📸 PDF 原生圖表自動辨識與無損向量裁切引擎 (Self-Contained)
-// 支援 Gemini 原生 2D Bounding Box [ymin, xmin, ymax, xmax] 空間座標
-// 透過瀏覽器端的 pdf.js 與 HTML5 Canvas，無須伺服器即可直接無損擷取論文原生高清圖表。
 // ============================================================================
 export interface FigureCatalogItem {
   id: string; // 如 "Figure 1", "Figure 2", "Table 1"
@@ -3964,9 +3962,9 @@ const handleLogin = async (e: React.FormEvent) => {
   }
 
   return (
-    <div className="flex h-screen text-[#1E293B] font-sans overflow-hidden selection:bg-indigo-500/30 relative z-0" style={{ background: 'radial-gradient(circle at top right, #F9F7F1 0%, #E8EDF2 50%, #E2E6ED 100%)' }}>
+    <div className="flex h-screen text-[#F8FAFC] font-sans overflow-hidden selection:bg-[#8B5CF6]/35 relative z-0" style={{ background: 'radial-gradient(circle at top right, #0D1B2A 0%, #0B131E 50%, #0B0C10 100%)' }}>
       {/* 沉浸式環境光暈 */}
-      <div className={`fixed inset-0 opacity-15 blur-[120px] bg-gradient-to-br ${audienceThemes[audienceTheme]?.gradient || 'from-slate-800 to-slate-900'} -z-10 transition-colors duration-1000`} />
+      <div className={`fixed inset-0 opacity-15 blur-[120px] bg-gradient-to-br ${audienceThemes[audienceTheme]?.gradient || 'from-[#00FF87]/25 via-[#00F2FE]/20 to-[#8B5CF6]/25'} -z-10 transition-colors duration-1000`} />
       <style dangerouslySetInnerHTML={{__html: `
         .markdown-preview {
           font-family: 'Noto Sans TC', sans-serif;
@@ -4062,10 +4060,10 @@ const handleLogin = async (e: React.FormEvent) => {
                       !isTabEnabled
                         ? (isActive
                             ? `${curTheme.bgActive} ${curTheme.textActive} ${curTheme.borderActive} cursor-not-allowed opacity-80`
-                            : 'text-[#64748B] border-transparent opacity-45 cursor-not-allowed')
+                            : 'text-slate-400 border-transparent opacity-45 cursor-not-allowed')
                         : (isActive 
                             ? `${curTheme.bgActive} ${curTheme.textActive} ${curTheme.borderActive}` 
-                            : 'text-[#64748B] border-transparent hover:text-[#1E293B] hover:bg-slate-50')
+                            : 'text-slate-400 border-transparent hover:text-[#00FF87] hover:bg-[#132236]/80')
                     }`}
                   >
                     {/* Left indicator active line */}
@@ -4078,15 +4076,15 @@ const handleLogin = async (e: React.FormEvent) => {
                   
                   {/* 視覺裂變 (在左側選單視覺發控中心下) */}
                   {isActive && (tab.id === 'visual' || tab.id === 'Extreme') && (
-                    <div className="mx-2 p-4 bg-white border border-slate-200 rounded-xl space-y-4 backdrop-blur-lg">
-                      <h4 className=" text-[14px] font-bold text-[#1E293B] uppercase tracking-widest flex items-center gap-1.5">
+                    <div className="mx-2 p-4 bg-[#0D1B2A]/90 border border-slate-700/70 rounded-xl space-y-4 backdrop-blur-lg">
+                      <h4 className=" text-[14px] font-bold text-[#F8FAFC] uppercase tracking-widest flex items-center gap-1.5">
                         <Sliders className="w-3.5 h-3.5 text-[#10B981]" />
                         視覺裂變
                       </h4>
 
                       <div className="space-y-3">
                         <div>
-                          <label className=" text-[14px] text-[#64748B] font-bold block mb-1">畫風濾鏡</label>
+                          <label className=" text-[14px] text-slate-400 font-bold block mb-1">畫風濾鏡</label>
                           <select 
                             value={currentImageStyle.id}
                             onChange={(e) => {
@@ -4099,7 +4097,7 @@ const handleLogin = async (e: React.FormEvent) => {
                               const foundPopular = popularStyles && popularStyles.find((s: any) => s.id === selectedId);
                               if (foundPopular) setCurrentImageStyle(foundPopular);
                             }}
-                            className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] text-[#1E293B] focus:outline-none mb-3 backdrop-blur-sm"
+                            className="w-full bg-[#0D1B2A]/90 border border-slate-700/70 rounded-lg px-2 py-1.5 text-[11px] text-[#F8FAFC] focus:outline-none mb-3 backdrop-blur-sm"
                           >
                             {audienceStyles && audienceStyles[audienceTheme] && (
                               <optgroup label="💡 受眾專屬推薦風格">
@@ -4116,17 +4114,17 @@ const handleLogin = async (e: React.FormEvent) => {
                               ))}
                             </optgroup>
                           </select>
-                          <div className="text-[12px] text-[#64748B]/80 mt-1 leading-relaxed italic">
+                          <div className="text-[12px] text-slate-400/80 mt-1 leading-relaxed italic">
                             已套用風格詞綴：{currentImageStyle.promptSuffix.slice(0, 45)}...
                           </div>
                         </div>
 
                         <div>
-                          <label className=" text-[14px] text-[#64748B] font-bold block mb-1 mt-3">輸出比例</label>
+                          <label className=" text-[14px] text-slate-400 font-bold block mb-1 mt-3">輸出比例</label>
                           <select 
                             value={visualStep}
                             onChange={(e) => setVisualStep(Number(e.target.value))}
-                            className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] text-[#1E293B] focus:outline-none mb-3 backdrop-blur-sm"
+                            className="w-full bg-[#0D1B2A]/90 border border-slate-700/70 rounded-lg px-2 py-1.5 text-[11px] text-[#F8FAFC] focus:outline-none mb-3 backdrop-blur-sm"
                           >
                             <option value={6}>{STEPS.find(s => s.id === 6)?.aspectRatio || '16:9'} - {STEPS.find(s => s.id === 6)?.name || '橫幅縮圖 (YouTube / FB)'}</option>
                             <option value={7}>{STEPS.find(s => s.id === 7)?.aspectRatio || '9:16'} - {STEPS.find(s => s.id === 7)?.name || '短片直式封面 (Shorts / Reels)'}</option>
@@ -4136,17 +4134,17 @@ const handleLogin = async (e: React.FormEvent) => {
                         </div>
 
                         <div>
-                          <label className=" text-[14px] text-[#64748B] font-bold block mb-1">影像生成引擎</label>
+                          <label className=" text-[14px] text-slate-400 font-bold block mb-1">影像生成引擎</label>
                           <select 
                             value={imageEngine}
                             onChange={(e) => setImageEngine(e.target.value)}
-                            className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] text-[#1E293B] focus:outline-none backdrop-blur-sm"
+                            className="w-full bg-[#0D1B2A]/90 border border-slate-700/70 rounded-lg px-2 py-1.5 text-[11px] text-[#F8FAFC] focus:outline-none backdrop-blur-sm"
                           >
                             {IMAGE_ENGINES.map(engine => (
                               <option key={engine.id} value={engine.id}>{engine.name}</option>
                             ))}
                           </select>
-                          <p className="text-[12px] text-[#64748B]/80 mt-1.5 leading-relaxed">
+                          <p className="text-[12px] text-slate-400/80 mt-1.5 leading-relaxed">
                             {IMAGE_ENGINES.find(e => e.id === imageEngine)?.desc}
                           </p>
                         </div>
@@ -4160,17 +4158,17 @@ const handleLogin = async (e: React.FormEvent) => {
         </div>
 
         {/* Bottom Sidebar Controls */}
-        <div className="p-4 border-t border-slate-200 space-y-3">
+        <div className="p-4 border-t border-slate-700/70 space-y-3">
 
 
           {/* Light Mode Switcher */}
-          <button className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[#64748B] hover:text-[#1E293B] text-xs hover:bg-white transition-all">
+          <button className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:text-[#00FF87] text-xs hover:bg-[#0D1B2A]/90 transition-all">
             <div className="flex items-center gap-2.5">
-              <Sun className="w-4 h-4 text-[#64748B]" />
-              <span className="font-medium text-[#64748B] text-[11px]">淺色模式</span>
+              <Sun className="w-4 h-4 text-slate-400" />
+              <span className="font-medium text-slate-400 text-[11px]">淺色模式</span>
             </div>
-            <div className="w-8 h-4 rounded-full bg-slate-50 flex items-center p-0.5 justify-start">
-              <div className="w-3 h-3 rounded-full bg-slate-500" />
+            <div className="w-8 h-4 rounded-full bg-[#0B0C10]/70 flex items-center p-0.5 justify-start">
+              <div className="w-3 h-3 rounded-full bg-[#0B0C10]/700" />
             </div>
           </button>
         </div>
@@ -4184,7 +4182,7 @@ const handleLogin = async (e: React.FormEvent) => {
           <div className="flex items-center gap-3 flex-1 lg:flex-none lg:w-96">
             <button 
               onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-2 text-[#64748B] hover:text-[#1E293B] transition-colors"
+              className="lg:hidden p-2 -ml-2 text-slate-400 hover:text-[#00FF87] transition-colors"
            
             >
               <Menu className="w-5 h-5" />
@@ -4209,7 +4207,7 @@ const handleLogin = async (e: React.FormEvent) => {
                 {/* Glowing Background Glows */}
                 <div className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[100px] opacity-40 transition-colors duration-1000 -z-10 pointer-events-none ${curTheme.ambientGlow || 'bg-slate-200'}`} />
 
-                <div className="w-full max-w-2xl bg-white/70 backdrop-blur-md border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl p-6 md:p-8 relative space-y-6 my-auto shrink-0">
+                <div className="w-full max-w-2xl bg-[#0D1B2A]/90/70 backdrop-blur-md border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl p-6 md:p-8 relative space-y-6 my-auto shrink-0">
                   {/* Glowing Top Frame Accent Line */}
                   <div className={`absolute left-0 right-0 top-0 h-[2px] rounded-t-3xl bg-gradient-to-r ${curTheme.gradient}`} />
                   
@@ -4217,24 +4215,24 @@ const handleLogin = async (e: React.FormEvent) => {
                     // --- 密碼輸入模式 (和輸入主題模式相同) ---
                     <>
                       <div className="text-center space-y-2">
-                        <div className="w-16 h-16 bg-gradient-to-br from-[#10B981] to-[#0A2E5C] text-white hover:-translate-y-0.5 rounded-full shadow-md rounded-2xl flex items-center justify-center shadow-lg mx-auto mb-6">
-                          <Lock className="w-8 h-8 text-[#1E293B]" />
+                        <div className="w-16 h-16 bg-gradient-to-br from-[#10B981] via-[#00FF87] to-[#00F2FE] text-[#0B0C10] font-bold shadow-[0_0_20px_rgba(0,255,135,0.28)] hover:-translate-y-0.5 rounded-full shadow-md rounded-2xl flex items-center justify-center shadow-lg mx-auto mb-6">
+                          <Lock className="w-8 h-8 text-[#0B0C10]" />
                         </div>
-<h2 className="text-2xl md:text-3xl font-black tracking-tight text-[#1E293B]">
+<h2 className="text-2xl md:text-3xl font-black tracking-tight text-[#F8FAFC]">
                           系統已鎖定
                         </h2>
-                        <p className="text-[12px] md:text-xs text-[#64748B] font-medium max-w-md mx-auto leading-relaxed">
+                        <p className="text-[12px] md:text-xs text-slate-400 font-medium max-w-md mx-auto leading-relaxed">
                           選擇主題授權碼登入系統。
                         </p>
                       </div>
 
                       {/* 提示密碼與快速填寫區塊 */}
-                      <div className="mt-6 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 md:p-5 text-left space-y-3 shadow-inner">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 border-b border-slate-200/60 pb-2">
-                          <Sparkles className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <div className="mt-6 bg-[#0B0C10]/70 border border-[#10B981]/25 rounded-2xl p-4 md:p-5 text-left space-y-3 shadow-inner">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-200 border-b border-[#10B981]/20 pb-2">
+                          <Sparkles className="w-4 h-4 text-[#00FF87] shrink-0" />
                           <span>可依興趣的主題輸入密碼（點擊可快速帶入）：</span>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium text-slate-600">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium text-slate-300">
                           {[
                             { label: '📈 FinTech 財經知識・AI 解析', code: 'fintech2026', showCode: false, enabled: true },
                             { label: '💼 商務提案', code: '未開放', showCode: true, enabled: false },
@@ -4252,18 +4250,18 @@ const handleLogin = async (e: React.FormEvent) => {
                               key={item.code}
                               onClick={item.enabled ? () => { setPasscode(item.code); setAuthError(''); } : undefined}
                               aria-disabled={!item.enabled}
-                              className={`flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-100 shadow-sm transition-all ${
+                              className={`flex items-center justify-between bg-[#0D1B2A]/90 px-3 py-2 rounded-xl border border-slate-800/80 shadow-sm transition-all ${
                                 item.enabled
-                                  ? 'hover:border-emerald-400 hover:shadow cursor-pointer group/hint'
+                                  ? 'hover:border-[#00FF87]/70 hover:shadow cursor-pointer group/hint'
                                   : 'cursor-not-allowed select-none'
                               }`}
                               title={item.enabled ? `點擊帶入 ${item.code}` : '此主題目前不可點選'}
                             >
-                              <span className={`truncate mr-2 ${item.enabled ? 'group-hover/hint:text-slate-900 transition-colors' : ''}`}>
+                              <span className={`truncate mr-2 ${item.enabled ? 'group-hover/hint:text-[#00FF87] transition-colors' : ''}`}>
                                 {item.label}
                               </span>
                               {item.showCode && (
-                                <code className={`font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded transition-colors shrink-0 ${
+                                <code className={`font-mono font-bold text-[#00FF87] bg-[#10B981]/15 border border-[#10B981]/30 px-2 py-0.5 rounded transition-colors shrink-0 ${
                                   item.enabled ? 'group-hover/hint:bg-emerald-500 group-hover/hint:text-white' : ''
                                 }`}>
                                   {item.code}
@@ -4276,13 +4274,13 @@ const handleLogin = async (e: React.FormEvent) => {
 
                       <form onSubmit={handleLogin} className="space-y-4 mt-6">
                         <div className="relative group">
-                          <div className="absolute -inset-0.5 bg-gradient-to-r from-[#10B981] to-[#0A2E5C] text-white hover:-translate-y-0.5 rounded-full shadow-md rounded-2xl blur opacity-15 group-hover:opacity-25 transition duration-1000"></div>
+                          <div className="absolute -inset-0.5 bg-gradient-to-r from-[#10B981] via-[#00FF87] to-[#00F2FE] text-[#0B0C10] font-bold shadow-[0_0_20px_rgba(0,255,135,0.28)] hover:-translate-y-0.5 rounded-full shadow-md rounded-2xl blur opacity-15 group-hover:opacity-25 transition duration-1000"></div>
                           <input 
                             type="password"
                             placeholder="輸入授權碼"
                             value={passcode}
                             onChange={(e) => { setPasscode(e.target.value); setAuthError(''); }}
-                            className="w-full relative bg-white border border-slate-200 rounded-2xl px-6 py-4 text-sm font-semibold text-center text-[#1E293B] placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 transition-all shadow-inner tracking-widest backdrop-blur-sm"
+                            className="w-full relative bg-[#0D1B2A]/90 border border-slate-700/70 rounded-2xl px-6 py-4 text-sm font-semibold text-center text-[#F8FAFC] placeholder-slate-500 focus:outline-none focus:border-[#00F2FE]/70 transition-all shadow-inner tracking-widest backdrop-blur-sm"
                             autoFocus
                           />
                         </div>
@@ -4291,7 +4289,7 @@ const handleLogin = async (e: React.FormEvent) => {
                         
                         <button 
                           type="submit"
-                          className="w-full py-4 rounded-full bg-gradient-to-r from-[#10B981] to-[#0A2E5C] hover:opacity-90 text-white font-bold text-sm transition-all duration-300 hover:-translate-y-[2px] shadow-lg active:scale-95 flex items-center justify-center gap-2"
+                          className="w-full py-4 rounded-full bg-gradient-to-r from-[#10B981] via-[#00FF87] to-[#00F2FE] hover:opacity-95 text-[#0B0C10] shadow-[0_0_24px_rgba(0,255,135,0.3)] font-bold text-sm transition-all duration-300 hover:-translate-y-[2px] shadow-lg active:scale-95 flex items-center justify-center gap-2"
                         >
                           <Lock className="w-4 h-4" />
                           解鎖並登入工作區
@@ -4304,11 +4302,11 @@ const handleLogin = async (e: React.FormEvent) => {
                     <>
                       {/* Hub Header */}
                       <div className="text-center space-y-2">
-                        <h2 className="text-[24px] xl:text-[28px] tracking-[0.2em] font-medium text-transparent bg-clip-text bg-gradient-to-r from-[#0A2E5C] to-[#10B981] transition-all duration-700" 
+                        <h2 className="text-[24px] xl:text-[28px] tracking-[0.2em] font-medium text-transparent bg-clip-text bg-gradient-to-r from-[#00FF87] via-[#00F2FE] to-[#A855F7] transition-all duration-700" 
                   style={{ fontFamily: "'Noto Serif TC', serif" }}>
                          你的影響力 無所不在
                         </h2>
-                        <p className="text-[14px] md:text-xs text-[#64748B] font-medium max-w-md mx-auto leading-relaxed">
+                        <p className="text-[14px] md:text-xs text-slate-400 font-medium max-w-md mx-auto leading-relaxed">
                           百萬字古籍文藻田調，濃縮於彈指之間。
                         </p>
                       </div>
@@ -4328,8 +4326,8 @@ const handleLogin = async (e: React.FormEvent) => {
                               isSel
                                 ? `${themeObj.bgActive} ${themeObj.borderActive} ${themeObj.textActive}`
                                 : isGlobalMaster 
-                                  ? 'border-slate-200 text-[#64748B] hover:text-[#1E293B] hover:border-slate-500 cursor-pointer'
-                                  : 'border-slate-200 text-[#64748B] opacity-50 cursor-not-allowed'
+                                  ? 'border-slate-700/70 text-slate-400 hover:text-[#00FF87] hover:border-slate-500 cursor-pointer'
+                                  : 'border-slate-700/70 text-slate-400 opacity-50 cursor-not-allowed'
                             }`}
                           >
                             {themeObj.title}
@@ -4406,20 +4404,20 @@ const handleLogin = async (e: React.FormEvent) => {
                       )}
                     </div>
                     <div className="relative group">
-                      <div className="absolute -inset-0.5 bg-gradient-to-r from-[#10B981] to-[#0A2E5C] text-white hover:-translate-y-0.5 rounded-full shadow-md rounded-2xl blur opacity-15 group-hover:opacity-25 transition duration-1000"></div>
+                      <div className="absolute -inset-0.5 bg-gradient-to-r from-[#10B981] via-[#00FF87] to-[#00F2FE] text-[#0B0C10] font-bold shadow-[0_0_20px_rgba(0,255,135,0.28)] hover:-translate-y-0.5 rounded-full shadow-md rounded-2xl blur opacity-15 group-hover:opacity-25 transition duration-1000"></div>
                       <input 
                         type="text"
                         placeholder={getDynamicThemePlaceholder(audienceTheme)}
                         value={theme}
                         onChange={(e) => setTheme(e.target.value)}
-                        className="w-full relative bg-white border border-slate-200 rounded-2xl px-6 py-4 text-sm font-semibold text-[#1E293B] placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 transition-all shadow-inner backdrop-blur-sm"
+                        className="w-full relative bg-[#0D1B2A]/90 border border-slate-700/70 rounded-2xl px-6 py-4 text-sm font-semibold text-[#F8FAFC] placeholder-slate-500 focus:outline-none focus:border-[#00F2FE]/70 transition-all shadow-inner backdrop-blur-sm"
                       />
                     </div>
 
                     {/* --- 新增：自訂背景資料區 --- */}
                     <div className="space-y-2 pt-2">
                       <div className="flex items-center justify-between">
-                        <label className=" text-[14px] text-[#64748B] font-bold">自訂背景資料 / 參考文件 (選填)</label>
+                        <label className=" text-[14px] text-slate-400 font-bold">自訂背景資料 / 參考文件 (選填)</label>
                           <label className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 dark:text-indigo-300 text-[12px] font-semibold cursor-pointer transition-colors border border-indigo-200 dark:border-indigo-800 shadow-sm" title="支援 PDF, 圖片, Word, Markdown, CSV, TXT (由 Gemini 3.1 Flash 自動保留圖表與表格)">
                             {isParsingDoc ? <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" /> : <UploadCloud className="w-3.5 h-3.5" />}
                             <span>{isParsingDoc ? 'AI 多模態封裝中...' : '上傳文件/圖片 (保留圖表)'}</span>
@@ -4436,7 +4434,7 @@ const handleLogin = async (e: React.FormEvent) => {
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{uploadedDocFile.name}</span>
+                                <span className="text-xs font-bold text-slate-100 dark:text-slate-100 truncate">{uploadedDocFile.name}</span>
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white shrink-0">
                                   多模態直通
                                 </span>
@@ -4466,17 +4464,17 @@ const handleLogin = async (e: React.FormEvent) => {
                           placeholder={uploadedDocFile ? "已成功掛載原生多模態文檔！此處可留空，或輸入補充指示 (如：請特別著重分析第四章數據)..." : "請貼上參考文章或官方新聞稿 (建議限制在 5000 字以內，避免 AI 超載或觸發高流量限制)。系統會在啟動時自動將此內容匯入至 Step 1 作為基準資料..."}
                           value={customContext}
                           onChange={(e) => setCustomContext(e.target.value)}
-                          className={`w-full bg-white border ${customContext.length >= 50000 ? 'border-red-500/50' : 'border-slate-200'} rounded-xl px-4 py-3 text-xs text-[#1E293B] focus:outline-none focus:border-indigo-500/50 h-28 resize-none shadow-inner custom-scrollbar pb-6 backdrop-blur-sm`}
+                          className={`w-full bg-[#0D1B2A]/90 border ${customContext.length >= 50000 ? 'border-red-500/50' : 'border-slate-700/70'} rounded-xl px-4 py-3 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#00F2FE]/70 h-28 resize-none shadow-inner custom-scrollbar pb-6 backdrop-blur-sm`}
                         />
-                        <div className={`absolute bottom-2 right-3 text-[12px] font-mono ${customContext.length >= 50000 ? 'text-red-400 font-bold' : 'text-[#64748B]'}`}>
+                        <div className={`absolute bottom-2 right-3 text-[12px] font-mono ${customContext.length >= 50000 ? 'text-red-400 font-bold' : 'text-slate-400'}`}>
                           {customContext.length} / 50000
                         </div>
                       </div>
 
                       {/* 🌟 多模態圖表與數據矩陣保留標籤 */}
                       {extractedArtifacts.length > 0 && (
-                        <div className="mt-2 p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
-                          <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <div className="mt-2 p-2.5 bg-[#0B0C10]/70 dark:bg-slate-800/60 rounded-xl border border-slate-700/70 dark:border-slate-700 space-y-1.5">
+                          <div className="flex items-center justify-between text-xs font-semibold text-slate-200 dark:text-slate-300">
                             <span className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400">
                               <Sparkles className="w-3.5 h-3.5" />
                               已由 Gemini 3.1 Flash 解構保留之原文件圖表 ({extractedArtifacts.length})
@@ -4493,11 +4491,11 @@ const handleLogin = async (e: React.FormEvent) => {
                             {extractedArtifacts.map((art, idx) => (
                               <div
                                 key={idx}
-                                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs shadow-xs"
+                                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0D1B2A]/90 dark:bg-slate-700 border border-slate-700/70 dark:border-slate-600 text-xs shadow-xs"
                                 title={art.summary}
                               >
                                 <span>{art.type === 'table' ? '📊' : art.type === 'chart' ? '📈' : '🔀'}</span>
-                                <span className="font-medium text-slate-700 dark:text-slate-200">{art.title}</span>
+                                <span className="font-medium text-slate-200 dark:text-slate-200">{art.title}</span>
                                 <span className="text-[10px] text-slate-400 max-w-[130px] truncate">({art.summary})</span>
                               </div>
                             ))}
@@ -4509,9 +4507,9 @@ const handleLogin = async (e: React.FormEvent) => {
 
 
                     {/* --- 新增：模組化勾選清單 (Checkbox List) --- */}
-                    <div className="space-y-2 pt-2 border-t border-slate-200">
+                    <div className="space-y-2 pt-2 border-t border-slate-700/70">
                       <div className="flex items-center justify-between">
-                        <label className=" text-[14px] text-[#64748B] font-bold">📦 選擇要生成的素材矩陣 (可自由勾選)</label>
+                        <label className=" text-[14px] text-slate-400 font-bold">📦 選擇要生成的素材矩陣 (可自由勾選)</label>
                       </div>
                       <div className="flex flex-wrap gap-2 pb-2">
                         {STEPS.map((step, idx) => {
@@ -4531,10 +4529,10 @@ const handleLogin = async (e: React.FormEvent) => {
                                 }
                               }}
                               className={`px-3 py-1.5 rounded-full  text-[14px] font-bold transition-all ${
-                                isRequired ? 'bg-indigo-500 text-[#1E293B] shadow-md cursor-not-allowed opacity-80'
+                                isRequired ? 'bg-indigo-500 text-[#F8FAFC] shadow-md cursor-not-allowed opacity-80'
                                   : isSelected
-                                  ? 'bg-indigo-500 text-[#1E293B] shadow-md hover:bg-indigo-600'
-                                  : 'bg-slate-50 text-[#64748B] border border-slate-200 hover:bg-slate-200'
+                                  ? 'bg-indigo-500 text-[#F8FAFC] shadow-md hover:bg-indigo-600'
+                                  : 'bg-[#0B0C10]/70 text-slate-400 border border-slate-700/70 hover:bg-slate-200'
                               }`}
                             >
                               <div className="flex items-center gap-1.5">
@@ -4567,20 +4565,20 @@ const handleLogin = async (e: React.FormEvent) => {
                       {/* Right: 手動分步編輯 */}
                       <button
                         onClick={startManualWorkspace}
-                        className="py-4 rounded-2xl bg-white hover:bg-slate-50/80 border border-slate-200 text-[#1E293B] font-black text-xs flex flex-col items-center justify-center gap-1 transition-all active:scale-98"
+                        className="py-4 rounded-2xl bg-[#0D1B2A]/90 hover:bg-[#132236]/80/80 border border-slate-700/70 text-[#F8FAFC] font-black text-xs flex flex-col items-center justify-center gap-1 transition-all active:scale-98"
                       >
-                        <div className="flex items-center gap-2 text-[#1E293B]">
-                          <Sliders className="w-4 h-4 text-[#64748B]" />
+                        <div className="flex items-center gap-2 text-[#F8FAFC]">
+                          <Sliders className="w-4 h-4 text-slate-400" />
                           <span>分步編輯工作流</span>
                         </div>
-                        <span className=" text-[14px] text-[#64748B] font-normal">手手動調校，逐步建構客製化矩陣腳本</span>
+                        <span className=" text-[14px] text-slate-400 font-normal">手手動調校，逐步建構客製化矩陣腳本</span>
                       </button>
                     </div>
                   </div>
 
                   {/* Notion Load Project Component */}
                   {isGlobalMaster && (
-                    <div className="flex pt-4 border-t border-slate-200/60 flex-col items-center gap-3">
+                    <div className="flex pt-4 border-t border-[#10B981]/20 flex-col items-center gap-3">
                       <div className="flex items-center gap-2 text-[#10B981]">
                         <UploadCloud className="w-4.5 h-4.5" />
                         <span className="text-xs font-bold">從 Notion 載入已歸檔專案</span>
@@ -4592,7 +4590,7 @@ const handleLogin = async (e: React.FormEvent) => {
                         value={selectedArchive}
                         onChange={handleLoadArchive}
                         disabled={!isGlobalMaster}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-xs font-semibold text-[#64748B] hover:text-[#1E293B] focus:outline-none appearance-none cursor-pointer text-center disabled:opacity-30 disabled:cursor-not-allowed backdrop-blur-sm"
+                        className="w-full bg-[#0D1B2A]/90 border border-slate-700/70 rounded-xl px-4 py-3 text-xs font-semibold text-slate-400 hover:text-[#00FF87] focus:outline-none appearance-none cursor-pointer text-center disabled:opacity-30 disabled:cursor-not-allowed backdrop-blur-sm"
                       >
                         <option value="">-- {archiveList.length === 0 ? '載入清單中...' : '點擊選擇團隊專案'} --</option>
                         
@@ -4603,7 +4601,7 @@ const handleLogin = async (e: React.FormEvent) => {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] pointer-events-none" />
+                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                     </div>
                   </div>
                   )}
@@ -4619,7 +4617,7 @@ const handleLogin = async (e: React.FormEvent) => {
                     </button>
                     <button 
                       onClick={() => { setIsAuthenticated(false); setPasscode(''); clearAllData(); }}
-                      className=" text-[14px] text-slate-500/70 hover:text-slate-600 transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-slate-200"
+                      className=" text-[14px] text-slate-500/70 hover:text-slate-300 transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-slate-200"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>切換帳號</span>
@@ -4635,11 +4633,11 @@ const handleLogin = async (e: React.FormEvent) => {
                 
                 {/* Steps Navigator Left Column */}
                 <div className="relative shrink-0 h-full flex flex-col">
-                  <div className="relative flex flex-col border-r border-slate-200 bg-white/10 transition-all duration-300 h-full backdrop-blur-sm">
+                  <div className="relative flex flex-col border-r border-slate-700/70 bg-[#0D1B2A]/90/10 transition-all duration-300 h-full backdrop-blur-sm">
                     {isGlobalMaster && (
                       <button
                         onClick={() => setIsStepFlowHidden(!isStepFlowHidden)}
-                        className="absolute top-4 -right-3 z-20 flex items-center justify-center w-6 h-6 bg-indigo-600 hover:bg-indigo-500 text-[#1E293B] rounded-full border-2 border-[#0a0f1d] shadow-lg transition-transform hover:scale-110"
+                        className="absolute top-4 -right-3 z-20 flex items-center justify-center w-6 h-6 bg-indigo-600 hover:bg-indigo-500 text-[#F8FAFC] rounded-full border-2 border-[#0a0f1d] shadow-lg transition-transform hover:scale-110"
                         title={isStepFlowHidden ? "展開 Step Flow" : "隱藏 Step Flow"}
                       >
                         {isStepFlowHidden ? <ChevronRight className="w-3 h-3 ml-0.5" /> : <ChevronLeft className="w-3 h-3 pr-0.5" />}
@@ -4648,7 +4646,7 @@ const handleLogin = async (e: React.FormEvent) => {
 
                     <div className={`flex-1 overflow-y-auto space-y-1.5 custom-scrollbar transition-all duration-300 ${isStepFlowHidden ? 'w-0 p-0 overflow-hidden opacity-0' : 'w-64 p-4 opacity-100'}`}>
                       <div className="flex items-center justify-between mb-4 px-2">
-                        <span className=" text-[14px] font-bold text-[#64748B] uppercase tracking-widest">{STEPS.length}-Step Flow</span>
+                        <span className=" text-[14px] font-bold text-slate-400 uppercase tracking-widest">{STEPS.length}-Step Flow</span>
                         <span className={`${curTheme.accentText}  text-[14px] font-mono`}>{completedSteps.length}/{STEPS.length} 已完成</span>
                       </div>
                   {STEPS.map((step: any) => {
@@ -4662,21 +4660,21 @@ const handleLogin = async (e: React.FormEvent) => {
                         className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left border group ${
                           isActive 
                             ? `${curTheme.bgActive} ${curTheme.borderActive} ${curTheme.textActive} shadow-md` 
-                            : 'bg-transparent hover:bg-white text-[#64748B] border-transparent'
+                            : 'bg-transparent hover:bg-[#0D1B2A]/90 text-slate-400 border-transparent'
                         }`}
                       >
                         <div className="relative shrink-0">
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isActive ? `${curTheme.bgActive} ${curTheme.textActive}` : 'bg-white text-[#64748B] group-hover:text-[#1E293B]'}`}>
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isActive ? `${curTheme.bgActive} ${curTheme.textActive}` : 'bg-[#0D1B2A]/90 text-slate-400 group-hover:text-[#00FF87]'}`}>
                             <Icon className="w-4 h-4" />
                           </div>
                           {isDone && (
                             <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-slate-950 flex items-center justify-center shadow-md">
-                              <Check className="w-2 h-2 text-[#1E293B]" />
+                              <Check className="w-2 h-2 text-[#F8FAFC]" />
                             </div>
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[12px] text-[#64748B] uppercase tracking-widest">Step {step.id}</div>
+                          <div className="text-[12px] text-slate-400 uppercase tracking-widest">Step {step.id}</div>
                           <div className="text-xs font-bold truncate">{step.name}</div>
                         </div>
                       </button>
@@ -4699,19 +4697,19 @@ const handleLogin = async (e: React.FormEvent) => {
                               setActiveTab('creation');
                               setViewState('hub');
                             }}
-                            className="text-xs text-[#64748B] hover:text-[#10B981] flex items-center gap-1 font-bold transition-all"
+                            className="text-xs text-slate-400 hover:text-[#10B981] flex items-center gap-1 font-bold transition-all"
                           >
                             ← 返回創作大廳
                           </button>
-                          <span className="text-slate-600">•</span>
+                          <span className="text-slate-300">•</span>
                           <span className={`px-2 py-0.5 rounded  text-[14px] font-bold ${curTheme.bgBadge}`}>
                             STEP {activeStep} • {STEPS[activeStep-1]?.category || 'Loading'}
                           </span>
                         </div>
-                        <h3 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
+                        <h3 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2">
                           {STEPS[activeStep-1]?.name || '載入中...'}
                         </h3>
-                        <p className="text-xs text-[#64748B] mt-1">{STEPS[activeStep-1]?.desc || '正在同步伺服器設定檔...'}</p>
+                        <p className="text-xs text-slate-400 mt-1">{STEPS[activeStep-1]?.desc || '正在同步伺服器設定檔...'}</p>
                       </div>
 
                       <div className="flex items-center gap-3">
@@ -4853,7 +4851,7 @@ const handleLogin = async (e: React.FormEvent) => {
                                 isResumeIntentRef.current = completedSteps.length > 1 && completedSteps.length < STEPS.length;
                                 handleStartAuto();
                               }}
-                              className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#0A2E5C] hover:opacity-90 text-white font-bold text-xs flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.5)] active:scale-95 transition-all duration-300 hover:-translate-y-[2px]"
+                              className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#10B981] via-[#00FF87] to-[#00F2FE] hover:opacity-95 text-[#0B0C10] shadow-[0_0_24px_rgba(0,255,135,0.3)] font-bold text-xs flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.5)] active:scale-95 transition-all duration-300 hover:-translate-y-[2px]"
                             >
                               <Zap className="w-3.5 h-3.5" />
                               <span>{completedSteps.length > 1 && completedSteps.length < STEPS.length ? '接續生成' : '一鍵全自動模式'}</span>
@@ -4861,7 +4859,7 @@ const handleLogin = async (e: React.FormEvent) => {
                           )}
                         </div>
                         
-                        <div className=" text-[14px] text-[#64748B] font-medium flex items-center">
+                        <div className=" text-[14px] text-slate-400 font-medium flex items-center">
                           <CheckCircle2 className="w-3 h-3 text-[#10B981] mr-1" />
                           Auto-saved locally
                         </div>
@@ -4989,17 +4987,17 @@ const handleLogin = async (e: React.FormEvent) => {
                             <textarea 
                               value={stepContents[activeStep]}
                               onChange={(e) => setStepContents(prev => ({ ...prev, [activeStep]: e.target.value }))}
-                              className={`p-6 font-mono text-sm text-[#1E293B] focus:outline-none overflow-y-auto whitespace-pre-wrap leading-relaxed select-text cursor-text bg-transparent resize-none border-none w-full custom-scrollbar ${
+                              className={`p-6 font-mono text-sm text-[#F8FAFC] focus:outline-none overflow-y-auto whitespace-pre-wrap leading-relaxed select-text cursor-text bg-transparent resize-none border-none w-full custom-scrollbar ${
                                 (activeStep === 1 && (Object.keys(extractedFigures).length > 0 || isCroppingFigures)) ? 'flex-1' : 'h-full'
                               }`}
                             />
                             {/* 📸 Step 1 論文原生圖表資產庫橫向面板 */}
                             {activeStep === 1 && (Object.keys(extractedFigures).length > 0 || isCroppingFigures) && (
-                              <div className="border-t border-slate-200/80 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-md p-3.5 z-10 shrink-0">
+                              <div className="border-t border-[#10B981]/25 bg-[#0B0C10]/70/90 dark:bg-slate-900/90 backdrop-blur-md p-3.5 z-10 shrink-0">
                                 <div className="flex items-center justify-between mb-2">
                                   <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                                    <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                                    <span className="text-xs font-bold text-slate-100 dark:text-slate-100 flex items-center gap-1.5">
                                       📸 論文原生圖表資產庫
                                       {isCroppingFigures ? (
                                         <span className="text-[11px] text-indigo-500 font-normal flex items-center gap-1">
@@ -5028,16 +5026,16 @@ const handleLogin = async (e: React.FormEvent) => {
                                     <div
                                       key={fig.id}
                                       onClick={() => setPreviewFigureModal(fig)}
-                                      className="group relative shrink-0 w-36 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-2 shadow-xs hover:shadow-md transition-all cursor-pointer hover:border-emerald-500"
+                                      className="group relative shrink-0 w-36 bg-[#0D1B2A]/90 dark:bg-slate-800 rounded-xl border border-slate-700/70 dark:border-slate-700 p-2 shadow-xs hover:shadow-md transition-all cursor-pointer hover:border-emerald-500"
                                     >
-                                      <div className="w-full h-20 bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center relative">
+                                      <div className="w-full h-20 bg-[#132236] dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center relative">
                                         <img src={fig.dataUrl} alt={fig.title} className="w-full h-full object-contain" />
                                         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
                                           <Maximize2 className="w-4 h-4" />
                                         </div>
                                       </div>
                                       <div className="mt-1.5">
-                                        <div className="text-[10px] font-bold text-slate-800 dark:text-slate-100 truncate flex items-center justify-between">
+                                        <div className="text-[10px] font-bold text-slate-100 dark:text-slate-100 truncate flex items-center justify-between">
                                           <span>{fig.id}</span>
                                           <span className="text-[9px] text-slate-400 font-normal">P.{fig.page}</span>
                                         </div>
@@ -5066,11 +5064,11 @@ const handleLogin = async (e: React.FormEvent) => {
                 {/* Visual Intro banner */}
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xl font-bold text-[#1E293B] flex items-center gap-2.5">
+                    <h3 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2.5">
                       <ImageIcon className="w-5 h-5 text-[#10B981]" />
                       視覺調度中心
                     </h3>
-                    <p className="text-xs text-[#64748B] mt-1">控制與生成 16:9 YouTube 橫向縮圖、9:16 短片直式封面及社群視覺素材。</p>
+                    <p className="text-xs text-slate-400 mt-1">控制與生成 16:9 YouTube 橫向縮圖、9:16 短片直式封面及社群視覺素材。</p>
                   </div>
                 </div>
 
@@ -5080,7 +5078,7 @@ const handleLogin = async (e: React.FormEvent) => {
                     <div className={`hidden lg:flex absolute top-4 z-20 transition-all duration-300 ${isVisualSidebarHidden ? '-left-3' : 'left-[305px]'}`}>
                       <button
                         onClick={() => setIsVisualSidebarHidden(!isVisualSidebarHidden)}
-                        className="flex items-center justify-center w-6 h-6 bg-indigo-600 hover:bg-indigo-500 text-[#1E293B] rounded-full border-2 border-[#0a0f1d] shadow-lg transition-transform hover:scale-110"
+                        className="flex items-center justify-center w-6 h-6 bg-indigo-600 hover:bg-indigo-500 text-[#F8FAFC] rounded-full border-2 border-[#0a0f1d] shadow-lg transition-transform hover:scale-110"
                         title={isVisualSidebarHidden ? "展開 Prompt 控制台" : "隱藏 Prompt 控制台"}
                       >
                         {isVisualSidebarHidden ? <ChevronRight className="w-3 h-3 ml-0.5" /> : <ChevronLeft className="w-3 h-3 pr-0.5" />}
@@ -5089,7 +5087,7 @@ const handleLogin = async (e: React.FormEvent) => {
                   )}
 
                   {/* Left Controls column */}
-                  <div className={`transition-all duration-300 ease-in-out shrink-0 bg-white border border-slate-200 rounded-2xl backdrop-blur-lg flex flex-col relative ${isVisualSidebarHidden ? 'w-0 h-0 p-0 overflow-hidden border-transparent opacity-0 m-0' : 'w-full lg:w-[320px] p-5 space-y-4 opacity-100'}`}>
+                  <div className={`transition-all duration-300 ease-in-out shrink-0 bg-[#0D1B2A]/90 border border-slate-700/70 rounded-2xl backdrop-blur-lg flex flex-col relative ${isVisualSidebarHidden ? 'w-0 h-0 p-0 overflow-hidden border-transparent opacity-0 m-0' : 'w-full lg:w-[320px] p-5 space-y-4 opacity-100'}`}>
 
 <div className="relative w-full flex-1 min-h-[500px]">
   
@@ -5109,9 +5107,9 @@ const handleLogin = async (e: React.FormEvent) => {
         />
         <button
           onClick={() => setIsVideoMuted(!isVideoMuted)}
-          className="absolute bottom-4 right-4 bg-black/60 hover:bg-black/80 text-[#1E293B] p-2.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm border border-slate-200 shadow-lg pointer-events-auto"
+          className="absolute bottom-4 right-4 bg-black/60 hover:bg-black/80 text-[#F8FAFC] p-2.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm border border-slate-700/70 shadow-lg pointer-events-auto"
         >
-          {isVideoMuted ? <VolumeX className="w-5 h-5 text-[#1E293B]" /> : <Volume2 className="w-5 h-5 text-[#10B981]" />}
+          {isVideoMuted ? <VolumeX className="w-5 h-5 text-[#F8FAFC]" /> : <Volume2 className="w-5 h-5 text-[#10B981]" />}
         </button>
       </div>
       <h3 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 animate-pulse tracking-wider">
@@ -5137,7 +5135,7 @@ const handleLogin = async (e: React.FormEvent) => {
                     <button
                       onClick={generateNewImage}
                       disabled={isGeneratingImage || visualGroups.length === 0}
-                      className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[#1E293B] text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-all disabled:opacity-50"
+                      className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[#F8FAFC] text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-all disabled:opacity-50"
                     >
                       <Sparkles className="w-4 h-4" />
                       <span>{isGeneratingImage ? '正在批次渲染中...' : ((!geminiApiKey.trim() && !isCanvasEnv) ? '輸入Gemini API 繪製圖像' : '✨ AI 批次繪製全部影像')}</span>
@@ -5146,11 +5144,11 @@ const handleLogin = async (e: React.FormEvent) => {
 
                   {/* Right Masonry Grid of images */}
                   <div className="flex-1 w-full space-y-4 min-w-0">
-                    <h4 className="text-xs font-bold text-[#1E293B] uppercase tracking-widest">已渲染媒體資產庫 ({visualGroups.length})</h4>
+                    <h4 className="text-xs font-bold text-[#F8FAFC] uppercase tracking-widest">已渲染媒體資產庫 ({visualGroups.length})</h4>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {visualGroups.map((group: any) => (
-                        <div key={group.id} className="group bg-white border border-slate-200 rounded-2xl overflow-hidden relative shadow-lg flex flex-col">
+                        <div key={group.id} className="group bg-[#0D1B2A]/90 border border-slate-700/70 rounded-2xl overflow-hidden relative shadow-lg flex flex-col">
                           {/* Image Area */}
                           <div className="w-full h-40 bg-black/40 relative flex items-center justify-center overflow-hidden">
                             {groupImages[group.id] ? (
@@ -5161,7 +5159,7 @@ const handleLogin = async (e: React.FormEvent) => {
                                  <span className=" text-[14px] text-[#10B981]">正在透過 {IMAGE_ENGINES.find(e => e.id === imageEngine)?.name || 'AI'} 生成...</span>
                                </div>
                             ) : (
-                               <div className="text-slate-700 font-medium text-xs flex items-center gap-2">
+                               <div className="text-slate-200 font-medium text-xs flex items-center gap-2">
                                  <ImageIcon className="w-4 h-4" /> 尚未生成影像
                                </div>
                             )}
@@ -5177,18 +5175,18 @@ const handleLogin = async (e: React.FormEvent) => {
                                 <div className="flex gap-1.5">
                                   <button 
                                     onClick={() => handleDownloadImage(groupImages[group.id], group.title)}
-                                    className="p-1 rounded bg-white hover:bg-slate-50 text-[#64748B] hover:text-[#1E293B] transition-all"
+                                    className="p-1 rounded bg-[#0D1B2A]/90 hover:bg-[#132236]/80 text-slate-400 hover:text-[#00FF87] transition-all"
                                   >
                                     <Download className="w-3.5 h-3.5" />
                                   </button>
-                                  <button className="p-1 rounded bg-white hover:bg-slate-50 text-[#64748B] hover:text-[#1E293B] transition-all">
+                                  <button className="p-1 rounded bg-[#0D1B2A]/90 hover:bg-[#132236]/80 text-slate-400 hover:text-[#00FF87] transition-all">
                                     <Share2 className="w-3.5 h-3.5" />
                                   </button>
                                 </div>
                               </div>
-                              <h5 className="text-[11px] font-bold text-[#1E293B]">{group.title}</h5>
+                              <h5 className="text-[11px] font-bold text-[#F8FAFC]">{group.title}</h5>
                               <textarea
-                                className="w-full text-[12px] text-[#64748B] font-mono mt-1 p-2 border border-slate-200 rounded-lg resize-y focus:outline-none focus:border-indigo-500 bg-slate-50 min-h-[60px]"
+                                className="w-full text-[12px] text-slate-400 font-mono mt-1 p-2 border border-slate-700/70 rounded-lg resize-y focus:outline-none focus:border-indigo-500 bg-[#0B0C10]/70 min-h-[60px]"
                                 value={group.prompt}
                                 onChange={(e) => {
                                   const newVal = e.target.value;
@@ -5198,7 +5196,7 @@ const handleLogin = async (e: React.FormEvent) => {
                                 placeholder="輸入影像生成提示詞..."
                               />
                               <div className="flex items-center justify-between mt-1 mb-1">
-                                <label className="text-[11px] font-medium text-slate-500 cursor-pointer hover:text-indigo-500 flex items-center gap-1 bg-slate-100 px-2 py-1 rounded">
+                                <label className="text-[11px] font-medium text-slate-500 cursor-pointer hover:text-indigo-500 flex items-center gap-1 bg-[#132236] px-2 py-1 rounded">
                                   <ImageIcon className="w-3 h-3" /> 選取本機墊圖
                                   <input 
                                     type="file" 
@@ -5217,14 +5215,14 @@ const handleLogin = async (e: React.FormEvent) => {
                                     }} 
                                   />
                                 </label>
-                                {group.localImage && <span className="text-[10px] text-emerald-500 font-bold">✅ 已選取墊圖</span>}
+                                {group.localImage && <span className="text-[10px] text-[#00FF87] font-bold">✅ 已選取墊圖</span>}
                               </div>
                             </div>
                             
                             <button
                               onClick={() => generateGroupImage(group)}
                               disabled={generatingGroups[group.id]}
-                              className="w-full mt-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[#1E293B]  text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-all disabled:opacity-50"
+                              className="w-full mt-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[#F8FAFC]  text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-all disabled:opacity-50"
                             >
                               <Sparkles className="w-3.5 h-3.5" />
                               <span>{generatingGroups[group.id] ? '正在渲染...' : ((!geminiApiKey.trim() && !isCanvasEnv) ? '輸入Gemini API 繪製圖像' : '✨ AI 繪製影像 (-5 點)')}</span>
@@ -5265,36 +5263,36 @@ const handleLogin = async (e: React.FormEvent) => {
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xl font-bold text-[#1E293B] flex items-center gap-2.5">
+                    <h3 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2.5">
                       <Music className="w-5 h-5 text-[#10B981]" />
                       Suno 配樂中心
                     </h3>
-                    <p className="text-xs text-[#64748B] mt-1">基於影片受眾調性與腳本節奏，一鍵調用 Suno API 自動生成原創、無版權問題的配樂。</p>
+                    <p className="text-xs text-slate-400 mt-1">基於影片受眾調性與腳本節奏，一鍵調用 Suno API 自動生成原創、無版權問題的配樂。</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   {/* Lyrics generation */}
-                  <div className="col-span-1 bg-white border border-slate-200 rounded-2xl p-5 space-y-4 backdrop-blur-lg">
-                    <h4 className="text-xs font-bold text-[#1E293B] uppercase tracking-widest">配樂歌詞生成</h4>
+                  <div className="col-span-1 bg-[#0D1B2A]/90 border border-slate-700/70 rounded-2xl p-5 space-y-4 backdrop-blur-lg">
+                    <h4 className="text-xs font-bold text-[#F8FAFC] uppercase tracking-widest">配樂歌詞生成</h4>
                     
                     <div className="space-y-3">
                       <div>
-                        <label className=" text-[14px] text-[#64748B] font-bold block mb-1">配樂風格 (Style of Music)</label>
+                        <label className=" text-[14px] text-slate-400 font-bold block mb-1">配樂風格 (Style of Music)</label>
                         <input 
                           type="text" 
                           value={musicGenre} 
                           onChange={(e) => setMusicGenre(e.target.value)}
-                          className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#1E293B] focus:outline-none backdrop-blur-sm"
+                          className="w-full bg-[#0D1B2A]/90 border border-slate-700/70 rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none backdrop-blur-sm"
                         />
                       </div>
 
                       <div>
-                        <label className=" text-[14px] text-[#64748B] font-bold block mb-1">歌詞內容 / 音調環境</label>
+                        <label className=" text-[14px] text-slate-400 font-bold block mb-1">歌詞內容 / 音調環境</label>
                         <textarea
                           value={stepContents[9]} 
                           onChange={(e) => setStepContents(prev => ({ ...prev, 9: e.target.value }))}
-                          className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-[#1E293B] focus:outline-none h-36 resize-none backdrop-blur-sm"
+                          className="w-full bg-[#0D1B2A]/90 border border-slate-700/70 rounded-xl p-3 text-xs text-[#F8FAFC] focus:outline-none h-36 resize-none backdrop-blur-sm"
                         />
                       </div>
                     </div>
@@ -5306,7 +5304,7 @@ const handleLogin = async (e: React.FormEvent) => {
                           addLog("[Suno API] ✅ 音軌生成成功！已加入下方配樂庫。", "success");
                         }, 1500);
                       }}
-                      className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-[#1E293B] text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-lg shadow-purple-500/10 active:scale-95"
+                      className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-[#F8FAFC] text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-lg shadow-purple-500/10 active:scale-95"
                     >
                       <Sparkles className="w-4 h-4 animate-pulse" />
                       <span>重新調製音訊軌跡</span>
@@ -5315,19 +5313,19 @@ const handleLogin = async (e: React.FormEvent) => {
 
                   {/* Active sound visualizer */}
                   <div className="col-span-2 space-y-4">
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 relative overflow-hidden">
+                    <div className="bg-[#0D1B2A]/90 border border-slate-700/70 rounded-2xl p-6 relative overflow-hidden">
                       {/* Active equalizer simulation */}
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                           <button 
                             onClick={() => setIsPlayingMusic(!isPlayingMusic)}
-                            className="w-10 h-10 rounded-full bg-purple-600 hover:bg-purple-500 text-[#1E293B] flex items-center justify-center shadow-lg active:scale-90 transition-all shrink-0"
+                            className="w-10 h-10 rounded-full bg-purple-600 hover:bg-purple-500 text-[#F8FAFC] flex items-center justify-center shadow-lg active:scale-90 transition-all shrink-0"
                           >
                             {isPlayingMusic ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 fill-white translate-x-0.5" />}
                           </button>
                           <div>
-                            <p className="text-xs font-bold text-[#1E293B]">SaaS Dreamscape - Vol.3</p>
-                            <p className=" text-[14px] text-[#64748B]">Style: Synthwave, Cyberpunk Lofi Beat</p>
+                            <p className="text-xs font-bold text-[#F8FAFC]">SaaS Dreamscape - Vol.3</p>
+                            <p className=" text-[14px] text-slate-400">Style: Synthwave, Cyberpunk Lofi Beat</p>
                           </div>
                         </div>
                         <div className="text-xs font-mono text-[#10B981]">
@@ -5351,32 +5349,32 @@ const handleLogin = async (e: React.FormEvent) => {
                       </div>
 
                       {/* Progress slider bar */}
-                      <div className="h-1 w-full bg-white rounded-full overflow-hidden">
+                      <div className="h-1 w-full bg-[#0D1B2A]/90 rounded-full overflow-hidden">
                         <div className="h-full bg-purple-500" style={{ width: `${musicProgress}%` }} />
                       </div>
                     </div>
 
                     {/* Suno Audio Archive Library */}
-                    <h4 className="text-xs font-bold text-[#1E293B] uppercase tracking-widest pt-2">配樂生成庫</h4>
+                    <h4 className="text-xs font-bold text-[#F8FAFC] uppercase tracking-widest pt-2">配樂生成庫</h4>
                     <div className="space-y-2">
                       {[
                         { title: 'SaaS Dreamscape - Vol.3', style: 'Synthwave', dur: '02:00' },
                         { title: 'Neon Coding Vibes', style: 'Lofi Cyberpunk', dur: '01:45' },
                         { title: 'The travelpreneur Spirit', style: 'Acoustic Bright', dur: '02:30' }
                       ].map((track) => (
-                        <div key={track.title} className="flex items-center justify-between p-3 rounded-xl bg-white/30 border border-slate-200/60 hover:border-purple-500/30 transition-all">
+                        <div key={track.title} className="flex items-center justify-between p-3 rounded-xl bg-[#0D1B2A]/90/30 border border-[#10B981]/20 hover:border-purple-500/30 transition-all">
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 rounded bg-purple-500/10 flex items-center justify-center text-[#10B981]">
                               <Music className="w-4 h-4" />
                             </div>
                             <div>
-                              <p className="text-xs font-bold text-[#1E293B]">{track.title}</p>
-                              <p className=" text-[14px] text-[#64748B]">Style: {track.style}</p>
+                              <p className="text-xs font-bold text-[#F8FAFC]">{track.title}</p>
+                              <p className=" text-[14px] text-slate-400">Style: {track.style}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="text-xs font-mono text-[#64748B]">{track.dur}</span>
-                            <button className="px-2.5 py-1 rounded bg-white hover:bg-slate-50  text-[14px] text-[#64748B] hover:text-[#1E293B] font-bold border border-slate-200">
+                            <span className="text-xs font-mono text-slate-400">{track.dur}</span>
+                            <button className="px-2.5 py-1 rounded bg-[#0D1B2A]/90 hover:bg-[#132236]/80  text-[14px] text-slate-400 hover:text-[#00FF87] font-bold border border-slate-700/70">
                               使用此音軌
                             </button>
                           </div>
@@ -5406,26 +5404,26 @@ const handleLogin = async (e: React.FormEvent) => {
             <div className="flex-1 p-6 overflow-y-auto bg-transparent custom-scrollbar">
               <div className="max-w-4xl mx-auto space-y-6">
                 
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white/80 backdrop-blur-md p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#0D1B2A]/85 backdrop-blur-xl backdrop-blur-md p-4 rounded-2xl border border-[#10B981]/25 shadow-sm">
                   <div>
-                    <h3 className="text-xl font-bold text-[#1E293B] flex items-center gap-2.5">
+                    <h3 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2.5">
                       <BookOpen className="w-5 h-5 text-emerald-400" />
                       Extreme 影片整合中心
                     </h3>
-                    <p className="text-xs text-[#64748B] mt-1">匯入長影片、外部文檔或錄音檔，自動生成主題關係圖並轉譯為結構化對談與學習指南。</p>
+                    <p className="text-xs text-slate-400 mt-1">匯入長影片、外部文檔或錄音檔，自動生成主題關係圖並轉譯為結構化對談與學習指南。</p>
                   </div>
 
                   {/* 腳本來源切換選項 (Dual-Track Switcher) */}
-                  <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                  <div className="flex items-center bg-[#132236] p-1 rounded-xl border border-slate-700/70">
                     <button
                       onClick={() => setExtremeSource('step2')}
-                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${extremeSource === 'step2' ? 'bg-indigo-600 text-white shadow-md' : 'text-[#64748B] hover:text-[#1E293B]'}`}
+                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${extremeSource === 'step2' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-[#00FF87]'}`}
                     >
                       <span>🎬 深度長片模式 (Step 2)</span>
                     </button>
                     <button
                       onClick={() => setExtremeSource('step4')}
-                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${extremeSource === 'step4' ? 'bg-indigo-600 text-white shadow-md' : 'text-[#64748B] hover:text-[#1E293B]'}`}
+                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${extremeSource === 'step4' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-[#00FF87]'}`}
                     >
                       <span>📱 爆款短片模式 (Step 4)</span>
                     </button>
@@ -5438,7 +5436,7 @@ const handleLogin = async (e: React.FormEvent) => {
                     <div className={`hidden lg:flex absolute top-4 z-20 transition-all duration-300 ${isExtremeSidebarHidden ? '-left-3' : 'left-[305px]'}`}>
                       <button
                         onClick={() => setIsExtremeSidebarHidden(!isExtremeSidebarHidden)}
-                        className="flex items-center justify-center w-6 h-6 bg-indigo-600 hover:bg-indigo-500 text-[#1E293B] rounded-full border-2 border-[#0a0f1d] shadow-lg transition-transform hover:scale-110"
+                        className="flex items-center justify-center w-6 h-6 bg-indigo-600 hover:bg-indigo-500 text-[#F8FAFC] rounded-full border-2 border-[#0a0f1d] shadow-lg transition-transform hover:scale-110"
                         title={isExtremeSidebarHidden ? "展開腳本" : "收合腳本"}
                       >
                         {isExtremeSidebarHidden ? <ChevronRight className="w-3 h-3 ml-0.5" /> : <ChevronLeft className="w-3 h-3 pr-0.5" />}
@@ -5447,13 +5445,13 @@ const handleLogin = async (e: React.FormEvent) => {
                   )}
 
                   {/* Left Column: STEP 2 / STEP 4 content */}
-                  <div className={`transition-all duration-300 ease-in-out shrink-0 bg-white border border-slate-200 rounded-2xl backdrop-blur-lg flex flex-col relative ${isExtremeSidebarHidden ? 'w-0 h-0 p-0 overflow-hidden border-transparent opacity-0 m-0' : 'w-full lg:w-[320px] p-0 opacity-100'}`}>
-                     <div className="p-4 bg-slate-100 rounded-t-2xl border-b border-slate-200 flex items-center justify-between">
-                       <h4 className="text-[14px] font-bold text-[#1E293B] uppercase tracking-widest flex items-center gap-1.5">
+                  <div className={`transition-all duration-300 ease-in-out shrink-0 bg-[#0D1B2A]/90 border border-slate-700/70 rounded-2xl backdrop-blur-lg flex flex-col relative ${isExtremeSidebarHidden ? 'w-0 h-0 p-0 overflow-hidden border-transparent opacity-0 m-0' : 'w-full lg:w-[320px] p-0 opacity-100'}`}>
+                     <div className="p-4 bg-[#132236] rounded-t-2xl border-b border-slate-700/70 flex items-center justify-between">
+                       <h4 className="text-[14px] font-bold text-[#F8FAFC] uppercase tracking-widest flex items-center gap-1.5">
                          {extremeSource === 'step4' ? 'STEP 4 擴散式影音文案 (9:16)' : 'STEP 2 主軸腳本文案 (16:9)'}
                        </h4>
                      </div>
-                     <div className="p-4 bg-slate-500 text-white font-mono text-sm leading-relaxed overflow-y-auto custom-scrollbar whitespace-pre-wrap" style={{ height: 'calc(100vh - 250px)' }}>
+                     <div className="p-4 bg-[#0B0C10]/700 text-white font-mono text-sm leading-relaxed overflow-y-auto custom-scrollbar whitespace-pre-wrap" style={{ height: 'calc(100vh - 250px)' }}>
                        {stepContents[extremeSource === 'step4' ? 4 : 2] || "尚無內容"}
                      </div>
                   </div>
@@ -5540,7 +5538,7 @@ const handleLogin = async (e: React.FormEvent) => {
                           className={`flex-1 md:flex-none px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 border ${
                             globalIncludeVoiceoverInPrompt
                               ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 hover:bg-emerald-500/20'
-                              : 'bg-slate-500/10 border-slate-400/40 text-slate-600 hover:bg-slate-500/20'
+                              : 'bg-[#0B0C10]/700/10 border-slate-400/40 text-slate-300 hover:bg-[#132236]/800/20'
                           }`}
                           title="一鍵全選/取消：決定生圖時是否將各分鏡卡片的旁白加入繪圖 Prompt（畫面字卡維持固定生成）"
                         >
@@ -5594,10 +5592,10 @@ const handleLogin = async (e: React.FormEvent) => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                       {ExtremeParsedGroups.length === 0 ? (
                         <div className="col-span-full h-64 flex flex-col items-center justify-center text-center space-y-4">
-                          <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-2">
+                          <div className="w-16 h-16 bg-[#132236] rounded-full flex items-center justify-center mb-2">
                             <Palette className="w-6 h-6 text-slate-300" />
                           </div>
-                          <h4 className="text-lg font-bold text-slate-700">準備生成分鏡圖片</h4>
+                          <h4 className="text-lg font-bold text-slate-200">準備生成分鏡圖片</h4>
                           <p className="text-slate-500 text-xs max-w-sm">請確認主軸腳本文案已載入，再「開始生成 16 張分鏡」</p>
                         </div>
                       ) : (
@@ -5606,12 +5604,12 @@ const handleLogin = async (e: React.FormEvent) => {
                           const imageBase64 = groupImages[g.id];
                           
                           return (
-                          <div key={g.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                          <div key={g.id} className="bg-[#0D1B2A]/90 border border-slate-700/70 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
                             {/* Image Placeholder or Actual Image */}
                             <div className="relative aspect-video bg-slate-400 group">
                               {isGenerating ? (
-                                <div className="absolute inset-0 flex items-center justify-center flex-col bg-slate-50/80 backdrop-blur-sm z-10">
-                                  <Loader2 className="w-6 h-6 text-emerald-500 animate-spin mb-2" />
+                                <div className="absolute inset-0 flex items-center justify-center flex-col bg-[#0B0C10]/70/80 backdrop-blur-sm z-10">
+                                  <Loader2 className="w-6 h-6 text-[#00FF87] animate-spin mb-2" />
                                   <span className="text-[10px] text-emerald-600 font-bold">Generating...</span>
                                 </div>
                               ) : imageBase64 ? (
@@ -5632,7 +5630,7 @@ const handleLogin = async (e: React.FormEvent) => {
                                   </div>
                                 </div>
                               ) : (
-                                <div className="absolute inset-0 flex items-center justify-center text-slate-600 text-xs gap-2 bg-slate-100">
+                                <div className="absolute inset-0 flex items-center justify-center text-slate-300 text-xs gap-2 bg-[#132236]">
                                   <ImageIcon className="w-4 h-4" /> 尚未生成影像
                                 </div>
                               )}
@@ -5651,16 +5649,16 @@ const handleLogin = async (e: React.FormEvent) => {
                                   <div className="flex gap-1.5">
                                     <button 
                                       onClick={() => handleDownloadImage(imageBase64, `scene_${i+1}`)}
-                                      className="p-1 rounded bg-white hover:bg-slate-50 text-[#64748B] hover:text-[#1E293B] transition-all"
+                                      className="p-1 rounded bg-[#0D1B2A]/90 hover:bg-[#132236]/80 text-slate-400 hover:text-[#00FF87] transition-all"
                                       title="下載"
                                     >
                                       <Download className="w-3.5 h-3.5" />
                                     </button>
                                   </div>
                                 </div>
-                                <h5 className="text-[11px] font-bold text-[#1E293B] truncate">{g.title}</h5>
+                                <h5 className="text-[11px] font-bold text-[#F8FAFC] truncate">{g.title}</h5>
                                 <textarea
-                                  className="w-full text-[10px] text-[#64748B] font-mono mt-1 p-2 border border-slate-200 rounded-lg resize-y focus:outline-none focus:border-indigo-500 bg-slate-50 min-h-[50px]"
+                                  className="w-full text-[10px] text-slate-400 font-mono mt-1 p-2 border border-slate-700/70 rounded-lg resize-y focus:outline-none focus:border-indigo-500 bg-[#0B0C10]/70 min-h-[50px]"
                                   value={g.prompt}
                                   onChange={(e) => {
                                     const newVal = e.target.value;
@@ -5668,9 +5666,9 @@ const handleLogin = async (e: React.FormEvent) => {
                                   }}
                                   title="您可以直接在此修改 AI 繪圖提示詞"
                                 />
-                                <div className="flex flex-wrap items-center justify-between gap-1.5 mt-1.5 mb-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200/80 overflow-hidden w-full">
+                                <div className="flex flex-wrap items-center justify-between gap-1.5 mt-1.5 mb-1 bg-[#0B0C10]/70 p-1.5 rounded-lg border border-[#10B981]/25 overflow-hidden w-full">
                                   <div className="flex items-center gap-1.5 w-full min-w-0">
-                                    <label className="text-[10px] font-medium text-slate-600 cursor-pointer hover:text-indigo-600 flex items-center gap-1 bg-white border border-slate-200 px-2 py-0.5 rounded shadow-2xs shrink-0 whitespace-nowrap">
+                                    <label className="text-[10px] font-medium text-slate-300 cursor-pointer hover:text-indigo-600 flex items-center gap-1 bg-[#0D1B2A]/90 border border-slate-700/70 px-2 py-0.5 rounded shadow-2xs shrink-0 whitespace-nowrap">
                                       <ImageIcon className="w-3 h-3 text-slate-500 shrink-0" /> 本機圖片
                                       <input 
                                         type="file" 
@@ -5718,7 +5716,7 @@ const handleLogin = async (e: React.FormEvent) => {
                                           addLog(`[Extreme] 分鏡 ${i+1} 已鎖定引用論文原生圖表《${figId}: ${fig.title}》！`, 'success');
                                         }
                                       }}
-                                      className="text-[10px] bg-white border border-emerald-400 text-emerald-800 font-bold rounded px-1.5 py-0.5 focus:outline-none shadow-2xs cursor-pointer hover:border-emerald-500 min-w-0 flex-1 max-w-full truncate"
+                                      className="text-[10px] bg-[#0D1B2A]/90 border border-emerald-400 text-emerald-800 font-bold rounded px-1.5 py-0.5 focus:outline-none shadow-2xs cursor-pointer hover:border-emerald-500 min-w-0 flex-1 max-w-full truncate"
                                       title="將論文原生圖表直接注入為本分鏡之繪圖參考圖 (Reference Image)"
                                     >
                                       <option value="">
@@ -5759,8 +5757,8 @@ const handleLogin = async (e: React.FormEvent) => {
                                   <div 
                                     className={`mt-1 text-[10px] p-2 rounded-xl border shadow-xs transition-all ${
                                       g.includeVoiceoverInPrompt !== false 
-                                        ? 'bg-emerald-50/95 border-emerald-300 ring-1 ring-emerald-400/20 text-slate-800' 
-                                        : 'bg-slate-50 border-slate-200 opacity-60 text-slate-500'
+                                        ? 'bg-emerald-50/95 border-emerald-300 ring-1 ring-emerald-400/20 text-slate-100' 
+                                        : 'bg-[#0B0C10]/70 border-slate-700/70 opacity-60 text-slate-500'
                                     }`}
                                   >
                                     <div className="flex items-center justify-between font-bold text-[10px] mb-1">
@@ -5777,7 +5775,7 @@ const handleLogin = async (e: React.FormEvent) => {
                                         )}
                                       </div>
                                       <label 
-                                        className="flex items-center gap-1 cursor-pointer select-none text-[9px] font-semibold bg-white/80 hover:bg-white px-2 py-0.5 rounded-md border border-slate-200/80 shadow-xs transition-all text-slate-700 hover:text-emerald-700"
+                                        className="flex items-center gap-1 cursor-pointer select-none text-[9px] font-semibold bg-[#0D1B2A]/85 backdrop-blur-xl hover:bg-[#0D1B2A]/90 px-2 py-0.5 rounded-md border border-[#10B981]/25 shadow-xs transition-all text-slate-200 hover:text-emerald-700"
                                         title="勾選此項，生圖時會將本段旁白內容加入 AI 提示詞"
                                       >
                                         <input 
@@ -5801,8 +5799,8 @@ const handleLogin = async (e: React.FormEvent) => {
                                   <div 
                                     className={`mt-1 text-[10px] p-2 rounded-xl border shadow-xs transition-all ${
                                       g.includeVoiceoverJaInPrompt === true 
-                                        ? 'bg-rose-50/95 border-rose-300 ring-1 ring-rose-400/20 text-slate-800' 
-                                        : 'bg-slate-50 border-slate-200 opacity-60 text-slate-500'
+                                        ? 'bg-rose-50/95 border-rose-300 ring-1 ring-rose-400/20 text-slate-100' 
+                                        : 'bg-[#0B0C10]/70 border-slate-700/70 opacity-60 text-slate-500'
                                     }`}
                                   >
                                     <div className="flex items-center justify-between font-bold text-[10px] mb-1">
@@ -5819,7 +5817,7 @@ const handleLogin = async (e: React.FormEvent) => {
                                         )}
                                       </div>
                                       <label 
-                                        className="flex items-center gap-1 cursor-pointer select-none text-[9px] font-semibold bg-white/80 hover:bg-white px-2 py-0.5 rounded-md border border-slate-200/80 shadow-xs transition-all text-slate-700 hover:text-rose-700"
+                                        className="flex items-center gap-1 cursor-pointer select-none text-[9px] font-semibold bg-[#0D1B2A]/85 backdrop-blur-xl hover:bg-[#0D1B2A]/90 px-2 py-0.5 rounded-md border border-[#10B981]/25 shadow-xs transition-all text-slate-200 hover:text-rose-700"
                                         title="勾選此項，生圖時會將本段日文旁白加入 AI 提示詞"
                                       >
                                         <input 
@@ -5875,10 +5873,10 @@ const handleLogin = async (e: React.FormEvent) => {
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-white flex items-center justify-center border border-slate-200 shadow-sm">
+                <span className="w-5 h-5 rounded-md bg-[#0D1B2A]/90 flex items-center justify-center border border-slate-700/70 shadow-sm">
                   <Sliders className="w-3 h-3 text-[#10B981]" />
                 </span>
-                <h4 className="text-[11px] font-bold text-[#1E293B] uppercase tracking-wider">AI 狀態監控</h4>
+                <h4 className="text-[11px] font-bold text-[#F8FAFC] uppercase tracking-wider">AI 狀態監控</h4>
               </div>
               
               <div className="flex items-center gap-2">
@@ -5888,35 +5886,35 @@ const handleLogin = async (e: React.FormEvent) => {
                   <span>{credits} 點</span>
                 </div>
                 {/* User Avatar */}
-                <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#10B981] to-[#0A2E5C] flex items-center justify-center  text-[14px] font-extrabold text-white shadow-md cursor-pointer hover:scale-105 transition-all">
+                <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#00FF87] via-[#00F2FE] to-[#8B5CF6] flex items-center justify-center  text-[14px] font-extrabold text-white shadow-md cursor-pointer hover:scale-105 transition-all">
                   SH
                 </div>
               </div>
             </div>
 
             {/* Active Engine Card */}
-            <div className="border-transparent border border-slate-200 p-4 rounded-xl flex flex-col gap-2 shadow-[0_2px_10px_rgb(0,0,0,0.02)] relative overflow-hidden">
+            <div className="border-transparent border border-slate-700/70 p-4 rounded-xl flex flex-col gap-2 shadow-[0_2px_10px_rgb(0,0,0,0.02)] relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-[#10B981] to-emerald-300"></div>
               <div className="flex items-center gap-2.5 pl-2">
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
-                <span className=" text-[14px] text-[#64748B] font-bold uppercase tracking-widest">Active Engine</span>
+                <span className=" text-[14px] text-slate-400 font-bold uppercase tracking-widest">Active Engine</span>
               </div>
-              <div className="text-xl font-black tracking-widest text-[#1E293B] pl-2 mt-1">
+              <div className="text-xl font-black tracking-widest text-[#F8FAFC] pl-2 mt-1">
                 PRO
               </div>
-              <div className="grid grid-cols-2 gap-2  text-[14px] text-[#64748B] font-mono mt-3 border-transparent border-t border-slate-100 pt-3 pl-2">
+              <div className="grid grid-cols-2 gap-2  text-[14px] text-slate-400 font-mono mt-3 border-transparent border-t border-slate-800/80 pt-3 pl-2">
                 <div>Uptime: <span className="text-[#10B981] font-bold">99.99%</span></div>
-                <div>Latency: <span className="text-[#1E293B] font-bold">1.2s</span></div>
+                <div>Latency: <span className="text-[#F8FAFC] font-bold">1.2s</span></div>
               </div>
             </div>
           </div>
 
           {/* _> 系統與日誌 (Log Terminal Box) */}
-          <div className="flex-1 flex flex-col overflow-hidden border-transparent border border-slate-200 shadow-[0_2px_10px_rgb(0,0,0,0.02)] rounded-2xl">
-            <div className="flex items-center justify-between px-4 py-3 border-transparent border-b border-slate-100 bg-transparent">
+          <div className="flex-1 flex flex-col overflow-hidden border-transparent border border-slate-700/70 shadow-[0_2px_10px_rgb(0,0,0,0.02)] rounded-2xl">
+            <div className="flex items-center justify-between px-4 py-3 border-transparent border-b border-slate-800/80 bg-transparent">
               <div className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-[#64748B]" />
-                <h4 className="text-[11px]  font-bold text-[#1E293B] uppercase tracking-wider">系統與日誌</h4>
+                <Terminal className="w-4 h-4 text-slate-400" />
+                <h4 className="text-[11px]  font-bold text-[#F8FAFC] uppercase tracking-wider">系統與日誌</h4>
               </div>
               
               {/* Simulated MacOS close icons */}
@@ -5949,13 +5947,13 @@ const handleLogin = async (e: React.FormEvent) => {
         </div>
 
         {/* Bottom Part (Matches Left Panel's padding and border-t) */}
-        <div className="p-4 border-transparent border-t border-slate-200 space-y-3">
+        <div className="p-4 border-transparent border-t border-slate-700/70 space-y-3">
           <button
             onClick={() => {
               setActiveTab('creation');
               setViewState('hub');
             }}
-            className="w-full py-3 px-4 text-xs font-bold 'text-[#64748B] border-transparent hover:text-[#1E293B] hover:bg-slate-50  border border-slate-200 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
+            className="w-full py-3 px-4 text-xs font-bold 'text-slate-400 border-transparent hover:text-[#00FF87] hover:bg-[#132236]/80  border border-slate-700/70 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
           >
             <LayoutDashboard className="w-4 h-4" />
             返回創作大廳
@@ -5966,26 +5964,26 @@ const handleLogin = async (e: React.FormEvent) => {
       {/* API Key Modal */}
       {showApiKeyModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
-          <div className="bg-white/60 backdrop-blur-2xl border-transparent border border-slate-200 p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4">
+          <div className="bg-[#0D1B2A]/90/60 backdrop-blur-2xl border-transparent border border-slate-700/70 p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
+              <h3 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2">
                 <Key className="w-6 h-6 text-[#10B981]" />
                 設定 Gemini API Key
               </h3>
-              <button onClick={() => setShowApiKeyModal(false)} className="text-[#64748B] hover:text-[#1E293B] transition-colors">
+              <button onClick={() => setShowApiKeyModal(false)} className="text-slate-400 hover:text-[#00FF87] transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
             
             <div className="space-y-4">
               <div className="relative">
-                <Key className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B]" />
+                <Key className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                 <input
                   type="password"
                   placeholder="請輸入 Gemini API Key..."
                   value={geminiApiKey}
                   onChange={(e) => setGeminiApiKey(e.target.value)}
-                  className="w-full bg-white border-transparent border border-slate-200 rounded-xl py-3 pl-12 pr-4 text-sm text-[#1E293B] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-inner backdrop-blur-sm"
+                  className="w-full bg-[#0D1B2A]/90 border-transparent border border-slate-700/70 rounded-xl py-3 pl-12 pr-4 text-sm text-[#F8FAFC] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-inner backdrop-blur-sm"
                 />
               </div>
 
@@ -6015,7 +6013,7 @@ const handleLogin = async (e: React.FormEvent) => {
                   href="https://aistudio.google.com/app/apikey"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-xl bg-[#132236] hover:bg-slate-200 text-slate-200 font-bold transition-colors flex items-center justify-center gap-2"
                 >
                   前往申請 Gemini API
                 </a>
@@ -6050,15 +6048,15 @@ const handleLogin = async (e: React.FormEvent) => {
       {/* --- 匯入昨日 D-Plan / 持股 Modal --- */}
       {showDPlanModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 relative flex flex-col max-h-[85vh]">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="bg-[#0D1B2A]/90 rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-700/70 relative flex flex-col max-h-[85vh]">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
               <div className="flex items-center gap-2">
                 <span className="text-xl">📥</span>
-                <h3 className="text-base font-bold text-slate-800">匯入昨日 D-Plan 交易書 / 持股明細</h3>
+                <h3 className="text-base font-bold text-slate-100">匯入昨日 D-Plan 交易書 / 持股明細</h3>
               </div>
               <button
                 onClick={() => setShowDPlanModal(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg text-lg"
+                className="text-slate-400 hover:text-slate-300 p-1 rounded-lg text-lg"
               >
                 ✕
               </button>
@@ -6082,12 +6080,12 @@ const handleLogin = async (e: React.FormEvent) => {
 }"
                   value={dplanInput}
                   onChange={(e) => setDplanInput(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:border-indigo-500 shadow-inner resize-none custom-scrollbar"
+                  className="w-full bg-[#0B0C10]/70 border border-slate-700/70 rounded-xl p-3 text-xs font-mono text-slate-100 focus:outline-none focus:border-indigo-500 shadow-inner resize-none custom-scrollbar"
                 />
               </div>
 
               <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer transition-colors border border-slate-200">
+                <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#132236] hover:bg-slate-200 text-slate-200 text-xs font-medium cursor-pointer transition-colors border border-slate-700/70">
                   <span>📁 上傳 .json 檔案</span>
                   <input
                     type="file"
@@ -6127,10 +6125,10 @@ const handleLogin = async (e: React.FormEvent) => {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+            <div className="pt-3 border-t border-slate-800/80 flex items-center justify-end gap-2">
               <button
                 onClick={() => setShowDPlanModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-all"
+                className="px-4 py-2 rounded-xl border border-slate-700/70 text-xs font-semibold text-slate-300 hover:bg-[#132236]/80 transition-all"
               >
                 取消
               </button>
@@ -6155,8 +6153,8 @@ const handleLogin = async (e: React.FormEvent) => {
 
       {showTopicSelectorModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl p-8 max-w-2xl w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <h3 className="text-2xl font-black text-[#1E293B] mb-2 flex items-center gap-2">
+          <div className="bg-[#0D1B2A]/90 rounded-3xl p-8 max-w-2xl w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <h3 className="text-2xl font-black text-[#F8FAFC] mb-2 flex items-center gap-2">
               <Sparkles className="w-6 h-6 text-indigo-500" />
               AI 智慧選題器
             </h3>
@@ -6165,12 +6163,12 @@ const handleLogin = async (e: React.FormEvent) => {
             {generatingTopic ? (
               <div className="flex flex-col items-center justify-center py-12">
                 <RefreshCw className="w-12 h-12 text-indigo-500 animate-spin mb-4" />
-                <p className="text-[#1E293B] font-bold text-lg">正在檢索最新全球財經新聞...</p>
+                <p className="text-[#F8FAFC] font-bold text-lg">正在檢索最新全球財經新聞...</p>
                 <p className="text-slate-500 text-sm">請稍候，AI 正在分析流量密碼</p>
               </div>
             ) : generatedTopics.length > 0 ? (
               <div className="space-y-4">
-                <h4 className="font-bold text-[#1E293B] mb-4">✨ AI 為您推薦的爆款主題 (點擊套用)</h4>
+                <h4 className="font-bold text-[#F8FAFC] mb-4">✨ AI 為您推薦的爆款主題 (點擊套用)</h4>
                 {generatedTopics.map((topic, idx) => (
                   <div
                     key={idx}
@@ -6181,12 +6179,12 @@ const handleLogin = async (e: React.FormEvent) => {
                     }}
                     className="p-4 rounded-xl border-2 border-indigo-100 hover:border-indigo-500 hover:bg-indigo-50 cursor-pointer transition-all group"
                   >
-                    <p className="text-[#1E293B] font-bold group-hover:text-indigo-700">{topic.replace(/^[0-9\.\-\*\s]+/, '')}</p>
+                    <p className="text-[#F8FAFC] font-bold group-hover:text-indigo-700">{topic.replace(/^[0-9\.\-\*\s]+/, '')}</p>
                   </div>
                 ))}
                 <button
                   onClick={() => setGeneratedTopics([])}
-                  className="w-full mt-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors"
+                  className="w-full mt-4 py-3 rounded-xl bg-[#132236] hover:bg-slate-200 text-slate-200 font-bold transition-colors"
                 >
                   重新選擇領域
                 </button>
@@ -6196,41 +6194,41 @@ const handleLogin = async (e: React.FormEvent) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
                   onClick={() => handleGenerateTopic("0_1")}
-                  className="flex flex-col items-start p-5 rounded-2xl border-2 border-slate-100 hover:border-blue-500 hover:bg-blue-50 text-left transition-all"
+                  className="flex flex-col items-start p-5 rounded-2xl border-2 border-slate-800/80 hover:border-blue-500 hover:bg-blue-50 text-left transition-all"
                 >
                   <span className="text-2xl mb-2">💻</span>
-                  <span className="font-bold text-[#1E293B]">晶片半導體與 AI 科技股</span>
+                  <span className="font-bold text-[#F8FAFC]">晶片半導體與 AI 科技股</span>
                   <span className="text-xs text-slate-500 mt-1">台積電、輝達、台股供應鏈與股價影響</span>
                 </button>
                 <button
                   onClick={() => handleGenerateTopic("0_2")}
-                  className="flex flex-col items-start p-5 rounded-2xl border-2 border-slate-100 hover:border-emerald-500 hover:bg-emerald-50 text-left transition-all"
+                  className="flex flex-col items-start p-5 rounded-2xl border-2 border-slate-800/80 hover:border-emerald-500 hover:bg-emerald-50 text-left transition-all"
                 >
                   <span className="text-2xl mb-2">🏦</span>
-                  <span className="font-bold text-[#1E293B]">總經變數與降息預期</span>
+                  <span className="font-bold text-[#F8FAFC]">總經變數與降息預期</span>
                   <span className="text-xs text-slate-500 mt-1">Fed 決策、CPI 數據與股債匯資產配置</span>
                 </button>
                 <button
                   onClick={() => handleGenerateTopic("0_3")}
-                  className="flex flex-col items-start p-5 rounded-2xl border-2 border-slate-100 hover:border-rose-500 hover:bg-rose-50 text-left transition-all"
+                  className="flex flex-col items-start p-5 rounded-2xl border-2 border-slate-800/80 hover:border-rose-500 hover:bg-rose-50 text-left transition-all"
                 >
                   <span className="text-2xl mb-2">📊</span>
-                  <span className="font-bold text-[#1E293B]">市場籌碼與資金流向</span>
+                  <span className="font-bold text-[#F8FAFC]">市場籌碼與資金流向</span>
                   <span className="text-xs text-slate-500 mt-1">三大法人、外資期貨與融資券關鍵點位</span>
                 </button>
                 <button
                   onClick={() => handleGenerateTopic("0_4")}
-                  className="flex flex-col items-start p-5 rounded-2xl border-2 border-slate-100 hover:border-purple-500 hover:bg-purple-50 text-left transition-all"
+                  className="flex flex-col items-start p-5 rounded-2xl border-2 border-slate-800/80 hover:border-purple-500 hover:bg-purple-50 text-left transition-all"
                 >
                   <span className="text-2xl mb-2">💡</span>
-                  <span className="font-bold text-[#1E293B]">商業模式與產業拆解</span>
+                  <span className="font-bold text-[#F8FAFC]">商業模式與產業拆解</span>
                   <span className="text-xs text-slate-500 mt-1">反常識的企業財報與獲利邏輯洞察</span>
                 </button>
               </div>
               
             {audienceTheme === 'fintech' && (
-                <div className="mt-6 pt-6 border-t border-slate-200">
-                  <h4 className="font-bold text-[#1E293B] mb-3 flex items-center gap-2">
+                <div className="mt-6 pt-6 border-t border-slate-700/70">
+                  <h4 className="font-bold text-[#F8FAFC] mb-3 flex items-center gap-2">
                     <Zap className="w-4 h-4 text-orange-500" />
                     快速選題 (直接套用)
                   </h4>
@@ -6241,10 +6239,10 @@ const handleLogin = async (e: React.FormEvent) => {
                         setShowTopicSelectorModal(false);
                         setGeneratedTopics([]);
                       }}
-                      className="w-full p-4 rounded-xl border border-slate-200 hover:border-orange-500 hover:bg-orange-50 text-left transition-all flex items-center gap-3 group"
+                      className="w-full p-4 rounded-xl border border-slate-700/70 hover:border-orange-500 hover:bg-orange-50 text-left transition-all flex items-center gap-3 group"
                     >
                       <span className="text-2xl group-hover:scale-110 transition-transform">🌅</span>
-                      <span className="font-bold text-[#1E293B] text-sm leading-tight">盤前觀戰與全球市場極速晨報</span>
+                      <span className="font-bold text-[#F8FAFC] text-sm leading-tight">盤前觀戰與全球市場極速晨報</span>
                     </button>
                     <button
                       onClick={() => {
@@ -6252,10 +6250,10 @@ const handleLogin = async (e: React.FormEvent) => {
                         setShowTopicSelectorModal(false);
                         setGeneratedTopics([]);
                       }}
-                      className="w-full p-4 rounded-xl border border-slate-200 hover:border-orange-500 hover:bg-orange-50 text-left transition-all flex items-center gap-3 group"
+                      className="w-full p-4 rounded-xl border border-slate-700/70 hover:border-orange-500 hover:bg-orange-50 text-left transition-all flex items-center gap-3 group"
                     >
                       <span className="text-2xl group-hover:scale-110 transition-transform">📈</span>
-                      <span className="font-bold text-[#1E293B] text-sm leading-tight">盤後籌碼與強勢族群解析日報</span>
+                      <span className="font-bold text-[#F8FAFC] text-sm leading-tight">盤後籌碼與強勢族群解析日報</span>
                     </button>
                     <button
                       onClick={() => {
@@ -6263,10 +6261,10 @@ const handleLogin = async (e: React.FormEvent) => {
                         setShowTopicSelectorModal(false);
                         setGeneratedTopics([]);
                       }}
-                      className="w-full p-4 rounded-xl border border-slate-200 hover:border-orange-500 hover:bg-orange-50 text-left transition-all flex items-center gap-3 group"
+                      className="w-full p-4 rounded-xl border border-slate-700/70 hover:border-orange-500 hover:bg-orange-50 text-left transition-all flex items-center gap-3 group"
                     >
                       <span className="text-2xl group-hover:scale-110 transition-transform">🏢</span>
-                      <span className="font-bold text-[#1E293B] text-sm leading-tight">企業拜訪與法說會深度提問訪綱</span>
+                      <span className="font-bold text-[#F8FAFC] text-sm leading-tight">企業拜訪與法說會深度提問訪綱</span>
                     </button>
                   </div>
                 </div>
@@ -6280,7 +6278,7 @@ const handleLogin = async (e: React.FormEvent) => {
                 setShowTopicSelectorModal(false);
                 setGeneratedTopics([]);
               }}
-              className="absolute top-6 right-6 text-slate-400 hover:text-slate-600 transition-colors"
+              className="absolute top-6 right-6 text-slate-400 hover:text-slate-300 transition-colors"
             >
               ✕
             </button>
@@ -6315,10 +6313,10 @@ const handleLogin = async (e: React.FormEvent) => {
       {/* 📸 論文原生圖表高清放大檢視視窗 (Lightbox Modal) */}
       {previewFigureModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="relative max-w-4xl w-full bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
-            <div className="p-4 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+          <div className="relative max-w-4xl w-full bg-[#0D1B2A]/90 dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-700/70 dark:border-slate-800 flex flex-col max-h-[90vh]">
+            <div className="p-4 bg-[#132236] dark:bg-slate-800 border-b border-slate-700/70 dark:border-slate-700 flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm flex items-center gap-2">
+                <h3 className="font-bold text-slate-100 dark:text-slate-100 text-sm flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded bg-emerald-500 text-white font-mono text-xs font-bold">
                     {previewFigureModal.id}
                   </span>
@@ -6338,22 +6336,22 @@ const handleLogin = async (e: React.FormEvent) => {
                 </a>
                 <button
                   onClick={() => setPreviewFigureModal(null)}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-100 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
-            <div className="flex-1 p-6 overflow-auto flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+            <div className="flex-1 p-6 overflow-auto flex items-center justify-center bg-[#0B0C10]/70 dark:bg-slate-950">
               <img
                 src={previewFigureModal.dataUrl}
                 alt={previewFigureModal.title}
-                className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-lg border border-slate-200 dark:border-slate-800"
+                className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-lg border border-slate-700/70 dark:border-slate-800"
               />
             </div>
             {previewFigureModal.caption && (
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
-                <span className="font-bold text-slate-700 dark:text-slate-200">說明：</span>
+              <div className="p-3 bg-[#0B0C10]/70 dark:bg-slate-800/50 border-t border-slate-700/70 dark:border-slate-700 text-xs text-slate-300 dark:text-slate-300">
+                <span className="font-bold text-slate-200 dark:text-slate-200">說明：</span>
                 {previewFigureModal.caption}
               </div>
             )}
