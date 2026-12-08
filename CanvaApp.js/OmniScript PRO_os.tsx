@@ -3021,6 +3021,53 @@ export default function App() {
     }
   };
 
+  // 📸 旅遊主題專用：從 Step 1 萃取景點清單並自動下載實景照片至資產庫
+  const handleFetchTravelAttractions = async (step1Text: string) => {
+    if (!step1Text || !step1Text.includes('[ATTRACTION_CATALOG_START]')) return;
+
+    const endpoint = (typeof window !== 'undefined' && window.location.origin.includes('localhost'))
+      ? '/api/travel/fetch-attractions'
+      : 'https://omni-script-pro.vercel.app/api/travel/fetch-attractions';
+
+    addLog(`📸 [景點實景抓圖] 偵測到旅遊景點檢索清單，正在向圖庫檢索真實地標照片...`, 'info');
+    setIsCroppingFigures(true);
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: step1Text })
+      });
+      const data = await res.json();
+
+      if (data?.success && Array.isArray(data.figures) && data.figures.length > 0) {
+        const figureMap: Record<string, ExtractedFigure> = {};
+        data.figures.forEach((fig: ExtractedFigure) => {
+          figureMap[fig.id] = fig;
+        });
+
+        setExtractedFigures(prev => {
+          const updated = { ...prev, ...figureMap };
+          extractedFiguresRef.current = updated;
+          try { localStorage.setItem('os_pro_extracted_figures', JSON.stringify(updated)); } catch (e) {}
+          return updated;
+        });
+
+        addLog(
+          `✅ [景點實景庫已就緒] 成功取得 ${data.figures.length} 張真實景點照片（${Object.keys(figureMap).join('、')}）！已同步連結至分鏡參考圖庫！`,
+          'success'
+        );
+      } else {
+        addLog(`⚠️ [景點實景抓圖] 未能匹配到符合的公開實景照片`, 'warning');
+      }
+    } catch (err: any) {
+      console.error('[handleFetchTravelAttractions] 抓圖失敗:', err);
+      addLog(`❌ [景點實景抓圖失敗]: ${err.message}`, 'error');
+    } finally {
+      setIsCroppingFigures(false);
+    }
+  };
+
   // 📸 原生多模態圖表自動辨識與無損裁切引擎 (座標解析於後端執行，裁切於前端執行)
   const handleAutoCropFigures = async (step1Text: string, docFile: any) => {
     if (!docFile || !docFile.base64 || !step1Text) return;
@@ -3411,6 +3458,10 @@ export default function App() {
           // 📸 若為 Step 1 且掛載多模態文檔，自動無損擷取論文原生圖表
           if (i === 1 && uploadedDocFile) {
             await handleAutoCropFigures(outputText, uploadedDocFile);
+          }
+          // 📸 新增：若為旅遊主題 Step 1，自動抓取真實景點圖片
+          if (i === 1 && audienceTheme === 'travelpreneur') {
+            await handleFetchTravelAttractions(outputText);
           }
         } else {
            throw new Error("後端未回傳預期內容");
@@ -3809,6 +3860,10 @@ export default function App() {
       // 📸 若為 Step 1 且掛載多模態文檔，自動無損擷取論文原生圖表
       if (activeStep === 1 && uploadedDocFile) {
         handleAutoCropFigures(content, uploadedDocFile);
+      }
+      // 📸 新增：若為旅遊主題 Step 1，自動抓取真實景點圖片
+      if (activeStep === 1 && audienceTheme === 'travelpreneur') {
+        handleFetchTravelAttractions(content);
       }
 
     } catch (error: any) {
