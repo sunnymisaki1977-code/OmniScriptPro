@@ -2161,7 +2161,7 @@ const now = new Date();
   timeZone: 'Asia/Taipei' 
 });    
       const customContextBlock = ctx.customContext && String(ctx.customContext).trim()
-        ? `\n\n【📁 使用者提供之盤前數據基準 / 自訂參考資料（請務必優先代入並引用分析，嚴禁忽略）】：\n<USER_DATA>\n${String(ctx.customContext).trim()}\n</USER_DATA>\n* 強制要求：請優先核對並代入上述資料中的真實數據（如大盤/指數、個股營收、YoY/MoM、重訊/法說與焦點標的），將其與主題「${ctx.theme}」結合進行深度解析。\n`
+        ? `\n\n【📁 使用者提供之盤前數據基準 / 自訂參考資料（強制代入指令，嚴禁忽略）】：\n<USER_DATA>\n${String(ctx.customContext).trim()}\n</USER_DATA>\n* 強制輸出要求：\n  1. 無論主題「${ctx.theme}」屬於哪一個分類，報告中【必須】包含「### 📊 盤前數據基準與焦點標的掃描」專節（或在執行摘要後緊接呈現），實際引用並列出 <USER_DATA> 內的關鍵數據（如大盤/指數、重訊/法說重點、個股月營收與 YoY/MoM 百分比）。\n  2. 若 <USER_DATA> 中的數據與主題「${ctx.theme}」相關，請直接代入作為核心論據；若主題聚焦單一產業/個股，仍須整理 <USER_DATA> 的盤前基準重點並說明資金流向與市場氛圍對該主題的對照影響。\n`
         : '';
       return `【絕對時間定錨與強制搜尋指令】：
 系統精確時間戳記：${isoTimestamp}
@@ -2258,7 +2258,7 @@ const now = new Date();
   timeZone: 'Asia/Taipei' 
 });    
       const customContextBlock = ctx.customContext && String(ctx.customContext).trim()
-        ? `\n\n【📁 使用者提供之盤前數據基準 / 自訂參考資料（請務必優先代入並引用分析，嚴禁忽略）】：\n<USER_DATA>\n${String(ctx.customContext).trim()}\n</USER_DATA>\n* 強制要求：請優先核對並代入上述資料中的真實數據（如大盤/指數、個股營收、YoY/MoM、重訊/法說與焦點標的），將其與主題「${ctx.theme}」結合進行深度解析。\n`
+        ? `\n\n【📁 使用者提供之盤前數據基準 / 自訂參考資料（強制代入指令，嚴禁忽略）】：\n<USER_DATA>\n${String(ctx.customContext).trim()}\n</USER_DATA>\n* 強制輸出要求：\n  1. 無論主題「${ctx.theme}」屬於哪一個分類，報告中【必須】包含「### 📊 盤前數據基準與焦點標的掃描」專節（或在執行摘要後緊接呈現），實際引用並列出 <USER_DATA> 內的關鍵數據（如大盤/指數、重訊/法說重點、個股月營收與 YoY/MoM 百分比）。\n  2. 若 <USER_DATA> 中的數據與主題「${ctx.theme}」相關，請直接代入作為核心論據；若主題聚焦單一產業/個股，仍須整理 <USER_DATA> 的盤前基準重點並說明資金流向與市場氛圍對該主題的對照影響。\n`
         : '';
       return `【絕對時間定錨與強制搜尋指令】：
 系統精確時間戳記：${isoTimestamp}
