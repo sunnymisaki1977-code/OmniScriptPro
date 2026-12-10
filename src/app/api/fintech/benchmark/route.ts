@@ -684,10 +684,11 @@ async function generateBenchmarkResponse(options: {
    - 今日初始可用現金：1,000,000,000 元 (非首日請依實際更新)
    - 昨日持股明細：無 (首日建倉；若非首日請依格式列出：代碼-股數-成本)`);
 
-  // 7. 組合公開資訊觀測站 (MOPS) 官方重訊與焦點標的月營收
-  const holdingTickers = new Set(parsedHoldings?.holdings.map((h) => h.ticker) || []);
-  const newsTickers = new Set(mopsNewsList.map((n) => n.code));
-  const focusTickers = Array.from(new Set([...holdingTickers, ...newsTickers]));
+  // 7. 組合公開資訊觀測站 (MOPS) 官方重訊與焦點標的月營收 (避免 Set 展開運算子以相容 ES5)
+  const holdingArr = parsedHoldings?.holdings.map((h) => h.ticker) || [];
+  const newsArr = mopsNewsList.map((n) => n.code);
+  const holdingTickers = new Set(holdingArr);
+  const focusTickers = Array.from(new Set([...holdingArr, ...newsArr]));
 
   const mopsNewsFormatted =
     mopsNewsList.length > 0
@@ -744,6 +745,11 @@ ${mopsNewsFormatted}
 ${item6}
 ${item7}${item8}`;
 
+  const monthlyRevObj: Record<string, MonthlyRev> = {};
+  revMap.forEach((v, k) => {
+    monthlyRevObj[k] = v;
+  });
+
   return setCorsHeaders(
     NextResponse.json({
       success: true,
@@ -754,7 +760,7 @@ ${item7}${item8}`;
         stocks: stockResults,
         holdings: parsedHoldings,
         mopsNews: mopsNewsList,
-        monthlyRev: Object.fromEntries(revMap),
+        monthlyRev: monthlyRevObj,
       },
     })
   );
