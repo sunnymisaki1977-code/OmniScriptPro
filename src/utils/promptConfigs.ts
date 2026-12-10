@@ -2390,21 +2390,6 @@ const now = new Date();
 
 ---
 ### 📌 分類為【4. 商業模式與產業拆解】，
-【⚠️ 終極資料源鎖定與強制搜尋指令】：
-【當前系統即時時間】：${currentDate} (${isoTimestamp})
-請務必優先使用 Google 搜尋查證截至 ${today} 為止最新的官方數據與市場報價。在構建搜尋關鍵字 (Query) 時，必須強制遵守以下白名單網域限制（使用 site: 指令）：
-- 總經與政策：限縮於 site:federalreserve.gov、site:bls.gov、site:bloomberg.com、site:cnbc.com
-- 台股盤勢與籌碼：限縮於 site:twse.com.tw、site:taifex.com.tw、site:cnyes.com (鉅亨網)、site:moneydj.com
-- 美股與即時殖利率報價：限縮於 site:finance.yahoo.com、site:investing.com
-
-【⚠️ 最高合規與真實性指令】：
-【當前系統即時時間】：${currentDate} (${isoTimestamp})
-請務必優先使用 Google 搜尋查證截至 ${today} 為止最新的官方數據與市場報價
-1. 無資料處置：若搜尋 API 無法從白名單中找到今日（${today}）的確切數值，請直接填寫「N/A (無最新數據)」，【絕對禁止】AI 腦補、推估或用歷史舊資料填補。
-2. 報價零容忍原則：針對大盤指數點位、個股收盤價/漲跌幅、美債殖利率與匯率，必須 100% 照抄真實搜尋結果。嚴禁使用「情境推演」或「常理推估」來捏造數字。
-3. 本內容僅供總經知識探討，必須在結語加上「免責聲明：本文僅供參考，不代表任何投資建議」。
-4. 若無確切總體經濟數據（如 GDP、CPI），請明言尚未公布，切勿虛構。
-5. 任何歷史回測與市場推演，必須基於真實發生的客觀事件。
 
 
 接著依照對應模板撰寫。請針對主題「${ctx.theme}」進行一份 1500 字精確數據報告，嚴格遵循以下「詳細架構與撰寫指南」進行結構化輸出：
