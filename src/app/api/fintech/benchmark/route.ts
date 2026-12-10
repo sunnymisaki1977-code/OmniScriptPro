@@ -31,6 +31,22 @@ interface StockQuote {
   dateStr?: string;
 }
 
+interface MopsNews {
+  code: string;
+  name: string;
+  date: string;
+  subject: string;
+}
+
+interface MonthlyRev {
+  code: string;
+  name: string;
+  ym: string;
+  rev: string;
+  yoy: string;
+  mom: string;
+}
+
 interface DPlanParsed {
   tradeDate: string;
   holdings: Array<{
@@ -45,7 +61,6 @@ interface DPlanParsed {
   holdingsCount: number;
   portfolioStr: string;
 }
-
 
 function getLatestDataPackFromDisk(): any | null {
   try {
@@ -324,8 +339,9 @@ async function generateBenchmarkResponse(options: {
   customPortfolioStr?: string;
   customCash?: number;
   customNav?: number;
+  filingsText?: string;
 }) {
-  const { queryType, dplan, customPortfolioStr, customCash, customNav } = options;
+  const { queryType, dplan, customPortfolioStr, customCash, customNav, filingsText } = options;
 
   const yahooSymbols: Record<string, string> = {
     djia: '^DJI',
@@ -545,8 +561,63 @@ async function generateBenchmarkResponse(options: {
     }
   })();
 
+  // 4. 抓取公開資訊觀測站 (MOPS) 同步於 TWSE/TPEx OpenAPI 之每日重大訊息（含法說會、財報公告）與最新月營收
+  const mopsNewsList: MopsNews[] = [];
+  const revMap = new Map<string, MonthlyRev>();
+
+  const fetchMopsTask = (async () => {
+    const headers = {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    };
+    try {
+      const [twseNews, tpexNews, twseRev, tpexRev] = await Promise.all([
+        fetch('https://openapi.twse.com.tw/v1/opendata/t187ap04_L', { headers, cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : []))
+          .catch(() => []),
+        fetch('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O', { headers, cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : []))
+          .catch(() => []),
+        fetch('https://openapi.twse.com.tw/v1/opendata/t187ap05_L', { headers, cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : []))
+          .catch(() => []),
+        fetch('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O', { headers, cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : []))
+          .catch(() => []),
+      ]);
+
+      for (const item of [...(twseNews || []), ...(tpexNews || [])]) {
+        const code = String(item?.['公司代號'] || item?.SecuritiesCompanyCode || '').trim();
+        if (OFFICIAL_150_STOCKS.includes(code)) {
+          mopsNewsList.push({
+            code,
+            name: String(item?.['公司簡稱'] || item?.CompanyName || '').trim(),
+            date: parseRocDate(item?.['發言日期'] || item?.Date),
+            subject: String(item?.['主旨'] || item?.Subject || '').replace(/\s+/g, ' ').trim(),
+          });
+        }
+      }
+
+      for (const item of [...(twseRev || []), ...(tpexRev || [])]) {
+        const code = String(item?.['公司代號'] || item?.SecuritiesCompanyCode || '').trim();
+        if (OFFICIAL_150_STOCKS.includes(code)) {
+          revMap.set(code, {
+            code,
+            name: String(item?.['公司名稱'] || item?.CompanyName || '').trim(),
+            ym: String(item?.['資料年月'] || '').trim(),
+            rev: String(item?.['營業收入-當月營收'] || '').trim(),
+            yoy: String(item?.['營業收入-去年同月增減(%)'] || '').trim(),
+            mom: String(item?.['營業收入-上月比較增減(%)'] || '').trim(),
+          });
+        }
+      }
+    } catch (e: any) {
+      console.warn('[Benchmark API] MOPS OpenAPI fetch failed:', e.message);
+    }
+  })();
+
   // 平行執行所有資料源查詢
-  await Promise.all([fetchYahooTask, fetchTaifexTask, fetchStocksTask]);
+  await Promise.all([fetchYahooTask, fetchTaifexTask, fetchStocksTask, fetchMopsTask]);
 
   // 整理 150 檔標的池清單
   const stockResults: StockQuote[] = [];
@@ -613,7 +684,46 @@ async function generateBenchmarkResponse(options: {
    - 今日初始可用現金：1,000,000,000 元 (非首日請依實際更新)
    - 昨日持股明細：無 (首日建倉；若非首日請依格式列出：代碼-股數-成本)`);
 
-  // 依需求嚴格組合 6 大核心區塊
+  // 7. 組合公開資訊觀測站 (MOPS) 官方重訊與焦點標的月營收
+  const holdingTickers = new Set(parsedHoldings?.holdings.map((h) => h.ticker) || []);
+  const newsTickers = new Set(mopsNewsList.map((n) => n.code));
+  const focusTickers = Array.from(new Set([...holdingTickers, ...newsTickers]));
+
+  const mopsNewsFormatted =
+    mopsNewsList.length > 0
+      ? mopsNewsList
+          .map((n) => {
+            const isHolding = holdingTickers.has(n.code) ? '[★庫存持股] ' : '';
+            const isKeyEvent = /法說|法人說明|財務報告|自結|營收|資本支出/.test(n.subject) ? '【重點公告】' : '';
+            return `   - ${isHolding}${isKeyEvent}${n.code} ${n.name} (${n.date})：${n.subject}`;
+          })
+          .join('\n')
+      : '   - 今日 150 檔標的池無新增公開資訊觀測站重大訊息';
+
+  const revFormatted =
+    focusTickers.length > 0
+      ? focusTickers
+          .map((code) => {
+            const r = revMap.get(code);
+            if (!r) return null;
+            return `${r.code} ${r.name} (${r.ym}): 營收${r.rev}仟元 (YoY ${r.yoy}% / MoM ${r.mom}%)`;
+          })
+          .filter(Boolean)
+          .join(' | ')
+      : '無指定焦點標的';
+
+  const item7 = `7. 公開資訊觀測站 (MOPS) 官方重訊與基本面數據：
+   [最新重大訊息與法說會/財報公告]
+${mopsNewsFormatted}
+   [焦點標的最新官方月營收]
+   ${revFormatted}`;
+
+  // 8. 若前端有透過 POST 傳入法說會簡報 / 財報 PDF 解析文字，附加為 Tier 1 事實基準
+  const item8 = filingsText
+    ? `\n8. 指定標的法說會簡報 / 財報原文附件 (Tier 1 最高權重事實基準)：\n${filingsText}`
+    : '';
+
+  // 依需求嚴格組合核心區塊
   const formatted = `1. 隔夜美股四大指數最新收盤點位與漲跌幅：
    - 道瓊 (DJIA)：${fmtNum(results.djia?.price)} (${fmtPct(results.djia?.diffPercent)}) (資料日期：${fmtDate(results.djia?.dateStr)})
    - 標普 (S&P 500)：${fmtNum(results.sp500?.price)} (${fmtPct(results.sp500?.diffPercent)}) (資料日期：${fmtDate(results.sp500?.dateStr)})
@@ -631,7 +741,8 @@ async function generateBenchmarkResponse(options: {
    - 美元指數 (DXY)：${fmtNum(results.dxy?.price)} (資料日期：${fmtDate(results.dxy?.dateStr)})
 5. 今日決策個股即時報價 (限 150 大標的池真實 T-1 收盤價與最高價，資料日期：${finalStockDate})：
    ${stocksFormattedStr}
-${item6}`;
+${item6}
+${item7}${item8}`;
 
   return setCorsHeaders(
     NextResponse.json({
@@ -642,6 +753,8 @@ ${item6}`;
         txData,
         stocks: stockResults,
         holdings: parsedHoldings,
+        mopsNews: mopsNewsList,
+        monthlyRev: Object.fromEntries(revMap),
       },
     })
   );
@@ -682,12 +795,14 @@ export async function POST(request: Request) {
     const customPortfolioStr = body.portfolio || undefined;
     const customCash = typeof body.cash === 'number' ? body.cash : undefined;
     const customNav = typeof body.nav === 'number' ? body.nav : undefined;
+    const filingsText = typeof body.filingsText === 'string' ? body.filingsText.trim() : undefined;
 
     return await generateBenchmarkResponse({
       dplan,
       customPortfolioStr,
       customCash,
       customNav,
+      filingsText,
     });
   } catch (error: any) {
     console.error('[Benchmark API POST] Error:', error);
