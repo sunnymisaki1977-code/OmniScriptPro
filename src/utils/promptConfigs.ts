@@ -1562,6 +1562,755 @@ ${ctx.step1}
 以及5~10個熱門旅遊Hashtags。`
     }
   ],
+  brandVisual: [
+  {
+    id: 1,
+    title: "品牌與行程視覺調研",
+    description: "蒐集旅遊產品賣點、目標客群與真實地標資料，建立品牌視覺定位與實景參考清單。",
+    type: "text",
+    dependsOn: ["theme"],
+    tools: ["google_search"],
+    prompt: (ctx: any) => {
+      const currentDate = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
+      const today = new Date().toISOString().split('T')[0];
+      return `【絕對時間定錨與強制搜尋指令】：
+今天是 ${currentDate}（標準格式：${today}）。
+請務必強制調用 Google 搜尋工具。
+你現在是東南旅行社的資深品牌視覺企劃總監。請針對專案主題「${ctx.theme}」，優先透過 Google 搜尋查證最新行程特色、季節景觀與東南旅行社的品牌調性（親切、專業、值得信賴的全方位旅遊品牌），絕對禁止 AI 自行腦補！
+
+請輸出以下完整品牌視覺調研報告：
+1. 【專案核心定位與受眾分析】：目標客群輪廓（如親子、樂齡、輕熟女、高端深度客）與核心購買動機。
+2. 【產品三大差異化賣點 (USP)】：必須轉化為「視覺上可被看見」的畫面亮點。
+3. 【真實景點與文化符號考據】：確認建築特色、季節色彩與在地文化禁忌，避免設計出錯誤元素。
+
+【強制真實地標視覺參考清單輸出】：
+請從查證後的真實景點中挑選出 5～6 個代表性畫面，並在最末尾輸出嚴格合法的 JSON 格式（不可包含註解或多餘逗號）：
+[ATTRACTION_CATALOG_START]
+[
+  {
+    "id": "VisualRef_1",
+    "name": "景點中文正式名稱",
+    "english_name": "Official English Name",
+    "location": "國家/城市/區域",
+    "wikimedia_query": "維基共享資源精準英文關鍵字",
+    "places_query": "Google 地圖完整地標名稱",
+    "caption": "適合放入 DM 或主視覺的構圖視角與光影建議"
+  }
+]
+[ATTRACTION_CATALOG_END]`;
+    }
+  },
+  {
+    id: 2,
+    title: "品牌藝術指導與色彩規範",
+    description: "制定主副色票 (HEX)、字體搭配與版面留白比例規範。",
+    type: "text",
+    dependsOn: ["theme", "step1"],
+    prompt: (ctx: any) => `根據以下品牌與旅遊專案調研資料：
+${ctx.step1}
+
+請為「${ctx.theme}」制定一份【品牌視覺藝術指導 (Art Direction) 與設計規範書】：
+
+1. 【色彩系統計畫】：
+   - 主色調 (Primary Color)：提供色彩名稱、HEX 色碼與心理意象（需兼顧旅行社品牌識別與目的地季節氛圍）。
+   - 輔助色 (Secondary Color)：2 組搭配色 HEX 色碼。
+   - 點綴強調色 (Accent Color)：1 組用於價格標籤、早鳥優惠與 CTA 按鈕的高對比 HEX 色碼。
+2. 【字體階層規範 (Typography)】：
+   - 主標題字體風格建議（如：高質感明體、現代黑體或手寫書法字）與字重對比。
+   - 內文與行程表資訊字體易讀性規範（特別考量中高齡與家庭客群的閱讀舒適度）。
+3. 【版面網格與留白原則】：
+   - 說明主視覺圖、標題區、價格促銷區與企業 Logo 的黃金視覺動線配置。`
+  },
+  {
+    id: 3,
+    title: "官方文宣與行銷文案系統",
+    description: "產出主視覺 Slogan、利益點短句與高轉換率 DM 文案模組。",
+    type: "text",
+    dependsOn: ["theme", "step1", "step2"],
+    prompt: (ctx: any) => `根據調研資料與視覺規範：
+${ctx.step1}
+${ctx.step2}
+
+請為「${ctx.theme}」撰寫一套可直接交給平面設計師落版的【官方文宣文案庫】：
+
+1. 【核心主標 Slogan（提供 3 種切角）】：
+   - 感性情境版（10字內，適合大圖主視覺）
+   - 利益訴求版（12字內，適合促銷 DM）
+   - 尊榮深度版（10字內，適合高端客群）
+2. 【副標題與三大亮點短句】：每點控制在 15 字以內，節奏俐落，方便排版成資訊圖標 (Icon + Text)。
+3. 【DM 封底信任感背書文案】：撰寫約 80 字的「選擇東南旅行社的安心承諾」品牌文宣。
+4. 【促銷標籤與行動呼籲 (CTA) 貼紙文案】：提供 5 組適合做成圓形/緞帶貼紙的短文案（如：早鳥現折、保證入住等）。`
+  },
+  {
+    id: 4,
+    title: "核心主視覺 (KV) 圖像生成",
+    description: "生成三組不同視覺風格的品牌核心主視覺 (KV) AI 繪圖指令。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2", "step3"],
+    prompt: (ctx: any) => `參考色彩規範與文案系統：
+${ctx.step2}
+${ctx.step3}
+
+請針對「${ctx.theme}」設計三組【品牌核心主視覺 (Key Visual)】AI 繪圖 Prompt。
+注意：畫面必須在上方或側邊預留 35% 乾淨柔和的「商業排版留白區」，供設計師後續壓上企業 Logo 與主標文字。
+
+【格式絕對鎖定指令】：
+你現在是自動化資料轉換 API。禁止任何開場白或結語。請完全拷貝下方 Markdown 模板填寫：
+
+### 第一組（質感精品雜誌風）
+主標文案：
+副標文案：
+構圖與留白說明：
+中文Prompt：商業旅遊攝影大片，運用（Typography Art / Calligram）視覺張力構圖，大而醒目藝術文字設計留白空間
+
+### 第二組（東方彩墨與現代美學融合風）
+主標文案：
+副標文案：
+構圖與留白說明：
+中文Prompt：現代商業插畫與實景光影融合，大而醒目藝術文字設計留白空間
+
+### 第三組（溫暖家庭/樂齡共遊情境風）
+主標文案：
+副標文案：
+構圖與留白說明：
+中文Prompt：自然光感商業形象攝影，溫暖人情味與壯麗景觀交織，大而醒目藝術文字設計留白空間`
+  },
+  {
+    id: 5,
+    title: "高質感三折頁 DM 落版架構",
+    description: "規劃 A4 三折頁紙本/電子 DM 的六個版面圖文配置與閱讀動線。",
+    type: "text",
+    dependsOn: ["theme", "step1", "step2", "step3"],
+    prompt: (ctx: any) => `根據專案資料、視覺規範與文宣系統：
+${ctx.step1}
+${ctx.step2}
+${ctx.step3}
+
+請為「${ctx.theme}」規劃一份【A4 三折頁高質感 DM 落版架構企劃書（共 6 個版面）】，明確定義每一面的設計任務：
+
+1. 【封面 (Cover - 右折正面)】：視覺主圖佔比、Logo 位置、主標與副標層級、吸睛鉤子設計。
+2. 【內頁左欄 (Inside Left)】：品牌故事引言與「為什麼現在出發」的季節亮點資訊圖表。
+3. 【內頁中欄 (Inside Center - 視覺核心)】：跨頁大圖設計、核心景點與必吃美食視覺網格（建議 3～4 格圖文配置）。
+4. 【內頁右欄 (Inside Right)】：每日行程精華時間軸 (Timeline) 排版設計與住宿/餐食升級標章。
+5. 【折頁內封面 (Inside Flap)】：早鳥優惠方案、加碼好禮與出發日期表格視覺化建議。
+6. 【封底 (Back Cover)】：全台服務據點資訊、QR Code 掃碼導流區、社群圖示與品牌信任承諾。`
+  },
+  {
+    id: 6,
+    title: "DM 封面與內頁插畫 Prompt",
+    description: "生成 DM 封面主圖與內頁精緻景點/美食插畫的 AI 繪圖指令。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2", "step5"],
+    prompt: (ctx: any) => `依據三折頁 DM 落版架構：
+${ctx.step5}
+
+請為「${ctx.theme}」的 DM 製作一組風格高度統一的【封面主圖與內頁情境插畫 Prompt】：
+
+【格式絕對鎖定指令】：
+你現在是自動化資料轉換 API。禁止任何開場白或結語。請直接輸出以下格式：
+
+### DM 封面主視覺（直式 3:4 構圖）
+畫面重點：
+中文Prompt：高質感旅遊雜誌封面攝影，頂部預留標題純淨天空留白，8K超高清商業印刷質感
+
+### DM 內頁視覺 1：核心地標全景（橫式 16:9 跨頁構圖）
+畫面重點：
+中文Prompt：黃金時刻廣角建築與自然風光攝影，色彩飽滿層次分明，商業印刷級畫質
+
+### DM 內頁視覺 2：在地美食與文化體驗（方形 1:1 精緻特寫）
+畫面重點：
+中文Prompt：微距美食與工藝特寫攝影，溫暖景深氛圍，誘人食慾與文化溫度
+
+### DM 內頁視覺 3：特色交通與路線意象（扁平化向量資訊插畫）
+畫面重點：
+中文Prompt：現代簡約旅遊資訊圖表插畫，乾淨幾何線條，適合印製於美術紙張`
+  },
+  {
+    id: 7,
+    title: "官網首頁 Banner 與 EDM 視覺",
+    description: "生成電腦版官網橫幅與手機版電子報 (EDM) 的數位視覺設計指令。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2", "step3"],
+    prompt: (ctx: any) => `參考品牌視覺規範與文宣系統：
+${ctx.step2}
+${ctx.step3}
+
+請針對「${ctx.theme}」設計數位官網與 EDM 視覺（需嚴格考量 UI 按鈕與文字疊加的對比度與安全區）：
+
+### 1. 官網首頁大橫幅 (Desktop Hero Banner - 16:9 寬螢幕)
+左側文字安全區規劃：
+右側視覺焦點規劃：
+中文Prompt：超寬幅商業旅遊網站首頁橫幅，左側呈現自然景深漸層留白區便於放置白色與深色文字，右側展現壯麗目的地全景，現代數位設計質感 --ar 16:9
+
+### 2. 電子報 EDM 頂部主視覺 (Header Visual - 4:3 比例)
+視覺焦點規劃：
+中文Prompt：精緻邀請函風格旅遊電子報主圖，中央視覺聚焦，四周光影柔和收斂，高級商業廣告攝影 --ar 4:3`
+  },
+  {
+    id: 8,
+    title: "LINE 官方帳號圖文選單設計",
+    description: "規劃旅行社最重要的 LINE OA 六格圖文選單與推播圖卡視覺。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2", "step3"],
+    prompt: (ctx: any) => `針對「${ctx.theme}」，旅行社在 LINE 官方帳號的推播轉換率極高。請設計一組【LINE 圖文選單 (Rich Menu) 與推播卡片視覺】：
+
+### LINE 六格圖文選單佈局規劃（2500x1686 px 比例）
+- 格位 1（左上主格）：
+- 格位 2（中上格）：
+- 格位 3（右上格）：
+- 格位 4（左下格）：
+- 格位 5（中下格）：
+- 格位 6（右下格）：
+
+### LINE 推播訊息方形圖卡 (1:1 比例)
+主標文案（8字內）：
+中文Prompt：高點擊率旅遊優惠社群圖卡設計，運用（Typography Art / Calligram）構圖概念，搭配真實旅遊風景與精緻邊框留白，大而醒目藝術文字設計空間 --ar 1:1`
+  },
+  {
+    id: 9,
+    title: "官方社群形象貼文與資訊圖卡",
+    description: "生成 FB/IG 官方粉專高質感行程亮點蒙太奇圖卡與貼文文案。",
+    type: "social",
+    language: "markdown",
+    dependsOn: ["theme", "step1", "step3"],
+    prompt: (ctx: any) => `你現在是東南旅行社的品牌社群視覺主編。請根據：
+${ctx.step1}
+${ctx.step3}
+
+請完成以下兩項品牌社群視覺任務：
+
+---
+### 🎨 視覺 Prompt（16:9 旅遊行程亮點資訊圖卡）
+**AI Prompt (中文):**
+運用【動態分割構圖（Dynamic Segmented Layout）】以及【跨頁插圖（Comic Book Splash Page with Insets）】組合併接成一張【蒙太奇資訊圖表（Montage Infographic）】，展現品牌專業雜誌質感。
+
+**主標題：** 《${ctx.theme}》
+
+1. **核心亮點 1：** [從 step1 萃取]
+   視覺描述： [具體畫面描述]
+2. **核心亮點 2：** [從 step1 萃取]
+   視覺描述： [具體畫面描述]
+3. **核心亮點 3：** [從 step1 萃取]
+   視覺描述： [具體畫面描述]
+4. **核心亮點 4：** [從 step1 萃取]
+   視覺描述： [具體畫面描述]
+
+--ar 16:9 --v 6.0
+
+---
+### 📱 官方粉專發布正文
+語氣專業、溫暖且具品牌信任感，包含：
+✨ 品牌引言 Hook
+🗺️ 四大嚴選行程亮點
+🏨 住宿與餐食升級特色
+📅 精選出發梯次與早鳥優惠提示
+📞 官網詳情與全台門市諮詢 CTA
+#東南旅行社 #${ctx.theme} 及 6 個精準旅遊 Hashtags。`
+  },
+  {
+    id: 10,
+    title: "印前完稿與品牌視覺檢核表",
+    description: "產出交給印刷廠與設計團隊的印前規範 (CMYK/出血/紙質) 與品質檢核清單。",
+    type: "text",
+    dependsOn: ["theme", "step2", "step5"],
+    prompt: (ctx: any) => `作為資深平面設計師，請根據前面的 DM 與視覺規範：
+${ctx.step2}
+${ctx.step5}
+
+為「${ctx.theme}」產出一份專業的【印前完稿發包規格與品牌視覺檢核表 (QC Checklist)】：
+
+1. 【印刷物理規格建議】：
+   - 推薦紙張材質與磅數（例如：封面 250g 銅西卡上霧膜、內頁 150g 雪銅紙或道林紙，並說明選擇理由）。
+   - 特殊加工建議（如局部上光 Spot UV、燙金/燙銀提升高級感）。
+2. 【印前檔案技術檢核】：
+   - 色彩模式（CMYK 轉換與黑字單色黑 K100 檢查）、解析度（300 dpi 以上）、出血尺寸（四邊各 3mm）與摺線標示規範。
+3. 【企業品牌識別 (CIS) 合規檢核】：
+   - 東南旅行社企業標準色、Logo 最小保護距離、版權圖片授權確認、旅遊定型化契約與價格警語標示確認。`
+  }
+],
+  spatialAesthetics: [
+  {
+    id: 1,
+    title: "門市商圈與空間主題調研",
+    description: "分析門市人流視角、季節陳列趨勢與空間材質靈感，建立空間設計基準。",
+    type: "text",
+    dependsOn: ["theme"],
+    tools: ["google_search"],
+    prompt: (ctx: any) => {
+      const currentDate = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
+      const today = new Date().toISOString().split('T')[0];
+      return `【絕對時間定錨與強制搜尋指令】：
+今天是 ${currentDate}（標準格式：${today}）。
+請務必強制調用 Google 搜尋工具。
+你現在是東南旅行社的旗艦門市空間視覺陳列設計師 (VMD)。請針對空間改裝主題「${ctx.theme}」，搜尋最新零售櫥窗陳列趨勢、目的地代表性空間元素與材質色彩，絕對禁止 AI 自行腦補！
+
+請輸出以下空間美學調研分析：
+1. 【過路客 3 秒黃金視線分析】：針對台北中山區等商業辦公與逛街人流，分析行人從 10 公尺外到走近櫥窗的視覺吸引層次。
+2. 【目的地空間符號萃取】：萃取出最具代表性的建築線條、自然植栽、季節色彩與文化器物，轉化為可落地的空間陳列語言。
+3. 【零售空間色彩與光影心理學】：如何透過暖光/冷光對比與主題色系，降低路人走進旅行社門市的心理門檻。
+
+【強制空間設計參考清單輸出】：
+請在最末尾輸出嚴格合法的 JSON 格式（不可包含註解或多餘逗號）：
+[ATTRACTION_CATALOG_START]
+[
+  {
+    "id": "SpatialRef_1",
+    "name": "空間靈感元素/地標名稱",
+    "english_name": "Official English Name",
+    "location": "國家/城市",
+    "wikimedia_query": "維基共享資源英文關鍵字",
+    "places_query": "Google 地圖完整地標名稱",
+    "caption": "可轉化為門市櫥窗結構或牆面視覺的具體應用方式"
+  }
+]
+[ATTRACTION_CATALOG_END]`;
+    }
+  },
+  {
+    id: 2,
+    title: "門市空間美學與動線企劃",
+    description: "規劃臨街櫥窗區、入口迎賓區與室內諮詢洽談區的三層次空間美學。",
+    type: "text",
+    dependsOn: ["theme", "step1"],
+    prompt: (ctx: any) => `根據以下空間調研資料：
+${ctx.step1}
+
+請為東南旅行社核心門市設計一份完整的【「${ctx.theme}」空間美學與陳列動線企劃書】，劃分三大空間區域：
+
+1. 【第一層：臨街大片落地櫥窗（視覺吸睛區 / Eye-Catcher）】：
+   - 前景（玻璃貼膜與標語）、中景（懸吊裝置或立體道具）、背景（大幅主視覺燈箱）的 3D 景深層次配置。
+2. 【第二層：門市入口與數位看板區（引導分流區 / Transition Zone）】：
+   - 迎賓地貼、數位電視牆與當季熱門 DM 展示架的黃金動線配置，避免阻礙出入動線。
+3. 【第三層：VIP 與一般諮詢洽談區（沉浸體驗區 / Consultation Lounge）】：
+   - 牆面主題視覺美化、桌牌陳列、燈光色溫（建議 3000K-4000K 溫潤白光）與空間留白舒適度規劃。`
+  },
+  {
+    id: 3,
+    title: "臨街大櫥窗 3D 視覺模擬",
+    description: "生成三組不同陳列手法的門市落地櫥窗 3D 空間效果圖 Prompt。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2"],
+    prompt: (ctx: any) => `依據空間美學企劃：
+${ctx.step2}
+
+請為「${ctx.theme}」生成三組【旅行社核心門市臨街大櫥窗 3D 空間效果圖 Prompt】，供向主管提案使用：
+
+【格式絕對鎖定指令】：
+你現在是自動化資料轉換 API。禁止任何開場白或結語。請完全拷貝下方 Markdown 模板填寫：
+
+### 方案一：層次剪紙與燈箱光影櫥窗
+陳列結構說明：
+中文Prompt：現代旗艦級旅行社門市外觀，大片落地玻璃櫥窗內展示精緻「${ctx.theme}」多層次立體剪紙與背光燈箱裝置，溫暖商業軌道燈照明，室內整潔明亮，建築空間攝影 --ar 16:9
+
+### 方案二：立體裝置與季節植栽沉浸櫥窗
+陳列結構說明：
+中文Prompt：高端精品零售風格旅行社門市櫥窗設計，櫥窗內配置藝術懸吊裝置與季節花藝造景，搭配極簡幾何展示台與高質感海報燈箱，黃昏街景與明亮室內光影對比，商業空間攝影 --ar 16:9
+
+### 方案三：虛實整合數位櫥窗
+陳列結構說明：
+中文Prompt：現代科技感旅行社門市落地櫥窗，結合高亮度直立式數位看板與通透玻璃彩繪貼膜，展現「${ctx.theme}」主題美學，建築外觀廣角攝影 --ar 16:9`
+  },
+  {
+    id: 4,
+    title: "玻璃靜電貼與懸吊裝置設計",
+    description: "設計門市玻璃門窗的透視靜電貼、藝術字卡與空中懸吊視覺。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2"],
+    prompt: (ctx: any) => `針對「${ctx.theme}」的門市玻璃立面，請設計不遮擋室內採光、又能吸引路人目光的【玻璃貼膜與懸吊視覺元素】：
+
+### 1. 玻璃櫥窗主標語與藝術字設計（刀模割字貼）
+窗貼主標文案（8字內）：
+窗貼副標文案（14字內）：
+中文Prompt：極簡高質感商業櫥窗玻璃貼圖案設計，運用（Typography Art / Calligram）文字排印藝術，結合流線型幾何線條與透明鏤空留白，白色背景平面設計稿 --ar 16:9
+
+### 2. 櫥窗上方懸吊吊旗 / 幾何裝置 (Ceiling Mobiles)
+材質與造型說明：
+中文Prompt：商業空間櫥窗懸吊裝飾設計，輕量化雙面印刷藝術吊牌與幾何立體結構，色彩和諧優雅，商業陳列設計圖 --ar 1:1`
+  },
+  {
+    id: 5,
+    title: "室內諮詢區主題牆與燈箱",
+    description: "生成門市內部洽談區的大型視覺壁畫與超薄發光燈箱設計指令。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2"],
+    prompt: (ctx: any) => `當顧客走進門市坐下諮詢時，背後與側邊的牆面決定了成單的信任感。請為「${ctx.theme}」設計【門市室內主題牆與超薄燈箱視覺】：
+
+### 1. 諮詢區主視覺壁貼 (Feature Wall Mural)
+設計概念：
+中文Prompt：現代旅行社室內諮詢空間，米白與木質調裝潢牆面上裝飾大幅「${ctx.theme}」藝術風景壁畫，柔和間接照明，舒適無壓迫感的洽談桌椅，室內設計攝影 --ar 16:9
+
+### 2. 牆面超薄磁吸燈箱海報 (Backlit Lightbox)
+畫面重點：
+中文Prompt：高解析度商業燈箱廣告畫面，展現「${ctx.theme}」最具魅力的黃金時刻景觀，色彩通透飽滿，預留右側簡潔標題排版空間 --ar 3:4`
+  },
+  {
+    id: 6,
+    title: "門市 POP 立牌與 DM 展示架",
+    description: "設計落地式人形/地標立牌、桌上型壓克力牌與 DM 展示架視覺。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2"],
+    prompt: (ctx: any) => `為強化門市內部的促銷引導與互動感，請設計「${ctx.theme}」的【門市 POP 陳列輔銷物】：
+
+### 1. 入口落地式異形切割立牌 (Floor Standee - 160cm)
+造型與文案設計：
+中文Prompt：商業空間落地式異形切割展示立牌設計，結合「${ctx.theme}」特色地標插畫與醒目立體字卡，底座穩固美觀，純白背景產品設計圖 --ar 3:4
+
+### 2. 諮詢桌壓克力立牌與 DM 展示架頭卡
+設計重點：
+中文Prompt：精緻桌面型壓克力展示立牌與多層次 DM 摺頁展示架設計，頂部配有「${ctx.theme}」主題視覺插卡，現代商業陳列攝影 --ar 4:3`
+  },
+  {
+    id: 7,
+    title: "門市數位看板無聲輪播腳本",
+    description: "撰寫門市櫥窗/牆面電視牆的 15 秒無聲動態循環播放分鏡腳本。",
+    type: "text",
+    dependsOn: ["theme", "step2"],
+    prompt: (ctx: any) => `門市櫥窗或牆面的數位看板通常處於「無聲播放」狀態，且路人停留時間只有 3～5 秒。請為「${ctx.theme}」設計一支【15 秒無縫循環動態看板腳本】：
+
+1. 【00-03 秒｜高對比動態標題進場】：運用 Typography Art 動態字卡放大進場，一秒點出主題與最大優惠亮點。
+2. 【03-11 秒｜大畫面景觀慢動作與動態資訊標籤】：每 2.5 秒切換一個真實絕美景觀，搭配簡潔動態 icon 標示「精選飯店 / 特色餐食 / 獨家路線」。
+3. 【11-15 秒｜品牌識別與掃碼引導】：東南旅行社 Logo 動態浮現，搭配大型 QR Code 與「歡迎入內免費索取精美行程手冊」動態箭頭引導。
+4. 【動態視覺執行參數】：建議解析度（橫式 1920x1080 或直式 1080x1920）、轉場節奏與字體最小級數規範。`
+  },
+  {
+    id: 8,
+    title: "門市空間環境氛圍配樂",
+    description: "使用 Suno AI 生成符合門市空間主題的迎賓與諮詢區環境音樂。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2"],
+    prompt: (ctx: any) => `空間美學除了視覺，聽覺氛圍同樣影響顧客停留時間。請為「${ctx.theme}」設計三組門市空間背景音樂 (BGM) 的 Suno AI Prompt：
+
+### 第一組：平日上午迎賓（清新明亮氛圍）
+適用時段：門市開門迎賓與櫥窗動態聯動
+Suno AI Prompt：
+Music Style: Instrumental Bossa Nova & Acoustic Lounge
+Mood: Welcoming, Fresh, Uplifting, Relaxed
+Instruments: Acoustic Guitar, Light Piano, Soft Percussion
+Tempo: 95 BPM
+
+### 第二組：午後諮詢洽談（溫暖安心氛圍）
+適用時段：顧客在諮詢區討論行程與下訂時（不可干擾說話）
+Suno AI Prompt：
+Music Style: Ambient Neo-Classical & Soft Jazz Piano
+Mood: Warm, Trustworthy, Calm, Sophisticated
+Instruments: Felt Piano, Warm Upright Bass, Subtle Strings
+Tempo: 75 BPM
+
+### 第三組：假日主題推廣（輕快旅遊律動）
+適用時段：週末門市說明會或旺季促銷日
+Suno AI Prompt：
+Music Style: Indie Folk Instrumental & Light Travel Pop
+Mood: Joyful, Inspiring, Wanderlust, Energetic
+Instruments: Ukulele, Marimba, Acoustic Strumming, Claps
+Tempo: 112 BPM`
+  },
+  {
+    id: 9,
+    title: "材質工藝與施工發包規格書",
+    description: "產出可交付給大圖輸出與裝潢廠商的材質、尺寸與施工安全規範。",
+    type: "text",
+    dependsOn: ["theme", "step2", "step3", "step5"],
+    prompt: (ctx: any) => `為了讓空間提案能夠 100% 落地執行，請根據前面的櫥窗與室內設計方案：
+${ctx.step2}
+${ctx.step3}
+${ctx.step5}
+
+產出一份給大圖輸出與陳列廠商的【門市空間視覺製作與施工發包規格書】：
+
+1. 【大圖輸出材質對照表】：
+   - 玻璃櫥窗透視貼（建議：3M 單孔透視貼或高透光靜電貼，便於換檔撕除不留殘膠）。
+   - 室內主視覺牆（建議：霧面防反光 PVC 背膠輸出，避免室內燈光產生眩光）。
+   - 燈箱片（建議：高解析燈箱專用 PET 燈片，確保開燈後色彩不偏淡）。
+   - 立體字與異形立牌（建議：5mm-10mm 豪卡板/雪弗板或壓克力雷射切割）。
+2. 【施工安全與百貨/街邊店規範】：
+   - 懸吊裝置承重安全係數、電線隱藏走線規範、室內陳列物防焰材質證明要求與夜間定時開關設定。`
+  },
+  {
+    id: 10,
+    title: "門市打卡點與在地社群導流",
+    description: "設計結合門市空間美學的 O2O 打卡視覺提示詞與在地引流貼文。",
+    type: "social",
+    language: "markdown",
+    dependsOn: ["theme", "step1", "step2"],
+    prompt: (ctx: any) => `請為改造後的門市空間「${ctx.theme}」規劃線上線下導流 (O2O) 宣傳內容：
+
+---
+### 🎨 視覺 Prompt（門市空間美學亮點拼貼圖）
+**AI Prompt (中文):**
+運用【動態分割構圖（Dynamic Segmented Layout）】以及【跨頁插圖（Comic Book Splash Page with Insets）】組合併接成一張【蒙太奇資訊圖表（Montage Infographic）】，展示東南旅行社全新主題門市空間美學。
+
+**主標題：** 《走進城市裡的旅行風景｜${ctx.theme}》
+
+1. **空間亮點 1：** 臨街沉浸式季節主題大櫥窗
+   視覺描述： 陽光灑落在精緻的櫥窗造景與藝術字貼膜上
+2. **空間亮點 2：** 療癒系諮詢洽談主題牆
+   視覺描述： 溫暖木質空間搭配大幅目的地風景燈箱
+3. **空間亮點 3：** 獨家設計旅行手冊與 POP 打卡點
+   視覺描述： 整齊陳列的高質感 DM 與立體地標立牌
+4. **空間亮點 4：** 專業旅遊顧問一對一規劃服務
+   視覺描述： 明亮親切的門市空間與微笑服務氛圍
+
+--ar 16:9 --v 6.0
+
+---
+### 📱 門市在地社群宣傳正文
+包含：
+📍 邀請路過與在地朋友來門市打卡喝咖啡的親切 Hook
+✨ 三大全新門市空間美學看點
+🎁 來店諮詢或拍照打卡即贈精美旅遊小物 CTA
+🏠 門市地址與營業時間資訊區塊
+#東南旅行社 #門市美學 #${ctx.theme} 及 5 個在地生活/旅遊 Hashtags。`
+  }
+],
+  eventVisual: [
+  {
+    id: 1,
+    title: "大型活動與展會視覺調研",
+    description: "分析大型旅展/核心專案目標、人流動線與競品視覺策略。",
+    type: "text",
+    dependsOn: ["theme"],
+    tools: ["google_search"],
+    prompt: (ctx: any) => {
+      const currentDate = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
+      const today = new Date().toISOString().split('T')[0];
+      return `【絕對時間定錨與強制搜尋指令】：
+今天是 ${currentDate}（標準格式：${today}）。
+請務必強制調用 Google 搜尋工具。
+你現在是東南旅行社的大型活動視覺策劃總監。請針對大型專案/活動「${ctx.theme}」，搜尋近期國際旅展、品牌週年慶或大型主題活動的視覺設計趨勢與展場吸睛策略，絕對禁止 AI 自行腦補！
+
+請輸出以下大型活動視覺策劃調研：
+1. 【活動規模與核心目標】：定義該活動的商業目標（如：旅展現場業績衝刺、品牌年輕化形象轉型、VIP 會員深度維繫）。
+2. 【展場/會場視覺競爭力分析】：在數百個攤位或喧鬧的活動現場中，如何透過「高識別度結構、色彩區塊與大型主視覺」在 50 公尺外抓住觀眾視線。
+3. 【全通路視覺接觸點盤點】：梳理活動前（預熱）、活動中（現場爆發）、活動後（長尾轉換）所需的所有平面、空間與動態載體。
+
+【強制活動標竿參考清單輸出】：
+請在最末尾輸出嚴格合法的 JSON 格式（不可包含註解或多餘逗號）：
+[ATTRACTION_CATALOG_START]
+[
+  {
+    "id": "EventRef_1",
+    "name": "活動主題核心元素/標竿案例",
+    "english_name": "Official English Name",
+    "location": "活動地點/概念來源",
+    "wikimedia_query": "維基共享資源英文關鍵字",
+    "places_query": "Google 地圖完整地點名稱",
+    "caption": "可轉化為活動主視覺或大型展位結構的設計重點"
+  }
+]
+[ATTRACTION_CATALOG_END]`;
+    }
+  },
+  {
+    id: 2,
+    title: "核心專案企劃與視覺總綱",
+    description: "建立活動 Big Idea、標準色系與三階段視覺推進藍圖。",
+    type: "text",
+    dependsOn: ["theme", "step1"],
+    prompt: (ctx: any) => `根據活動調研資料：
+${ctx.step1}
+
+請為「${ctx.theme}」撰寫一份高規格的【核心專案活動企劃與視覺設計總綱】：
+
+1. 【活動核心概念 (Big Idea) 與主標語】：提出一句貫穿全場的活動 Slogan 與視覺核心隱喻（例如：啟程之門、世界任意窗、探索指南針等）。
+2. 【活動專屬識別系統 (Event Identity)】：
+   - 活動標準色系（主色、高能量促銷輔助色、尊榮 VIP 點綴色 HEX 碼）。
+   - 輔助圖形 (Supergraphics) 設計規範：如何將一個幾何或文化符號延展到背板、手冊、識別證與提袋上。
+3. 【三階段視覺節奏規劃】：
+   - 第一階段（活動前 3 週｜造勢懸疑與早鳥預購）：視覺重點與媒體素材。
+   - 第二階段（活動期間｜現場沉浸與促銷爆發）：展場空間與現場動態視覺重點。
+   - 第三階段（活動後 1 週｜戰果感謝與線上延續）：返場優惠與品牌形象收斂。`
+  },
+  {
+    id: 3,
+    title: "活動主視覺暨標準字設計",
+    description: "生成活動主視覺 (Event KV) 與客製化活動標準字 (Logotype) Prompt。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2"],
+    prompt: (ctx: any) => `依據活動視覺總綱：
+${ctx.step2}
+
+請為「${ctx.theme}」設計三組具有強烈視覺張力的【活動主視覺 (Event KV) 與活動標準字】AI 繪圖 Prompt：
+
+【格式絕對鎖定指令】：
+你現在是自動化資料轉換 API。禁止任何開場白或結語。請完全拷貝下方 Markdown 模板填寫：
+
+### 第一組：旗艦盛典視覺（3D 動態空間張力風）
+活動主標字設計概念：
+中文Prompt：大型國際旅遊盛會主視覺海報設計，運用（Typography Art / Calligram）立體造型標準字居中構圖，周圍環繞精緻微縮世界地標與動態光帶，色彩鮮明大氣，頂部預留東南旅行社 Logo 識別區 --ar 3:4
+
+### 第二組：藝術插畫敘事（東方彩墨與奇幻旅程風）
+活動主標字設計概念：
+中文Prompt：史詩級旅遊活動主視覺插畫，結合現代彩墨渲染與細膩建築線條，大而醒目藝術文字設計排版空間，充滿探索與啟程的儀式感 --ar 3:4
+
+### 第三組：高轉換促銷視覺（潮流幾何與資訊焦點風）
+活動主標字設計概念：
+中文Prompt：現代潮流設計感旅遊嘉年華主視覺，大膽色塊分割與立體幾何框架，預留中央主標題與優惠資訊清晰排版區，視覺衝擊力極強 --ar 3:4`
+  },
+  {
+    id: 4,
+    title: "展場主舞台與大型門頭設計",
+    description: "生成大型旅展/活動攤位的門頭拱門、主舞台背板 3D 透視效果圖 Prompt。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2", "step3"],
+    prompt: (ctx: any) => `根據活動主視覺與識別系統：
+${ctx.step2}
+${ctx.step3}
+
+請將平面主視覺立體化，設計「${ctx.theme}」的【大型活動展位與主舞台空間 3D 效果圖 Prompt】：
+
+### 1. 活動主舞台背板與 LED 巨幕設計（正面視角）
+舞台結構與分區說明：
+中文Prompt：大型商業展覽主舞台設計，寬幅弧形高解析度 LED 螢幕搭配立體發光結構背板，展現「${ctx.theme}」主視覺與立體企業標誌，專業舞台燈光投射，建築展覽空間攝影 --ar 16:9
+
+### 2. 旗艦展館門頭拱門與整體攤位（45度廣角鳥瞰視角）
+動線與分區說明（含舞台區、優惠洽談區、打卡互動區）：
+中文Prompt：國際旅展大型旗艦展館 3D 空間設計效果圖，高聳醒目的品牌門頭桁架結構，開放式迎賓動線，內部配置多組洽談桌、數位看板柱與懸吊標誌，明亮現代展館照明 --ar 16:9`
+  },
+  {
+    id: 5,
+    title: "活動導視指標與互動打卡裝置",
+    description: "設計會場人流動線導視柱、舞台手舉牌與大型互動拍照裝置。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2", "step3"],
+    prompt: (ctx: any) => `大型活動最怕人潮混亂與缺乏社群擴散點。請為「${ctx.theme}」設計【會場導視系統與互動打卡裝置】：
+
+### 1. 展場四面導視立柱 (Wayfinding Totem)
+資訊層級規劃（舞台時刻表、排隊動線、各國主題區指引）：
+中文Prompt：現代展覽會場四面立柱導視指標設計，高對比清晰圖標與箭頭系統，頂部設有發光主題標誌，純白背景產品設計圖 --ar 3:4
+
+### 2. 網美級立體互動打卡裝置 (Photo Booth Installation)
+互動機制與拍照構圖設計：
+中文Prompt：大型展覽互動拍照打卡裝置設計，結合巨型登機證與立體地標相框結構，搭配「${ctx.theme}」立體字卡與柔和補光燈設計，吸引民眾排隊合影，商業空間攝影 --ar 4:3`
+  },
+  {
+    id: 6,
+    title: "活動手冊、VIP 邀請函與識別證",
+    description: "規劃現場發放的活動全攻略手冊、VIP 燙金邀請函與工作人員識別證。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2", "step3"],
+    prompt: (ctx: any) => `建立活動印刷品的一致性美學，請為「${ctx.theme}」設計【活動專屬印刷輔銷物視覺 Mockup】：
+
+### 1. 活動全攻略手冊封面與展區地圖內頁
+手冊內容架構：
+中文Prompt：高質感活動導覽手冊封面與展開內頁平面設計展示 (Mockup)，封面呈現「${ctx.theme}」主視覺，內頁包含清晰彩色展區地圖與優惠券折線，置於簡約桌面攝影 --ar 16:9
+
+### 2. VIP 貴賓邀請函與活動識別證套組 (VIP Pass & Lanyard)
+材質工藝說明（如黑卡燙金、織帶印刷）：
+中文Prompt：高端活動 VIP 貴賓邀請函信封套組與識別證掛繩設計展示，精細燙金工藝與活動輔助圖形印刷，商業品牌識別攝影 --ar 4:3`
+  },
+  {
+    id: 7,
+    title: "活動限定聯名贈品與提袋設計",
+    description: "設計現場下訂禮、環保大提袋、行李吊牌等活動限定周邊視覺。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2", "step3"],
+    prompt: (ctx: any) => `在旅展或大型活動中，印有主視覺的「大型環保購物袋」是最強的行動廣告牌！請為「${ctx.theme}」設計【活動限定周邊與提袋 Mockup】：
+
+### 1. 活動限定大容量不織布/帆布提袋（行動廣告牌）
+視覺排版重點（遠距離辨識度）：
+中文Prompt：高質感大型旅遊展會環保帆布提袋設計展示，袋身印有大膽醒目的「${ctx.theme}」輔助圖形與東南旅行社品牌識別，白底商業產品攝影 --ar 3:4
+
+### 2. 現場下訂禮組合（造型行李吊牌 + 護照夾）
+設計重點：
+中文Prompt：精緻旅遊周邊贈品套組設計，包含皮革壓紋護照夾與立體造型行李吊牌，融入「${ctx.theme}」主題色彩與插畫元素，高質感商業攝影 --ar 4:3`
+  },
+  {
+    id: 8,
+    title: "現場大螢幕開場動畫腳本",
+    description: "撰寫活動開幕與整點舞台造勢的 30 秒 LED 巨幕動態視覺分鏡。",
+    type: "text",
+    dependsOn: ["theme", "step2", "step3"],
+    prompt: (ctx: any) => `為「${ctx.theme}」主舞台的 LED 巨幕設計一支【30 秒開幕暨整點造勢動態視覺分鏡腳本】：
+
+1. 【00-05 秒｜倒數懸念 (Countdown)】：幾何輔助圖形隨節奏快速拼合，5-4-3-2-1 巨型動態數字倒數。
+2. 【05-18 秒｜世界奇觀視覺蒙太奇】：跟隨音樂重拍，快速剪輯全球/目的地頂級景觀畫面，穿插「早鳥現折 / 買一送一 / 獨家包機」震撼動態字卡 (Typography Art)。
+3. 【18-25 秒｜活動主視覺爆發】：所有視覺粒子匯聚，炸出「${ctx.theme}」立體主標題與活動標準字。
+4. 【25-30 秒｜品牌定格與主持人登場過場】：東南旅行社品牌標誌發光定格，畫面轉為柔和動態背景光波，供主持人上台串場使用。`
+  },
+  {
+    id: 9,
+    title: "活動主題曲與造勢音效配樂",
+    description: "使用 Suno AI 生成活動開幕造勢、限時搶購與感性閉幕三組配樂。",
+    type: "code",
+    language: "markdown",
+    dependsOn: ["theme", "step2"],
+    prompt: (ctx: any) => `大型活動需要精準的情緒音效來帶動現場買氣。請為「${ctx.theme}」設計三組現場音控專用 Suno AI Prompt：
+
+### 第一組：盛大開幕與舞台開場（震撼史詩感）
+適用場景：活動開幕儀式與 30 秒 LED 開場動畫配樂
+Suno AI Prompt：
+Music Style: Cinematic Orchestral Pop & Epic Percussion
+Mood: Grand, Exciting, Inspiring, Triumphant
+Instruments: Brass Fanfare, Driving Strings, Taiko Drums, Synth Rise
+Tempo: 128 BPM
+
+### 第二組：限時搶購與抽獎造勢（高能量沸騰感）
+適用場景：整點舞台有獎徵答、一元競標與限時優惠倒數
+Suno AI Prompt：
+Music Style: Upbeat Electronic Dance & Funk Groove
+Mood: High Energy, Urgent, Fun, Celebratory
+Instruments: Punchy Bassline, Brass Hits, Electronic Synth, Drum Fill
+Tempo: 135 BPM
+
+### 第三組：VIP 講座與溫馨閉幕（感動共鳴感）
+適用場景：旅遊達人分享會背景音與活動圓滿落幕
+Suno AI Prompt：
+Music Style: Warm Acoustic Cinematic & Emotional Piano
+Mood: Heartwarming, Nostalgic, Hopeful, Sincere
+Instruments: Grand Piano, Acoustic Guitar, Cello, Ambient Pad
+Tempo: 85 BPM`
+  },
+  {
+    id: 10,
+    title: "全通路活動造勢與倒數社群",
+    description: "生成活動倒數蒙太奇資訊圖卡 Prompt 與跨平台活動總動員貼文。",
+    type: "social",
+    language: "markdown",
+    dependsOn: ["theme", "step1", "step2"],
+    prompt: (ctx: any) => `請為大型活動「${ctx.theme}」撰寫活動前夕的【全通路造勢視覺與社群宣傳貼文】：
+
+---
+### 🎨 視覺 Prompt（活動四大必逛亮點蒙太奇圖卡）
+**AI Prompt (中文):**
+運用【動態分割構圖（Dynamic Segmented Layout）】以及【跨頁插圖（Comic Book Splash Page with Insets）】組合併接成一張【蒙太奇資訊圖表（Montage Infographic）】，展現大型旅遊盛會的熱鬧與專業質感。
+
+**主標題：** 《年度旅遊盛典｜${ctx.theme}》
+
+1. **展場亮點 1：** 震撼視覺旗艦展館與打卡地標
+   視覺描述： 氣勢磅礴的活動主舞台與立體打卡裝置
+2. **展場亮點 2：** 展場限定早鳥優惠與驚喜抽獎
+   視覺描述： 醒目的優惠標章與豐富旅遊大獎示意
+3. **展場亮點 3：** 旅遊達人面對面深度講座
+   視覺描述： 舞台專業講者與台下熱情互動的觀眾
+4. **展場亮點 4：** 現場下訂獨家好禮（限定提袋與行李吊牌）
+   視覺描述： 精緻活動聯名周邊贈品組合展示
+
+--ar 16:9 --v 6.0
+
+---
+### 📱 活動造勢社群正文
+包含：
+🔥 活動倒數引爆 Hook
+🎯 四大現場必搶優惠與舞台亮點
+🎁 預約逛展 / 現場下訂雙重好禮說明
+📍 活動日期、時間、地點與攤位編號資訊框
+#東南旅行社 #${ctx.theme} 及 6 個精準活動 Hashtags。`
+  }
+],
   pet: [
     {
     id: 1,

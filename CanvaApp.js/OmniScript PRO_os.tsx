@@ -2868,6 +2868,7 @@ export default function App() {
   const getThemeLabel = (themeId: string) => {
     const map: Record<string, string> = {
       heritage: '民俗信仰', beauty: '美妝保養', travelpreneur: '旅遊生活',
+      brandVisual: '品牌視覺', spatialAesthetics: '空間美學', eventVisual: '活動視覺',
       food: '美食探店', pet: '寵物照護', fintech: '財經知識',
       story: '銘印說書', 'thesis': '論文轉譯', proposal: '商務提案',
       edtech: '教育科技', competition: '競賽企劃'
@@ -3463,8 +3464,8 @@ export default function App() {
           if (i === 1 && uploadedDocFile) {
             await handleAutoCropFigures(outputText, uploadedDocFile);
           }
-          // 📸 新增：若為旅遊主題 Step 1，自動抓取真實景點圖片
-          if (i === 1 && audienceTheme === 'travelpreneur') {
+          // 📸 新增：若為旅遊/品牌/空間/活動主題 Step 1，自動抓取真實景點/設計參考圖片
+          if (i === 1 && ['travelpreneur', 'brandVisual', 'spatialAesthetics', 'eventVisual'].includes(audienceTheme)) {
             await handleFetchTravelAttractions(outputText);
           }
         } else {
@@ -3869,8 +3870,8 @@ export default function App() {
       if (activeStep === 1 && uploadedDocFile) {
         handleAutoCropFigures(content, uploadedDocFile);
       }
-      // 📸 新增：若為旅遊主題 Step 1，自動抓取真實景點圖片
-      if (activeStep === 1 && audienceTheme === 'travelpreneur') {
+      // 📸 新增：若為旅遊/品牌/空間/活動主題 Step 1，自動抓取真實景點/設計參考圖片
+      if (activeStep === 1 && ['travelpreneur', 'brandVisual', 'spatialAesthetics', 'eventVisual'].includes(audienceTheme)) {
         handleFetchTravelAttractions(content);
       }
 
@@ -4303,6 +4304,9 @@ const handleLogin = async (e: React.FormEvent) => {
                             { label: '🏛️ 民俗信仰・文化傳承', code: '未開放', showCode: true, enabled: false },
                             { label: '💄 美妝保養・悅己美學', code: '未開放', showCode: true, enabled: false },
                             { label: '✈️ 旅遊生活・世界漫遊', code: '未開放', showCode: true, enabled: false },
+                            { label: '🎨 品牌視覺', code: '未開放', showCode: true, enabled: false },
+                            { label: '🏛️ 空間美學', code: '未開放', showCode: true, enabled: false },
+                            { label: '🎪 活動視覺', code: '未開放', showCode: true, enabled: false },
                             { label: '🍳 美食料理・風味探索', code: '未開放', showCode: true, enabled: false },
                             { label: '🐾 寵物照護・幸福陪伴', code: '未開放', showCode: true, enabled: false },
                             { label: '📖 文化轉譯・銘印說書', code: '未開放', showCode: true, enabled: false },
@@ -4310,7 +4314,7 @@ const handleLogin = async (e: React.FormEvent) => {
                             { label: '🏆 黑客松競賽企劃', code: '未開放', showCode: true, enabled: false },
                           ].map((item) => (
                             <div
-                              key={item.code}
+                              key={item.label}
                               onClick={item.enabled ? () => { setPasscode(item.code); setAuthError(''); } : undefined}
                               aria-disabled={!item.enabled}
                               className={`flex items-center justify-between bg-[#0D1B2A]/90 px-3 py-2 rounded-xl border border-slate-800/80 shadow-sm transition-all ${

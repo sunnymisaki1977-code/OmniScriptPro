@@ -21,6 +21,21 @@ export const AUDIENCE_STYLES: Record<string, StyleOption> = {
     name: "電影級廣角紀實 (探索感)",
     promptSuffix: ", cinematic travel photography, shot on 35mm lens, golden hour natural light, dynamic wide-angle landscape, national geographic style, high-contrast storytelling depth"
   },
+  brandVisual: {
+    id: "style-brand-visual",
+    name: "精品旅遊雜誌 (商業 CIS 留白)",
+    promptSuffix: ", luxury commercial travel editorial photography, clean negative space for typography layout, balanced brand color grading, golden hour natural light, high-end print magazine aesthetic, ultra sharp 8k"
+  },
+  spatialAesthetics: {
+    id: "style-spatial-aesthetics",
+    name: "旗艦空間陳列 (VMD 建築攝影)",
+    promptSuffix: ", luxury retail store window display and interior VMD design photography, architectural wide-angle lens, warm 3500K commercial track lighting, layered 3D installation, refined wood and glass texture, ultra detailed"
+  },
+  eventVisual: {
+    id: "style-event-visual",
+    name: "國際展會視覺 (3D 舞台張力)",
+    promptSuffix: ", grand international travel expo pavilion and key visual design, 3D architectural perspective, dynamic lighting ribbons, bold typography art composition, vibrant energetic atmosphere, commercial render 8k"
+  },
   food: {
     id: "style-food",
     name: "頂級私廚攝影 (食慾感)",
