@@ -3447,8 +3447,12 @@ export default function App() {
 
          
           
+          const finalOutputText = (i === 1 && audienceTheme === 'fintech' && customContext.trim())
+            ? `${outputText}\n\n---\n\n### 📁 盤前數據基準（原始完整數據保留）\n\n${customContext.trim()}`
+            : outputText;
+
           // 💾 成功拿到單步結果，塞入前端暫存器
-          currentContextContents[i] = outputText;
+          currentContextContents[i] = finalOutputText;
           
           // 🔄 即時更新前端 UI 狀態，使用者能看到文字一格一格長出來
           setStepContents({ ...currentContextContents });
@@ -3852,7 +3856,11 @@ export default function App() {
 
       const content = await callVercelApi(activeStep, context, audienceTheme, geminiApiKey, (chunk) => setStreamingText(chunk));
 
-      setStepContents(prev => ({ ...prev, [activeStep]: content }));
+      const finalContent = (activeStep === 1 && audienceTheme === 'fintech' && customContext.trim())
+        ? `${content}\n\n---\n\n### 📁 盤前數據基準（原始完整數據保留）\n\n${customContext.trim()}`
+        : content;
+
+      setStepContents(prev => ({ ...prev, [activeStep]: finalContent }));
       setCompletedSteps(prev => [...new Set([...prev, activeStep])]);
       setCredits(prevCredits => Math.max(0, prevCredits - 2));
       addLog(`[AI] ✨ Step ${activeStep} 內容生成完畢！已成功渲染至編輯器。`, 'success');
