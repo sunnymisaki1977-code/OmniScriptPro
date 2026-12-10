@@ -2279,12 +2279,34 @@ export default function App() {
    const [pendingAction, setPendingAction] = useState<any>(null);
 
   const [visualStep, setVisualStep] = useState(6);
+  const [designAspectRatio, setDesignAspectRatio] = useState<string>('auto');
+  const [cardAspectRatios, setCardAspectRatios] = useState<Record<string, string>>({});
+  const DESIGN_VISUAL_THEMES = ['brandVisual', 'spatialAesthetics', 'eventVisual'];
+  const DESIGN_ASPECT_RATIO_OPTIONS = [
+    { value: 'auto', label: '自動偵測（依各圖卡建議比例）' },
+    { value: '16:9', label: '16:9 寬螢幕 / 橫幅 / 大櫥窗' },
+    { value: '3:4', label: '3:4 直式 / 海報 / DM 封面 / 立牌' },
+    { value: '4:3', label: '4:3 經典橫式 / EDM / 展位 / 贈品' },
+    { value: '1:1', label: '1:1 正方形 / LINE 圖卡 / 美食特寫' },
+    { value: '9:16', label: '9:16 全螢幕直式 / 數位看板' }
+  ];
+  const isDesignVisualTheme = DESIGN_VISUAL_THEMES.includes(audienceTheme);
   const [currentImageStyle, setCurrentImageStyle] = useState<any>({ id: "style-heritage", name: "東方古典美學 (水墨工筆)", promptSuffix: ", colorful ink wash, vivid diffusion, golden particles, energy flow, eastern fantasy, gold flowing accents, rice paper texture, eastern mythology, spiritual energy, cinematic lighting, ultra detailed," });
   useEffect(() => { if (audienceStyles && audienceStyles[audienceTheme]) { setCurrentImageStyle(audienceStyles[audienceTheme]); } }, [audienceTheme, audienceStyles]);
   const iconMap: any = { Database, FileText, Search, Video, ImageIcon, Music, Facebook };
 
   const curTheme = audienceThemes[audienceTheme] || {};
   const STEPS = themeSteps[audienceTheme] || themeSteps.heritage || [];
+  const designVisualSteps = STEPS.filter((s: any) => (s.type === 'code' || s.type === 'social') && !s.name?.includes('配樂') && !s.name?.includes('Suno'));
+
+  useEffect(() => {
+    if (isDesignVisualTheme && designVisualSteps.length > 0) {
+      const validIds = designVisualSteps.map((s: any) => s.id);
+      if (!validIds.includes(visualStep)) {
+        setVisualStep(designVisualSteps[0].id);
+      }
+    }
+  }, [audienceTheme, STEPS.length]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -2369,6 +2391,12 @@ export default function App() {
         return "例如：玉山 AI CUP 2026 金融演算法實戰競賽企劃";
       case 'travelpreneur':
         return "例如：日本京阪神五日遊深度文化與隱藏景點探索";
+      case 'brandVisual':
+        return "例如：2026 東南極光尊榮圓夢之旅：挪威峽灣與幸福極光主視覺企劃";
+      case 'spatialAesthetics':
+        return "例如：春季賞櫻主題季｜台北中山旗艦門市臨街櫥窗與洽談空間美學改裝";
+      case 'eventVisual':
+        return "例如：ITF 台北國際旅展｜東南旅行社百年世界探索嘉年華旗艦展館視覺企劃";
       case 'food':
         return "例如：米其林三星私房料理：法式低溫舒肥牛排秘訣";
       case 'beauty':
@@ -2385,8 +2413,89 @@ export default function App() {
 
   
 
+  const parseDesignVisualsLocal = (content: string, stepId: number, themeKey: string) => {
+    const lines = content.split(/\r?\n/);
+    const sections: { title: string; content: string }[] = [];
+    let currentSection: { title: string; content: string } | null = null;
+    for (const line of lines) {
+      const headingMatch = line.match(/^#{2,4}\s+(.+)/);
+      if (headingMatch) {
+        if (currentSection) sections.push(currentSection);
+        currentSection = { title: headingMatch[1].replace(/\*\*/g, '').trim(), content: '' };
+      } else if (currentSection) {
+        currentSection.content += line + '\n';
+      }
+    }
+    if (currentSection) sections.push(currentSection);
+
+    const parsed: any[] = [];
+    sections.forEach((sec, index) => {
+      if (sec.title.includes('📱') || /發布正文|宣傳正文|社群正文|佈局規劃/.test(sec.title)) {
+        const hasPromptInSection = /(?:中文\s*Prompt|AI\s*Prompt|Prompt)\s*(?:\(中文\)|（中文）)?\s*[：:]/i.test(sec.content);
+        if (!hasPromptInSection || sec.title.includes('📱')) return;
+      }
+      const cleanBody = sec.content.replace(/(?:^|\n)---\s*(?=\n|$)/g, '').trim();
+      const promptMatch = cleanBody.match(/(?:\*\*)?(?:中文\s*Prompt|AI\s*Prompt\s*(?:\(中文\)|（中文）)?|Prompt)\s*(?:\*\*)?\s*[：:]\s*(?:\*\*)?\s*([\s\S]*)$/i);
+      if (!promptMatch || !promptMatch[1] || !promptMatch[1].trim()) return;
+
+      const rawPrompt = promptMatch[1].trim();
+      const arMatch = cleanBody.match(/--ar\s*(16:9|9:16|3:4|4:3|1:1)/i) || `${sec.title}\n${cleanBody}`.match(/(16:9|9:16|3:4|4:3|1:1)/);
+      const stepDefaultRatio = STEPS.find((s: any) => s.id === stepId)?.aspectRatio || '16:9';
+      const cleanPrompt = rawPrompt
+        .replace(/--ar\s+[\d:]+/gi, '')
+        .replace(/--v\s+[\d.]+/gi, '')
+        .replace(/--style\s+\S+/gi, '')
+        .replace(/--q\s+[\d.]+/gi, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+      const mainTitleMatch = cleanBody.match(/(?:\*\*)?(?:主標文案|窗貼主標文案(?:（.*?）)?|主標|主標題)(?:\*\*)?\s*[：:]\s*(?:\*\*)?\s*(.+)/);
+      const subTitleMatch = cleanBody.match(/(?:\*\*)?(?:副標文案|窗貼副標文案(?:（.*?）)?|副標|副標題)(?:\*\*)?\s*[：:]\s*(?:\*\*)?\s*(.+)/);
+      const designNotesMatch = cleanBody.match(/(?:\*\*)?(?:構圖與留白說明|陳列結構說明|設計概念|畫面重點|左側文字安全區規劃|右側視覺焦點規劃|視覺焦點規劃|材質與造型說明|造型與文案設計|設計重點|活動主標字設計概念|舞台結構與分區說明|動線與分區說明|資訊層級規劃|互動機制與拍照構圖設計|手冊內容架構|材質工藝說明|視覺排版重點)(?:\*\*)?\s*[：:]\s*(?:\*\*)?\s*(.+)/);
+      parsed.push({
+        id: `design-${themeKey}-${stepId}-${index}`,
+        title: sec.title,
+        prompt: cleanPrompt,
+        mainTitle: mainTitleMatch ? mainTitleMatch[1].trim() : '',
+        subTitle: subTitleMatch ? subTitleMatch[1].trim() : '',
+        designNotes: designNotesMatch ? designNotesMatch[1].trim() : '',
+        aspectRatio: arMatch ? arMatch[1] : stepDefaultRatio,
+        poetry: ''
+      });
+    });
+    return parsed;
+  };
+
   useEffect(() => {
     const content = stepContents[visualStep];
+    if (isDesignVisualTheme) {
+      if (!content) {
+        setParsedVisualGroups([]);
+        return;
+      }
+      setIsParsingVisuals(true);
+      const designApiUrl = (typeof window !== 'undefined' && (window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1')))
+        ? '/api/parse-visual-design'
+        : 'https://omni-script-pro.vercel.app/api/parse-visual-design';
+      fetch(designApiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content, visualStep, theme: audienceTheme })
+      })
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then(data => {
+          setParsedVisualGroups(data.parsedGroups || []);
+          setIsParsingVisuals(false);
+        })
+        .catch(() => {
+          setParsedVisualGroups(parseDesignVisualsLocal(content, visualStep, audienceTheme));
+          setIsParsingVisuals(false);
+        });
+      return;
+    }
+
     if (!content) return;
     
     setIsParsingVisuals(true);
@@ -2404,7 +2513,7 @@ export default function App() {
         console.error('Parse visuals error:', err);
         setIsParsingVisuals(false);
       });
-  }, [stepContents, visualStep]);
+  }, [stepContents, visualStep, audienceTheme]);
 
   const visualGroups = parsedVisualGroups;
 
@@ -2539,7 +2648,126 @@ export default function App() {
   };
 
 
+  const getDesignGroupAspectRatio = (group: any) => {
+    return cardAspectRatios[group.id]
+      || (designAspectRatio !== 'auto' ? designAspectRatio : '')
+      || group.aspectRatio
+      || STEPS.find((s: any) => s.id === visualStep)?.aspectRatio
+      || '16:9';
+  };
+
+  const generateDesignGroupImage = async (group: any) => {
+    if (!isCanvasEnv && !geminiApiKey.trim() && !bypassApiKey) {
+      setPendingAction({ type: 'group', group });
+      addLog('⚠️ 需要 Gemini API Key 才能繪製圖像。請輸入 API Key。', 'error');
+      setShowApiKeyModal(true);
+      return;
+    }
+    const { id: groupId, prompt, mainTitle, subTitle, designNotes } = group;
+    if (!prompt) return;
+    setGeneratingGroups(prev => ({ ...prev, [groupId]: true }));
+
+    const engineConfig = IMAGE_ENGINES.find(e => e.id === imageEngine) || IMAGE_ENGINES[0];
+    const engineName = engineConfig.name;
+    const chosenRatio = getDesignGroupAspectRatio(group);
+    addLog(`[視覺設計引擎 | ${engineName}] 啟動 ${groupId} 繪製進程 (選擇尺寸: ${chosenRatio})...`, 'info');
+
+    try {
+      const activeApiKey = geminiApiKey || (typeof window !== 'undefined' && (window as any).__GEMINI_API_KEY__ ? (window as any).__GEMINI_API_KEY__ : "");
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${engineConfig.id}:generateContent?key=${activeApiKey}`;
+
+      const domainRoleHint =
+        audienceTheme === 'brandVisual'
+          ? 'Commercial Travel Brand Key Visual, Brochure DM & Digital Marketing Layout Design (品牌視覺、DM刊物與數位版面設計)'
+          : audienceTheme === 'spatialAesthetics'
+            ? 'Flagship Retail Storefront Window Display, VMD & 3D Interior Spatial Aesthetics Design (門市空間美學、大櫥窗與商業陳列效果圖)'
+            : 'Large-Scale Travel Expo Event Key Visual, Stage Booth & Branded Merchandise Design (大型旅展活動主視覺、展館舞台與周邊設計)';
+
+      let designPrompt = `[Design Brief: ${domainRoleHint}]\n${prompt}`;
+      if (currentImageStyle?.promptSuffix) {
+        designPrompt += `\n[Visual Aesthetic Suffix]: ${currentImageStyle.promptSuffix}`;
+      }
+      if (designNotes) {
+        designPrompt += `\n[Layout & Spatial Notes]: ${designNotes}`;
+      }
+      if (mainTitle || subTitle) {
+        designPrompt += `\n\n[Commercial Typography & Safe Margin Guidance]:`;
+        if (mainTitle) designPrompt += `\nPrimary Headline (主標文案，保留高對比排版區或清晰呈現): ${mainTitle}`;
+        if (subTitle) designPrompt += `\nSecondary Subtitle (副標文案): ${subTitle}`;
+      }
+
+      const finalPrompt = `${designPrompt}\n\n(IMPORTANT OUTPUT DIMENSION: Generate this commercial design artwork strictly framed for ${chosenRatio} aspect ratio [--ar ${chosenRatio}], preserving clean typography safe areas and balanced composition suitable for ${chosenRatio}.)`;
+
+      const urlRegex = /https?:\/\/[^\s"'<>\)\]]+\.(?:png|jpg|jpeg|webp|gif)(?:\?[^\s"'<>\)\]]*)?/gi;
+      const urls = finalPrompt.match(urlRegex) || [];
+      const partsArr: any[] = [{ text: finalPrompt }];
+
+      for (const u of urls) {
+        try {
+          addLog(`[System] 偵測到參考圖片網址，嘗試下載作為墊圖: ${u}`, 'info');
+          const fetchRes = await fetch('/api/fetch-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: u })
+          });
+          if (fetchRes.ok) {
+            const imgData = await fetchRes.json();
+            partsArr.push({
+              inlineData: {
+                mimeType: imgData.mimeType,
+                data: imgData.data
+              }
+            });
+            addLog(`[System] 參考墊圖下載成功！已加入生成提示中。`, 'success');
+          }
+        } catch (e) {
+          console.warn("Failed to fetch image for prompting:", u, e);
+          addLog(`[System] 警告：無法下載墊圖 ${u}，將僅使用文字提示生成。`, 'warning');
+        }
+      }
+
+      if (group.localImage) {
+        partsArr.push({
+          inlineData: {
+            mimeType: group.localImage.mimeType,
+            data: group.localImage.data
+          }
+        });
+        addLog(`[System] 已將使用者上傳的本機參考圖加入為設計墊圖！`, 'success');
+      }
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: partsArr }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(`API Error: ${data.error?.message || response.status}`);
+
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      const imagePart = parts.find((p: any) => p.inlineData);
+      if (imagePart) {
+        const finalImage = `data:image/png;base64,${imagePart.inlineData.data}`;
+        setGroupImages(prev => ({ ...prev, [groupId]: finalImage }));
+        addLog(`[視覺設計引擎 | ${engineName}] ✨ ${groupId} (${chosenRatio}) 渲染完成！`, 'success');
+      } else {
+        throw new Error("模型未回傳圖像資料");
+      }
+    } catch (err: any) {
+      addLog(`[視覺設計引擎 | ${engineName}] 繪製失敗: ${err.message}`, 'error');
+    } finally {
+      setGeneratingGroups(prev => ({ ...prev, [groupId]: false }));
+    }
+  };
+
   const generateGroupImage = async (group: any) => {
+    if (isDesignVisualTheme) {
+      return await generateDesignGroupImage(group);
+    }
     if (!isCanvasEnv && !geminiApiKey.trim() && !bypassApiKey) {
       setPendingAction({ type: 'group', group });
       addLog('⚠️ 需要 Gemini API Key 才能繪製圖像。請輸入 API Key。', 'error');
@@ -2861,6 +3089,15 @@ export default function App() {
 
   const handleThemeChange = (newThemeId) => {
     setAudienceTheme(newThemeId);
+    setCardAspectRatios({});
+    setDesignAspectRatio('auto');
+    if (newThemeId === 'brandVisual') {
+      setVisualStep(4);
+    } else if (newThemeId === 'spatialAesthetics' || newThemeId === 'eventVisual') {
+      setVisualStep(3);
+    } else if (![6, 7, 8, 10].includes(visualStep)) {
+      setVisualStep(6);
+    }
     const selectedTheme = audienceThemes[newThemeId];
     addLog(selectedTheme?.themeLogMessage || `[Theme] 已切換至 ${newThemeId}`, 'info');  
   };
@@ -4184,18 +4421,47 @@ const handleLogin = async (e: React.FormEvent) => {
                         </div>
 
                         <div>
-                          <label className=" text-[14px] text-slate-400 font-bold block mb-1 mt-3">輸出比例</label>
+                          <label className=" text-[14px] text-slate-400 font-bold block mb-1 mt-3">
+                            {isDesignVisualTheme ? '視覺設計步驟' : '輸出比例'}
+                          </label>
                           <select 
                             value={visualStep}
                             onChange={(e) => setVisualStep(Number(e.target.value))}
                             className="w-full bg-[#0D1B2A]/90 border border-slate-700/70 rounded-lg px-2 py-1.5 text-[11px] text-[#F8FAFC] focus:outline-none mb-3 backdrop-blur-sm"
                           >
-                            <option value={6}>{STEPS.find(s => s.id === 6)?.aspectRatio || '16:9'} - {STEPS.find(s => s.id === 6)?.name || '橫幅縮圖 (YouTube / FB)'}</option>
-                            <option value={7}>{STEPS.find(s => s.id === 7)?.aspectRatio || '9:16'} - {STEPS.find(s => s.id === 7)?.name || '短片直式封面 (Shorts / Reels)'}</option>
-                            <option value={8}>{STEPS.find(s => s.id === 8)?.aspectRatio || '16:9'} - {STEPS.find(s => s.id === 8)?.name || '意象圖 / 海報'}</option>
-                            <option value={10}>{STEPS.find(s => s.id === 10)?.aspectRatio || '16:9 / 9:16'} - {STEPS.find(s => s.id === 10)?.name || '社群推播 / 視覺素材'}</option>
+                            {isDesignVisualTheme ? (
+                              designVisualSteps.map((s: any) => (
+                                <option key={s.id} value={s.id}>
+                                  Step {s.id} ({s.aspectRatio || '多比例'}) - {s.name}
+                                </option>
+                              ))
+                            ) : (
+                              <>
+                                <option value={6}>{STEPS.find(s => s.id === 6)?.aspectRatio || '16:9'} - {STEPS.find(s => s.id === 6)?.name || '橫幅縮圖 (YouTube / FB)'}</option>
+                                <option value={7}>{STEPS.find(s => s.id === 7)?.aspectRatio || '9:16'} - {STEPS.find(s => s.id === 7)?.name || '短片直式封面 (Shorts / Reels)'}</option>
+                                <option value={8}>{STEPS.find(s => s.id === 8)?.aspectRatio || '16:9'} - {STEPS.find(s => s.id === 8)?.name || '意象圖 / 海報'}</option>
+                                <option value={10}>{STEPS.find(s => s.id === 10)?.aspectRatio || '16:9 / 9:16'} - {STEPS.find(s => s.id === 10)?.name || '社群推播 / 視覺素材'}</option>
+                              </>
+                            )}
                           </select>
                         </div>
+
+                        {isDesignVisualTheme && (
+                          <div>
+                            <label className=" text-[14px] text-slate-400 font-bold block mb-1">
+                              生成尺寸選單 (全畫布預設)
+                            </label>
+                            <select
+                              value={designAspectRatio}
+                              onChange={(e) => setDesignAspectRatio(e.target.value)}
+                              className="w-full bg-[#0D1B2A]/90 border border-emerald-500/40 rounded-lg px-2 py-1.5 text-[11px] text-[#00FF87] font-semibold focus:outline-none mb-3 backdrop-blur-sm"
+                            >
+                              {DESIGN_ASPECT_RATIO_OPTIONS.map(opt => (
+                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
 
                         <div>
                           <label className=" text-[14px] text-slate-400 font-bold block mb-1">影像生成引擎</label>
@@ -5236,9 +5502,16 @@ const handleLogin = async (e: React.FormEvent) => {
                           <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
                             <div>
                               <div className="flex items-center justify-between mb-1.5">
-                                <span className="px-1.5 py-0.5 rounded text-[12px] bg-indigo-500/10 text-[#10B981] border border-indigo-500/20 font-semibold">
-                                  {IMAGE_ENGINES.find(e => e.id === imageEngine)?.name || 'AI'}
-                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="px-1.5 py-0.5 rounded text-[12px] bg-indigo-500/10 text-[#10B981] border border-indigo-500/20 font-semibold">
+                                    {IMAGE_ENGINES.find(e => e.id === imageEngine)?.name || 'AI'}
+                                  </span>
+                                  {isDesignVisualTheme && (
+                                    <span className="px-1.5 py-0.5 rounded text-[11px] bg-emerald-500/15 text-[#00FF87] border border-emerald-500/30 font-bold">
+                                      {getDesignGroupAspectRatio(group)}
+                                    </span>
+                                  )}
+                                </div>
                                 <div className="flex gap-1.5">
                                   <button 
                                     onClick={() => handleDownloadImage(groupImages[group.id], group.title)}
@@ -5284,6 +5557,38 @@ const handleLogin = async (e: React.FormEvent) => {
                                 </label>
                                 {group.localImage && <span className="text-[10px] text-[#00FF87] font-bold">✅ 已選取墊圖</span>}
                               </div>
+                              {isDesignVisualTheme && group.designNotes && (
+                                <div className="text-[11px] text-slate-300/90 bg-slate-800/50 border border-slate-700/60 rounded-lg px-2 py-1 mt-1 leading-snug">
+                                  <span className="text-emerald-400 font-bold">設計重點：</span>{group.designNotes}
+                                </div>
+                              )}
+                              {isDesignVisualTheme && (
+                                <div className="flex items-center justify-between gap-2 mt-2 bg-[#0B0C10]/80 border border-slate-700/70 rounded-lg px-2.5 py-1.5">
+                                  <span className="text-[11px] font-bold text-slate-300 whitespace-nowrap">📐 生成尺寸</span>
+                                  <select
+                                    value={cardAspectRatios[group.id] || 'auto'}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setCardAspectRatios(prev => {
+                                        const next = { ...prev };
+                                        if (val === 'auto') delete next[group.id];
+                                        else next[group.id] = val;
+                                        return next;
+                                      });
+                                    }}
+                                    className="flex-1 max-w-[190px] bg-[#0D1B2A] border border-slate-600/80 rounded px-2 py-1 text-[11px] text-[#00FF87] font-semibold focus:outline-none focus:border-emerald-500"
+                                  >
+                                    <option value="auto">
+                                      依預設 ({designAspectRatio !== 'auto' ? `全域 ${designAspectRatio}` : (group.aspectRatio || STEPS.find((s: any) => s.id === visualStep)?.aspectRatio || '16:9')})
+                                    </option>
+                                    <option value="16:9">16:9 寬螢幕 / 橫幅 / 大櫥窗</option>
+                                    <option value="3:4">3:4 直式 / 海報 / DM封面 / 立牌</option>
+                                    <option value="4:3">4:3 經典橫式 / EDM / 展位</option>
+                                    <option value="1:1">1:1 正方形 / LINE 圖卡</option>
+                                    <option value="9:16">9:16 全螢幕直式 / 數位看板</option>
+                                  </select>
+                                </div>
+                              )}
                             </div>
                             
                             <button
