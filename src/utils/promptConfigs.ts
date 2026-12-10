@@ -2160,10 +2160,13 @@ const now = new Date();
       const today = now.toLocaleDateString('en-CA', { 
   timeZone: 'Asia/Taipei' 
 });    
+      const customContextBlock = ctx.customContext && String(ctx.customContext).trim()
+        ? `\n\n【📁 使用者提供之盤前數據基準 / 自訂參考資料（請務必優先代入並引用分析，嚴禁忽略）】：\n<USER_DATA>\n${String(ctx.customContext).trim()}\n</USER_DATA>\n* 強制要求：請優先核對並代入上述資料中的真實數據（如大盤/指數、個股營收、YoY/MoM、重訊/法說與焦點標的），將其與主題「${ctx.theme}」結合進行深度解析。\n`
+        : '';
       return `【絕對時間定錨與強制搜尋指令】：
 系統精確時間戳記：${isoTimestamp}
 今天是 ${currentDate}（標準格式：${today}）。
-請務必強制調用 Google 搜尋工具，檢索今天（以 ${today} 基準）最新消息。
+請務必強制調用 Google 搜尋工具，檢索今天（以 ${today} 基準）最新消息。${customContextBlock}
 
 你是一位深諳法人操盤手法的財經主編。請幫我提煉出 4 個影音主題名稱（ctx.theme），並嚴格分為以下兩組：
 
@@ -2254,10 +2257,13 @@ const now = new Date();
       const today = now.toLocaleDateString('en-CA', { 
   timeZone: 'Asia/Taipei' 
 });    
+      const customContextBlock = ctx.customContext && String(ctx.customContext).trim()
+        ? `\n\n【📁 使用者提供之盤前數據基準 / 自訂參考資料（請務必優先代入並引用分析，嚴禁忽略）】：\n<USER_DATA>\n${String(ctx.customContext).trim()}\n</USER_DATA>\n* 強制要求：請優先核對並代入上述資料中的真實數據（如大盤/指數、個股營收、YoY/MoM、重訊/法說與焦點標的），將其與主題「${ctx.theme}」結合進行深度解析。\n`
+        : '';
       return `【絕對時間定錨與強制搜尋指令】：
 系統精確時間戳記：${isoTimestamp}
 今天是 ${currentDate}（標準格式：${today}）。
-請務必強制調用 Google 搜尋工具，檢索今天（以 ${today} 基準）最新消息。
+請務必強制調用 Google 搜尋工具，檢索今天（以 ${today} 基準）最新消息。${customContextBlock}
 
 
 請先判斷主題「${ctx.theme}」屬於哪一種類型：
