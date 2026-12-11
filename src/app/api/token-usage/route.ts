@@ -12,6 +12,17 @@ import { readAllRecords, computeSummary, trackGeminiUsage, exportToCsv, exportTo
 
 export const dynamic = "force-dynamic"; // 每次都重新讀取最新資料
 
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
+    },
+  });
+}
+
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);

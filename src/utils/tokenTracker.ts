@@ -97,7 +97,15 @@ function calcCost(model: string, promptTokens: number, completionTokens: number)
 // ─── 路徑設定 ───────────────────────────────────────────────────────────────
 
 function getLogPath(): string {
-  // 在 Next.js App Router 裡，process.cwd() = 專案根目錄
+  // 在 Vercel / AWS Lambda Serverless 環境下，/var/task 是唯讀的，只有 /tmp 具備寫入權限
+  const isServerless = Boolean(
+    process.env.VERCEL || 
+    process.env.AWS_LAMBDA_FUNCTION_NAME || 
+    (typeof process !== 'undefined' && process.cwd && process.cwd().startsWith('/var/task'))
+  );
+  if (isServerless) {
+    return path.join('/tmp', 'logs', 'token-usage.jsonl');
+  }
   return path.join(process.cwd(), "logs", "token-usage.jsonl");
 }
 
@@ -122,15 +130,21 @@ function nowTW(): string {
 function appendRecord(record: TokenRecord): void {
   try {
     const logPath = getLogPath();
-    // 確保目錄存在
     const dir = path.dirname(logPath);
     if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
+      try {
+        fs.mkdirSync(dir, { recursive: true });
+      } catch (mkdirErr) {
+        // 若建立子目錄失敗（受限環境），退回 /tmp 根目錄寫入
+        const fallbackPath = path.join('/tmp', 'token-usage.jsonl');
+        fs.appendFileSync(fallbackPath, JSON.stringify(record) + "\n", "utf-8");
+        return;
+      }
     }
     fs.appendFileSync(logPath, JSON.stringify(record) + "\n", "utf-8");
   } catch (err) {
     // 追蹤失敗不應影響主流程
-    console.error("[TokenTracker] 寫入失敗:", err);
+    console.warn("[TokenTracker] 寫入紀錄提示 (非致命):", err);
   }
 }
 
@@ -254,8 +268,21 @@ export function trackNotionCacheHit(params: {
 export function readAllRecords(): TokenRecord[] {
   try {
     const logPath = getLogPath();
-    if (!fs.existsSync(logPath)) return [];
-    const lines = fs.readFileSync(logPath, "utf-8").split("\n").filter(Boolean);
+    let lines: string[] = [];
+    if (fs.existsSync(logPath)) {
+      lines = fs.readFileSync(logPath, "utf-8").split("\n").filter(Boolean);
+    } else {
+      const altPaths = [
+        path.join('/tmp', 'token-usage.jsonl'),
+        path.join(process.cwd(), "logs", "token-usage.jsonl")
+      ];
+      for (const p of altPaths) {
+        if (fs.existsSync(p)) {
+          lines = fs.readFileSync(p, "utf-8").split("\n").filter(Boolean);
+          break;
+        }
+      }
+    }
     return lines.map((line) => JSON.parse(line));
   } catch {
     return [];

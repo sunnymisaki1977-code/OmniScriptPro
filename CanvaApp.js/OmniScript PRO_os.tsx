@@ -586,6 +586,29 @@ const geminiPayload: any = {
                 const errData = await aiResponse.json();
                 errorDetails = errData.error?.message || JSON.stringify(errData);
             } catch(e) {}
+            // 🌟 容錯降級：若前端調用遭遇 401/403/429，自動切換至後端伺服器代為生成，避免整個流水線中斷
+            if (aiResponse.status === 401 || aiResponse.status === 403 || aiResponse.status === 429) {
+                console.warn(`[callVercelApiSingleStep] 遭遇 ${aiResponse.status}，自動切換至後端 /api/generate 端點生成...`);
+                try {
+                    const fallbackEndpoint = (typeof window !== 'undefined' && window.location.origin.includes('localhost'))
+                        ? '/api/generate'
+                        : 'https://omni-script-pro.vercel.app/api/generate';
+                    const serverRes = await fetch(fallbackEndpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ stepId, context, audienceTheme })
+                    });
+                    if (serverRes.ok) {
+                        const serverData = await serverRes.json();
+                        if (serverData?.text) {
+                            if (onStreamChunk) onStreamChunk(serverData.text);
+                            return serverData.text;
+                        }
+                    }
+                } catch (fallbackErr) {
+                    console.warn(`[callVercelApiSingleStep] 後端容錯失敗:`, fallbackErr);
+                }
+            }
             throw new Error(`Google API 錯誤: ${aiResponse.status} - ${errorDetails}`);
         }
 
@@ -3653,26 +3676,51 @@ export default function App() {
                     });
                 }
 
-                if (!aiResponse.ok) {
-                    let errDetail = "";
+                if (!aiResponse.ok && (aiResponse.status === 401 || aiResponse.status === 403 || aiResponse.status === 429)) {
+                    addLog(`⚠️ [API 容錯] 本地金鑰呼叫返回 ${aiResponse.status}，自動切換由後端伺服器代為生成 Step ${i}...`, 'warning');
+                    const genEndpoint = (typeof window !== 'undefined' && window.location.origin.includes('localhost'))
+                        ? '/api/generate'
+                        : 'https://omni-script-pro.vercel.app/api/generate';
                     try {
-                        const errData = await aiResponse.json();
-                        errDetail = errData.error?.message || "";
-                    } catch(e) {}
-                    throw new Error(`Google API 錯誤: ${aiResponse.status} ${errDetail}`);
+                        const serverRes = await fetch(genEndpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ stepId: i, context, audienceTheme })
+                        });
+                        if (serverRes.ok) {
+                            const serverData = await serverRes.json();
+                            if (serverData?.text) {
+                                outputText = serverData.text;
+                                addLog(`✅ [API 容錯] 後端伺服器成功代為完成 Step ${i}！`, 'success');
+                            }
+                        }
+                    } catch (srvErr) {
+                        console.warn(`[API 容錯] 後端連線失敗:`, srvErr);
+                    }
                 }
-                const data = await aiResponse.json();
-                const parts = data.candidates?.[0]?.content?.parts || [];
-                const textPart = parts.find((p: any) => p.text && !p.thought)?.text 
-                    || parts[parts.length - 1]?.text 
-                    || parts[0]?.text 
-                    || data.candidates?.[0]?.text 
-                    || "";
-                if (!textPart && (!data.candidates || data.candidates.length === 0)) {
-                    const blockReason = data.promptFeedback?.blockReason || data.error?.message || "無候選回應";
-                    throw new Error(`Google API 未回傳有效候選內容 (${blockReason})`);
+
+                if (!outputText) {
+                    if (!aiResponse.ok) {
+                        let errDetail = "";
+                        try {
+                            const errData = await aiResponse.json();
+                            errDetail = errData.error?.message || "";
+                        } catch(e) {}
+                        throw new Error(`Google API 錯誤: ${aiResponse.status} ${errDetail}`);
+                    }
+                    const data = await aiResponse.json();
+                    const parts = data.candidates?.[0]?.content?.parts || [];
+                    const textPart = parts.find((p: any) => p.text && !p.thought)?.text 
+                        || parts[parts.length - 1]?.text 
+                        || parts[0]?.text 
+                        || data.candidates?.[0]?.text 
+                        || "";
+                    if (!textPart && (!data.candidates || data.candidates.length === 0)) {
+                        const blockReason = data.promptFeedback?.blockReason || data.error?.message || "無候選回應";
+                        throw new Error(`Google API 未回傳有效候選內容 (${blockReason})`);
+                    }
+                    outputText = textPart;
                 }
-                outputText = textPart;
         } else {
             // [Vercel 環境 或 Fallback]：維持原有邏輯，單步向 Vercel 拿 Prompt (或在Vercel生成)
             outputText = await callVercelApi(i, context, audienceTheme, activeApiKey, (chunk) => setStreamingText(chunk));
