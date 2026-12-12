@@ -1820,6 +1820,15 @@ export default function App() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      if (activeTab !== 'creation') setActiveTab('creation');
+      if (viewState !== 'hub') setViewState('hub');
+    } else if (audienceTheme === 'travelpreneur' && !isGlobalMaster && activeTab !== 'creation') {
+      setActiveTab('creation');
+    }
+  }, [isAuthenticated, audienceTheme, isGlobalMaster, activeTab, viewState]);
+
   const [isGenerating, setIsGenerating] = useState(false);
   const [streamingText, setStreamingText] = useState<string>('');
   const [showDPlanModal, setShowDPlanModal] = useState(false);
@@ -2668,6 +2677,10 @@ export default function App() {
     e.preventDefault();
     const code = passcode.trim();
     if (!code) return;
+    if (code !== 'travel2026' && code !== 'MASTER') {
+      setAuthError('目前僅開放「✈️ 旅遊生活・世界漫遊 (travel2026)」主題登入');
+      return;
+    }
     try {
       const res = await fetch('https://omni-script-pro.vercel.app/api/auth', {
         method: 'POST',
@@ -2737,11 +2750,15 @@ export default function App() {
               { id: 'Extreme', icon: BookOpen, label: '極速影片中心' },
               { id: 'gods_data', icon: Star, label: '文化地標解碼中心' }
             ].map((tab) => {
-              const isActive = activeTab === tab.id;
+              const isTabLocked = !isAuthenticated || (audienceTheme === 'travelpreneur' && !isGlobalMaster && tab.id !== 'creation');
+              const isActive = isAuthenticated && activeTab === tab.id;
               return (
                 <div key={tab.id} className="space-y-1.5">
                   <button
+                    type="button"
+                    disabled={isTabLocked}
                     onClick={() => {
+                      if (isTabLocked) return;
                       if (tab.id === 'creation' && isAuthenticated && stepContents[1] && stepContents[1].length > 10) {
                         setViewState('workspace');
                       }
@@ -2749,17 +2766,22 @@ export default function App() {
                       setIsMobileMenuOpen(false);
                     }}
                     className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all text-left border relative ${
-                      isActive ? palette.navActive : palette.navHover
+                      isTabLocked
+                        ? `${palette.textMuted} border-transparent opacity-45 cursor-not-allowed select-none`
+                        : isActive
+                          ? palette.navActive
+                          : palette.navHover
                     }`}
                   >
-                    {isActive && (
+                    {isActive && !isTabLocked && (
                       <div className={`absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-md bg-gradient-to-b ${palette.accentGradient}`} />
                     )}
                     <tab.icon className="w-4 h-4 shrink-0" />
-                    <span className="font-semibold">{tab.label}</span>
+                    <span className="font-semibold flex-1 truncate">{tab.label}</span>
+                    {isTabLocked && <Lock className="w-3.5 h-3.5 opacity-75 shrink-0" />}
                   </button>
 
-                  {isActive && (tab.id === 'visual' || tab.id === 'Extreme') && (
+                  {isActive && !isTabLocked && (tab.id === 'visual' || tab.id === 'Extreme') && (
                     <div className={`mx-1 p-3.5 ${palette.cardBg} border ${palette.borderColor} rounded-xl space-y-3 shadow-2xs`}>
                       <h4 className={`text-[11px] font-bold ${palette.textPrimary} uppercase tracking-wider flex items-center gap-1.5`}>
                         <Sliders className={`w-3.5 h-3.5 ${palette.accentText}`} />
@@ -2837,7 +2859,7 @@ export default function App() {
         </div>
 
         {/* 左側底部：四套美學配色快速切換卡 */}
-        <div className={`p-3.5 border-t ${palette.borderSubtle} space-y-2`}>
+        <div className={`p-3.5 border-t ${palette.borderSubtle} space-y-2 ${!isAuthenticated ? 'opacity-45 pointer-events-none select-none' : ''}`}>
           <div className={`text-[10px] font-bold uppercase tracking-wider ${palette.textMuted} flex items-center gap-1.5 px-1`}>
             <Palette className={`w-3.5 h-3.5 ${palette.accentText}`} />
             <span>介面美學配色 (4選1)</span>
@@ -2849,7 +2871,8 @@ export default function App() {
                 <button
                   key={scheme.id}
                   type="button"
-                  onClick={() => handleSelectPalette(scheme.id)}
+                  disabled={!isAuthenticated}
+                  onClick={() => { if (isAuthenticated) handleSelectPalette(scheme.id); }}
                   className={`flex flex-col justify-between p-2 rounded-xl border text-left transition-all ${
                     isSelected
                       ? `${palette.navActive} font-bold`
@@ -2879,10 +2902,12 @@ export default function App() {
       {/* --- 中央主工作區 --- */}
       <div className="flex-1 flex flex-col min-w-0 bg-transparent relative">
         {/* Top Header：整合四套配色即時切換膠囊列 */}
-        <header className={`min-h-14 ${palette.headerBg} flex flex-wrap items-center justify-between px-4 lg:px-6 py-2 z-10 shrink-0 gap-3 transition-colors duration-300`}>
+        <header className={`min-h-14 ${palette.headerBg} flex flex-wrap items-center justify-between px-4 lg:px-6 py-2 z-10 shrink-0 gap-3 transition-colors duration-300 ${!isAuthenticated ? 'opacity-50 pointer-events-none select-none' : ''}`}>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setIsMobileMenuOpen(true)}
+              type="button"
+              disabled={!isAuthenticated}
+              onClick={() => { if (isAuthenticated) setIsMobileMenuOpen(true); }}
               className={`lg:hidden p-2 -ml-2 ${palette.textSecondary} hover:opacity-80`}
             >
               <Menu className="w-5 h-5" />
@@ -2896,9 +2921,12 @@ export default function App() {
                     <button
                       key={scheme.id}
                       type="button"
-                      onClick={() => handleSelectPalette(scheme.id)}
+                      disabled={!isAuthenticated}
+                      onClick={() => { if (isAuthenticated) handleSelectPalette(scheme.id); }}
                       title={scheme.desc}
-                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+                        !isAuthenticated ? 'cursor-not-allowed' : 'cursor-pointer'
+                      } ${
                         active ? palette.pillActive : `${palette.textSecondary} hover:opacity-80`
                       }`}
                     >
@@ -2968,18 +2996,38 @@ export default function App() {
                             { label: '🍳 美食料理・風味探索', code: 'food2026' },
                             { label: '💄 美妝保養・悅己美學', code: 'beauty2026' },
                             { label: '💼 企劃文案・AI 提案', code: 'proposal2026' }
-                          ].map((item) => (
-                            <div
-                              key={item.code}
-                              onClick={() => { setPasscode(item.code); setAuthError(''); }}
-                              className={`flex items-center justify-between ${palette.cardBg} px-3 py-2 rounded-xl border ${palette.borderSubtle} hover:border-cyan-500 transition-all cursor-pointer`}
-                            >
-                              <span className={`${palette.textPrimary} truncate mr-2`}>{item.label}</span>
-                              <code className={`font-mono font-bold ${palette.accentText} ${palette.elevatedBg} px-2 py-0.5 rounded shrink-0`}>
-                                {item.code}
-                              </code>
-                            </div>
-                          ))}
+                          ].map((item) => {
+                            const isAllowed = item.code === 'travel2026';
+                            return (
+                              <button
+                                key={item.code}
+                                type="button"
+                                disabled={!isAllowed}
+                                onClick={() => {
+                                  if (!isAllowed) return;
+                                  setPasscode(item.code);
+                                  setAuthError('');
+                                }}
+                                className={`flex items-center justify-between ${palette.cardBg} px-3 py-2 rounded-xl border transition-all text-left ${
+                                  isAllowed
+                                    ? 'border-cyan-500/70 hover:border-cyan-500 shadow-2xs cursor-pointer'
+                                    : `${palette.borderSubtle} opacity-45 cursor-not-allowed select-none`
+                                }`}
+                              >
+                                <span className={`${palette.textPrimary} truncate mr-2`}>{item.label}</span>
+                                {isAllowed ? (
+                                  <code className={`font-mono font-bold ${palette.accentText} ${palette.elevatedBg} px-2 py-0.5 rounded shrink-0`}>
+                                    {item.code}
+                                  </code>
+                                ) : (
+                                  <span className={`flex items-center gap-1 text-[10px] ${palette.textMuted} ${palette.cardSubBg} px-2 py-0.5 rounded shrink-0`}>
+                                    <Lock className="w-3 h-3" />
+                                    <span>未開放</span>
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
 
@@ -3017,13 +3065,18 @@ export default function App() {
                       <div className="flex justify-center gap-1.5 flex-wrap">
                         {Object.values(audienceThemes).map((themeObj: any) => {
                           const isSel = audienceTheme === themeObj.id;
+                          const isDisabled = !isSel && !isGlobalMaster;
                           return (
                             <button
                               key={themeObj.id}
                               onClick={() => handleThemeChange(themeObj.id)}
-                              disabled={!isSel && !isGlobalMaster}
+                              disabled={isDisabled}
                               className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
-                                isSel ? palette.pillActive : palette.pillInactive
+                                isSel
+                                  ? palette.pillActive
+                                  : isDisabled
+                                    ? `${palette.pillInactive} opacity-45 cursor-not-allowed`
+                                    : palette.pillInactive
                               }`}
                             >
                               {themeObj.title}
@@ -3749,10 +3802,18 @@ export default function App() {
 
         <div className={`p-4 border-t ${palette.borderSubtle}`}>
           <button
-            onClick={() => { setActiveTab('creation'); setViewState('hub'); }}
-            className={`w-full py-2.5 px-4 text-xs font-bold ${palette.cardBg} ${palette.textPrimary} border ${palette.borderColor} rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-2xs`}
+            type="button"
+            disabled={!isAuthenticated}
+            onClick={() => {
+              if (!isAuthenticated) return;
+              setActiveTab('creation');
+              setViewState('hub');
+            }}
+            className={`w-full py-2.5 px-4 text-xs font-bold ${palette.cardBg} ${palette.textPrimary} border ${palette.borderColor} rounded-xl transition-all flex items-center justify-center gap-2 shadow-2xs ${
+              !isAuthenticated ? 'opacity-45 cursor-not-allowed' : 'hover:opacity-90'
+            }`}
           >
-            <LayoutDashboard className="w-4 h-4" />
+            {!isAuthenticated ? <Lock className="w-4 h-4" /> : <LayoutDashboard className="w-4 h-4" />}
             返回創作大廳
           </button>
         </div>
