@@ -5302,8 +5302,8 @@ ${ctx.step1}
     description: "一鍵生成專案亮點圖卡提示詞與拉票社群正文",
     type: "social",
     language: "markdown",
-    dependsOn: ["theme", "competition_type", "step1"],f
-    prompt: (ctx: any) => `根據【專案核心企劃】：${ctx.step1}，打造一組社群展示懶人包（Carousel）與貼文。。
+    dependsOn: ["theme", "competition_type", "step1"],
+    prompt: (ctx: any) => `根據【專案核心企劃】：${ctx.step1}，打造一組社群展示懶人包（Carousel）與貼文。
 
 ### 任務一：生成專案亮點圖卡
 請直接輸出：
