@@ -2974,7 +2974,7 @@ export default function App() {
                           <Lock className="w-7 h-7" />
                         </div>
                         <h2 className={`text-2xl md:text-3xl font-black tracking-tight ${palette.textPrimary}`}>
-                          OmniScript PRO 創作工作站
+                          品牌美學 × 整合行銷 
                         </h2>
                         <p className={`text-xs ${palette.textSecondary} font-medium max-w-md mx-auto leading-relaxed`}>
                           請輸入授權碼進入系統，或點擊下方主題授權碼一鍵帶入。
@@ -3054,10 +3054,10 @@ export default function App() {
                     <>
                       <div className="text-center space-y-2">
                         <h2 className={`text-2xl md:text-3xl font-black tracking-tight ${palette.textPrimary}`}>
-                          君子坐而論道，少年起而行之
-                        </h2>
-                        <p className={`text-xs ${palette.textSecondary} font-medium max-w-md mx-auto leading-relaxed`}>
-                          輸入你想探索的企劃主題，AI 將自動考證資料、抓取實景圖表並生成全域腳本
+  設計<span className={palette.accentText}>點亮</span>品牌價值，行銷<span className={palette.accentWarmText}>觸動</span>人心
+</h2>
+                        <p className={`text-XS ${palette.textSecondary} font-medium max-w-md mx-auto leading-relaxed`}>
+                          匠心藏進細節，用有溫度的美學說好每一個品牌故事。
                         </p>
                       </div>
 
