@@ -1,78 +1,20 @@
 import { Client } from "@notionhq/client";
 import { NextResponse } from "next/server";
 import { getWorkflowSteps } from "@/utils/promptConfigs";
+import {
+  createAdaptiveNotionPage,
+  parseMarkdownToNotionBlocks,
+  setCorsHeaders,
+} from "@/utils/notionHelper";
+
+export const maxDuration = 60;
 
 const notion = new Client({
   auth: process.env.NOTION_API_KEY,
 });
 
-function parseMarkdownToNotionBlocks(text: string): any[] {
-  const MAX_LENGTH = 2000;
-  const blocks: any[] = [];
-  const lines = text.split("\n");
-  
-  let currentParagraph: string[] = [];
-
-  const flushParagraph = () => {
-    if (currentParagraph.length > 0) {
-      const pText = currentParagraph.join("\n").trim();
-      if (pText) {
-        let remaining = pText;
-        while (remaining.length > 0) {
-          blocks.push({
-            object: "block",
-            type: "paragraph",
-            paragraph: {
-              rich_text: [{ type: "text", text: { content: remaining.substring(0, MAX_LENGTH) } }],
-            },
-          });
-          remaining = remaining.substring(MAX_LENGTH);
-        }
-      }
-      currentParagraph = [];
-    }
-  };
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    
-    if (trimmed.startsWith("### ")) {
-      flushParagraph();
-      blocks.push({
-        object: "block",
-        type: "heading_3",
-        heading_3: { rich_text: [{ type: "text", text: { content: trimmed.substring(4).substring(0, MAX_LENGTH) } }] }
-      });
-    } else if (trimmed.startsWith("## ")) {
-      flushParagraph();
-      blocks.push({
-        object: "block",
-        type: "heading_2",
-        heading_2: { rich_text: [{ type: "text", text: { content: trimmed.substring(3).substring(0, MAX_LENGTH) } }] }
-      });
-    } else if (trimmed.startsWith("# ")) {
-      flushParagraph();
-      blocks.push({
-        object: "block",
-        type: "heading_1",
-        heading_1: { rich_text: [{ type: "text", text: { content: trimmed.substring(2).substring(0, MAX_LENGTH) } }] }
-      });
-    } else if (trimmed.startsWith("- ")) {
-      flushParagraph();
-      blocks.push({
-        object: "block",
-        type: "bulleted_list_item",
-        bulleted_list_item: { rich_text: [{ type: "text", text: { content: trimmed.substring(2).substring(0, MAX_LENGTH) } }] }
-      });
-    } else if (trimmed === "") {
-      flushParagraph();
-    } else {
-      currentParagraph.push(line);
-    }
-  }
-  flushParagraph();
-  
-  return blocks;
+export async function OPTIONS() {
+  return setCorsHeaders(new NextResponse(null, { status: 200 }));
 }
 
 export async function POST(req: Request) {
@@ -82,13 +24,13 @@ export async function POST(req: Request) {
     
     const content = body.content || (stepsData ? stepsData[1] : "");
 
-    const targetDatabaseId = process.env.NOTION_story_ID;
+    const targetDatabaseId = process.env.NOTION_story_ID || process.env.NOTION_DATABASE_ID;
     if (!targetDatabaseId) {
-      return NextResponse.json({ error: "Missing NOTION_story_ID" }, { status: 500 });
+      return setCorsHeaders(NextResponse.json({ error: "Missing NOTION_story_ID" }, { status: 500 }));
     }
 
     if (!title) {
-      return NextResponse.json({ error: "Missing title" }, { status: 400 });
+      return setCorsHeaders(NextResponse.json({ error: "Missing title" }, { status: 400 }));
     }
 
     // Parse category
@@ -112,49 +54,20 @@ export async function POST(req: Request) {
     const bookMatch = content?.match(/(?:故事取材經典著作)[：:]\s*(.*?)(?=\n|$)/);
     const book = bookMatch ? bookMatch[1].trim() : "";
 
-    const properties: any = {
-      "名稱": {
-        title: [
-          {
-            text: { content: title || "" },
-          },
-        ],
-      },
-      "日期": {
-        date: {
-          start: new Date().toISOString().split("T")[0],
-        },
-      }
-    };
+    const extraProperties: Record<string, string> = {};
+    if (reason) extraProperties["判斷原因"] = reason;
+    if (book) extraProperties["故事取材經典著作"] = book;
 
-    if (category) {
-      properties["主題分類"] = {
-        select: {
-          name: category,
-        },
-      };
-    }
+    // 自適應寫入 Notion 頁面（自動比對目標資料庫 Schema 與型別，並具備自我修復重試）
+    const response = await createAdaptiveNotionPage({
+      notion,
+      databaseId: targetDatabaseId,
+      title: title || "",
+      category,
+      extraProperties,
+    });
 
-    if (reason) {
-      properties["判斷原因"] = {
-        rich_text: [
-          {
-            text: { content: reason.substring(0, 2000) },
-          },
-        ],
-      };
-    }
-    
-    if (book) {
-      properties["故事取材經典著作"] = {
-        rich_text: [
-          {
-            text: { content: book.substring(0, 2000) },
-          },
-        ],
-      };
-    }
-
+    const pageId = response.id;
     let childrenBlocks: any[] = [];
 
     if (stepsData && audienceTheme) {
@@ -176,13 +89,6 @@ export async function POST(req: Request) {
       childrenBlocks.push(...parseMarkdownToNotionBlocks(content));
     }
 
-    const response = await notion.pages.create({
-      parent: { database_id: targetDatabaseId },
-      properties: properties,
-    });
-
-    const pageId = response.id;
-
     // Append blocks to the created page in batches of 100 (Notion limit)
     const CHUNK_SIZE = 100;
     for (let i = 0; i < childrenBlocks.length; i += CHUNK_SIZE) {
@@ -193,9 +99,9 @@ export async function POST(req: Request) {
       });
     }
 
-    return NextResponse.json({ success: true, id: pageId, url: (response as any).url });
+    return setCorsHeaders(NextResponse.json({ success: true, id: pageId, url: (response as any).url }));
   } catch (error: any) {
     console.error("Story Notion API Error:", error);
-    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+    return setCorsHeaders(NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 }));
   }
 }
