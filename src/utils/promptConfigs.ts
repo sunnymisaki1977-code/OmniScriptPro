@@ -1354,8 +1354,8 @@ ${ctx.step1}
 請依序產出 [00:00 - 01:00] 到 [29:00 - 30:00]：
 - [00:00 - 01:00]
 - 視覺畫面建議：[描述搭配畫面，畫面字卡【中日雙語】運用（Typography Art / Calligram）技巧設計編排變化]
-- 畫面字卡: [10 個字以內的【中日雙語】金句]
-- 旁白配音 (VO)：[依據核心主題撰寫旅遊風格中文旁白，至少 250 字，片尾必須帶出『AI 生成內容不一定正確，出發前請務必再次核對官方公告』，並歡迎觀眾留言指正。] `    },
+- 畫面字卡: [10 個字以內的【中日雙語】金句，(最後一張圖像『AI 生成內容不一定正確，出發前請務必再次核對官方公告』)]
+- 旁白配音 (VO)：[依據核心主題撰寫旅遊風格中文旁白，至少 250 字。] `    },
 
     {
       id: 3,
@@ -4712,13 +4712,13 @@ AI Prompt (中文):
 * **現代折射**：[將這段故事與現代人的生活焦慮作連結，給予具體啟發]
 
 【⚠️ 角色一致性強力指令 (極度重要)】：
-故事撰寫完畢後，為了確保後續 AI 繪圖能保持主角長相一致，請你在文章最末端，獨立輸出一個區塊，為這個故事的主角定義一串「全英文的固定外觀特徵字串」（包含年齡、髮型、服飾、特徵配件）。
+故事撰寫完畢後，為了確保後續 AI 繪圖能保持主角長相一致，請你在文章最末端，獨立輸出一個區塊。
 
 請開始結構化輸出：
 （...前方為 2000 字故事...）
 
 ### 🧑 主角固定外觀設定
-[在此輸出純英文的外觀特徵字串]
+[Young male protagonist, late teens, lean and muscular build from manual labor, sharp and resolute eyes with a determined gaze, short messy dark hair, wearing a patched and worn-out coarse-cloth tunic in earthy grey and blue, a simple dark straw rope tied around his waist, carrying a weathered bamboo basket on his back and holding a plain iron-hilted sword, anime style, cinematic lighting, 2D art.]
 
 ### 🧑 說書人固定外觀設定 (Main Character: Youthful Storyteller)
 [Young male storyteller, late 20s, sharp and spirited eyes, wearing a modern-styled traditional Hanfu robe in deep navy blue with subtle golden embroidery of clouds and cranes, hair tied back in a short neat ponytail, holding a vintage sandalwood folding fan, a pair of light-framed round glasses resting on his nose, standing behind a dark mahogany tea table with a classic white porcelain teacup,動漫系]
