@@ -736,20 +736,32 @@ senao: [
 ### 七、【檔期核心 KPI 與結案檢核指標】（約 200 字）
 - 列出本檔期追蹤的前端進店/點擊指標、中端轉換率與客單價指標、後端新會員綁定率。
 
-【強制主推商品與視覺素材檢索清單輸出】：
-請從本次「${ctx.theme}」企劃中，萃取出最具代表性的 3～5 組主推商品或促銷組合，並在文末輸出嚴格合法的 JSON 格式（供下游海報與社群節點鎖定商品資訊，無真實數據處保留佔位符）：
+【強制主推商品與多源圖片檢索清單輸出】：
+請從本次「${ctx.theme}」企劃中，萃取出最具代表性的 3～5 組主推商品或促銷組合。
+請善用你剛才執行的 Google 搜尋結果，針對每一項商品進行「真實官方頁面驗證」與「排除詞過濾」，並在文章最末尾輸出下方嚴格合法的 JSON 格式（不可包含註解或多餘逗號，供後端自動化抓圖與生圖管線讀取）：
+
 [CAMPAIGN_SKU_CATALOG_START]
 [
   {
     "id": "SKU_1",
-    "product_name": "主推機型或商品正式名稱",
+    "asset_type": "official_device",
+    "product_name": "主推機型或商品正式名稱（含完整型號、容量與主打色）",
     "brand": "品牌原廠名稱",
+    "official_source_url": "從本次 Google 搜尋結果中，挑出最權威的原廠新聞中心（Newsroom）或官方產品介紹頁完整網址（若無則填 null，嚴禁自行編造網址）",
+    "image_search_query": "用於 Google 圖片搜尋 API 的精準英文指令（必須包含引號鎖定型號、官方新聞圖字眼與主打色，例如：\"iPhone 18 Pro\" \"Glacier Blue\" official press image）",
+    "negative_keywords": "-case -cover -protector -film -concept -rumor -mockup -box",
+    "wikimedia_query": "用於維基共享資源搜尋的精準英文型號（僅填寫單純型號，不含顏色與促銷字眼，例如：iPhone 18 Pro）",
     "promo_hook": "一句話促銷賣點（15字以內）",
     "visual_scene": "建議海報與短影音呈現的商業攝影場景描述",
-    "compliance_note": "原廠品牌規範或價格標示注意事項"
+    "compliance_note": "原廠品牌規範、版權警示或價格標示注意事項"
   }
 ]
-[CAMPAIGN_SKU_CATALOG_END]`;
+[CAMPAIGN_SKU_CATALOG_END]
+
+- 【圖片檢索防呆鐵律】：
+  1. **區分「原廠單品」與「通路自組包」**：若該 SKU 為原廠獨立硬體（如手機、平板、家電），`"asset_type"` 填 `"official_device"`；若為通路自行組合的配件包或贈品組（如「神腦嚴選 MagSafe 配件組」），`"asset_type"` 必須填 `"custom_bundle"`，且 `"official_source_url"` 與 `"wikimedia_query"` 填 `null`（引導系統直接走 AI 生圖，避免抓到錯誤雜圖）。
+  2. **網址零幻覺原則**：`"official_source_url"` 必須 100% 來自本輪 `google_search` 實際回傳的真實網頁連結（優先選擇 apple.com/newsroom、news.samsung.com 或神腦生活商品頁），絕對禁止憑記憶拼湊 URL。
+  3. **強制排除詞過濾**：`"image_search_query"` 必須精準鎖定裸機外觀，並固定搭配 `"negative_keywords"` 排除手機殼、保護貼與非官方概念圖。`;
     }
   },
 
