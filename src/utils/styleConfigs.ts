@@ -11,7 +11,13 @@ export const AUDIENCE_STYLES: Record<string, StyleOption> = {
     name: "東方古典美學 (水墨工筆)",
     promptSuffix: ", colorful ink wash, vivid diffusion, golden particles, energy flow, eastern fantasy, gold flowing accents, rice paper texture, eastern mythology, spiritual energy, cinematic lighting, ultra detailed,"
   },
-  beauty: {
+senao: {
+    id: "style-senao-omnichannel",
+    name: "神腦全通路主視覺 (3D科技光影與紅橘漸層)",
+    promptSuffix: ", flagship 3C commercial key visual photography, sleek metallic and glass smartphone texture, dynamic magenta-crimson (#E5004F) to vibrant orange (#F39800) glowing light ribbons on deep tech blue (#004B97) backdrop, clean 35% negative space on left or top for bold typography layout, modern telecom retail aesthetic, ultra sharp 8k"
+  }, 
+
+ beauty: {
     id: "style-beauty",
     name: "高訂雜誌寫實 (微距極簡)",
     promptSuffix: ", premium editorial beauty photography, macro shot, flawless skin texture, elegant studio softbox lighting, soft neutral background, minimalist makeup aesthetic, commercial cosmetics lighting, 8k resolution"
@@ -85,7 +91,28 @@ export const POPULAR_STYLES: StyleOption[] = [
     name: "無預設風格 (空白)",
     promptSuffix: ""
   },
-  {
+senaoCoop: {
+    id: "style-senao-coop",
+    name: "原廠合規聯名風 (高質感棚拍與 30% 留白)",
+    promptSuffix: ", premium flagship 3C and smart home appliance commercial studio photography, refined lifestyle scene, soft natural daylight and precision rim lighting, strict brand CI compliant clean aesthetic, 30% clean negative space on top or side for headline typography layout, no garbled text, high-end advertising standard, 8k"
+  },
+  senaoRetailPromo: {
+    id: "style-senao-retail-promo",
+    name: "神腦門市促銷 POP 風 (高轉換活力紅橘張力)",
+    promptSuffix: ", vibrant retail promotional poster photography, energetic Senao magenta-red (#E5004F) and bright orange (#F39800) 3D product podium display, festive shopping energy, dynamic studio spotlight, 30% clean negative space reserved for price tags and discount callouts, high-converting commercial retail aesthetic, 8k"
+  },
+  senaoVMD: {
+    id: "style-senao-vmd",
+    name: "神腦數位門市陳列 (VMD 體驗桌與櫃檯空間)",
+    promptSuffix: ", modern 3C telecom retail store interior and smartphone experience table VMD display photography, bright 4000K commercial lighting, sleek white display counters with magenta-orange brand accents, organized flagship phone and accessory showcase, architectural wide-angle lens, ultra detailed 8k"
+  },
+  senaoInfographic: {
+    id: "style-senao-infographic",
+    name: "五大優惠懶人包 (動態分割與蒙太奇資訊圖表)",
+    promptSuffix: ", dynamic segmented layout, comic book splash page with insets, montage infographic style, vibrant magenta (#E5004F), bright orange (#F39800) and corporate tech blue (#004B97) visual blocks, bold typography art composition for 3C retail promo deals, clean visual hierarchy, crisp modern commercial graphic design, 8k"
+  },
+ 
+ {
     id: "style-fintech",
     name: "FinTech 財經量化 (彭博全息)",
     promptSuffix: ", holographic stock charts, neon glowing lines, professional Bloomberg terminal aesthetic, corporate blue and gold accents, data visualization, cinematic lighting, ultra detailed, large bold financial typography,"
