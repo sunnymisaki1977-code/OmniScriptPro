@@ -91,22 +91,22 @@ export const POPULAR_STYLES: StyleOption[] = [
     name: "無預設風格 (空白)",
     promptSuffix: ""
   },
-senaoCoop: {
+ {
     id: "style-senao-coop",
     name: "原廠合規聯名風 (高質感棚拍與 30% 留白)",
     promptSuffix: ", premium flagship 3C and smart home appliance commercial studio photography, refined lifestyle scene, soft natural daylight and precision rim lighting, strict brand CI compliant clean aesthetic, 30% clean negative space on top or side for headline typography layout, no garbled text, high-end advertising standard, 8k"
   },
-  senaoRetailPromo: {
+ {
     id: "style-senao-retail-promo",
     name: "神腦門市促銷 POP 風 (高轉換活力紅橘張力)",
     promptSuffix: ", vibrant retail promotional poster photography, energetic Senao magenta-red (#E5004F) and bright orange (#F39800) 3D product podium display, festive shopping energy, dynamic studio spotlight, 30% clean negative space reserved for price tags and discount callouts, high-converting commercial retail aesthetic, 8k"
   },
-  senaoVMD: {
+ {
     id: "style-senao-vmd",
     name: "神腦數位門市陳列 (VMD 體驗桌與櫃檯空間)",
     promptSuffix: ", modern 3C telecom retail store interior and smartphone experience table VMD display photography, bright 4000K commercial lighting, sleek white display counters with magenta-orange brand accents, organized flagship phone and accessory showcase, architectural wide-angle lens, ultra detailed 8k"
   },
-  senaoInfographic: {
+  {
     id: "style-senao-infographic",
     name: "五大優惠懶人包 (動態分割與蒙太奇資訊圖表)",
     promptSuffix: ", dynamic segmented layout, comic book splash page with insets, montage infographic style, vibrant magenta (#E5004F), bright orange (#F39800) and corporate tech blue (#004B97) visual blocks, bold typography art composition for 3C retail promo deals, clean visual hierarchy, crisp modern commercial graphic design, 8k"
