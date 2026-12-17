@@ -5350,7 +5350,7 @@ AI Prompt (中文):
 故事撰寫完畢後，為了確保後續 AI 繪圖能保持主角長相一致，請你在文章最末端，獨立輸出一個區塊。
 
 請開始結構化輸出：
-（...前方為 2000 字故事...）
+（...前方為 3000 字故事...）
 
 ### 🧑 主角固定外觀設定
 [Young male protagonist, late teens, lean and muscular build from manual labor, sharp and resolute eyes with a determined gaze, short messy dark hair, wearing a patched and worn-out coarse-cloth tunic in earthy grey and blue, a simple dark straw rope tied around his waist, carrying a weathered bamboo basket on his back and holding a plain iron-hilted sword, anime style, cinematic lighting, 2D art.]
