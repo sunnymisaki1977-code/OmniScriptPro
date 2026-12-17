@@ -302,11 +302,11 @@ async function extractPageProductImages(pageUrl: string): Promise<SearchCandidat
     const html = await res.text();
     const found: string[] = [];
 
-    // 1. JSON-LD Product.image
-    const ldMatches = html.matchAll(
-      /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
-    );
-    for (const m of ldMatches) {
+    // 1. JSON-LD Product.image（改用 exec 迴圈，相容 ES5 編譯目標）
+    const ldRegex =
+      /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = ldRegex.exec(html)) !== null) {
       try {
         const parsed = JSON.parse(m[1].trim());
         extractJsonLdImages(parsed, found);
