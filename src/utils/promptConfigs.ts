@@ -6170,7 +6170,8 @@ ${ctx.step1}
       type: "code",
       language: "markdown",
       dependsOn: ["theme", "step1"],
-      prompt: (ctx: any) => `請參考以下背景資料中「【工作流定調卡】」的內容性質、視覺美學基調與「配樂情緒建議」：
+      prompt: (ctx: any) => {
+        return`請參考以下背景資料中「【工作流定調卡】」的內容性質、視覺美學基調與「配樂情緒建議」：
 
 ${ctx.step1}
 
