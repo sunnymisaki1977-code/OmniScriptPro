@@ -433,7 +433,38 @@ beauty: {
     actionBtnOutline: 'bg-blue-500/10 text-blue-600 hover:text-blue-700 border border-blue-500/20 hover:border-blue-500/50 hover:bg-blue-500/20',
     themeLogMessage: '[Theme] 已切換至「EdTech 知識賦能 (Digital Learning)」模式。啟動知識架構萃取與圖解視覺優化 🔵'
   },
-  competition: {
+freemode: {
+    id: 'freemode',
+    ambientGlow: 'bg-teal-500',
+    title: '自由創想・萬用模式',
+    subtitle: 'Adaptive Teal 自適應青光風',
+    desc: '支援任意主題輸入或完全留白自動聯網選題，自動建立定調卡並動態適配全流程文案、視覺與配樂。',
+    gradient: 'from-[#0D9488] to-[#0284C7]',
+    primaryColor: 'teal-500',
+    borderActive: 'border-[#0D9488]/50',
+    textActive: 'text-[#0D9488]',
+    bgActive: 'bg-[#0D9488]/10',
+    bgBadge: 'bg-[#0EA5E9]/10 border-[#0EA5E9]/25 text-[#0284C7]',
+    primaryBtn: 'bg-gradient-to-r from-[#0D9488] to-[#0284C7] hover:opacity-90 text-white rounded-full shadow-lg hover:-translate-y-[2px] transition-all duration-300',
+    secondaryBtn: 'bg-[#F8FAFC] text-[#1E293B] border-slate-200 hover:bg-slate-100 rounded-full',
+    textMuted: 'text-[#64748B]',
+    accentText: 'text-[#0284C7]',
+    accentBg: 'bg-[#0EA5E9]/10',
+    ringColor: 'focus:ring-[#0D9488] focus:border-[#0D9488]',
+    pipelineCurrent: 'bg-white border-[#0D9488]/50 shadow-[0_4px_20px_rgba(13,148,136,0.08)]',
+    pipelineCurrentIcon: 'bg-[#0D9488] text-white animate-pulse',
+    tagBg: 'bg-[#F8FAFC] border-slate-200 text-[#64748B]',
+    matrixRequired: 'bg-teal-900/50 text-[#5EEAD4] border border-teal-500/30 cursor-not-allowed opacity-80',
+    matrixSelected: 'bg-teal-500 text-white shadow-md hover:bg-teal-600',
+    matrixUnselected: 'bg-white border border-slate-200 text-[#64748B] hover:bg-teal-50 hover:text-teal-700',
+    focusRing: 'focus:border-teal-500/50',
+    actionBtn: 'bg-teal-600 hover:bg-teal-500 text-white',
+    actionBtnOutline: 'bg-teal-500/10 text-teal-600 hover:text-teal-700 border border-teal-500/20 hover:border-teal-500/50 hover:bg-teal-500/20',
+    themeLogMessage: '[Theme] 已切換至「自由創想・萬用模式 (Adaptive Teal)」模式。啟動留白自動選題、工作流定調卡與跨領域自適應引擎 🟢'
+  },  
+
+
+competition: {
     id: 'competition',
     ambientGlow: 'bg-indigo-500',
     title: '競賽企劃・黑客松',
@@ -616,7 +647,19 @@ export const THEME_STEPS = {
     { id: 9, name: 'Suno AI 情緒配樂', icon: 'Music', category: 'Audio', desc: '動態分析文章情緒起伏，生成 3 組 Suno AI 音樂指令', type: 'code', language: 'markdown', dependsOn: ['theme', 'step2'] },
     { id: 10, name: '全平台社群推播文案', icon: 'Facebook', category: 'Distribution', desc: '一鍵生成多風格圖卡提示詞與社群正文', type: 'social', language: 'markdown', dependsOn: ['theme', 'step1'] }
   ],
-  competition: [
+ freemode: [
+    { id: 1, name: '核心企劃知識', icon: 'Database', category: 'Research', desc: '支援任意輸入或留白自動聯網抓熱點選題，建立定調卡、查證事實並萃取視覺檢索清單。', type: "text", dependsOn: ["theme"] },
+    { id: 2, name: '主軸腳本文案', icon: 'FileText', category: 'Content', desc: '繼承定調卡產出 10 分鐘（10 節點）YouTube 深度影片腳本與中日雙語 Typography Art 字卡。', type: "text", dependsOn: ["theme", "step1"] },
+    { id: 3, name: '影音 SEO 標題優化', icon: 'Search', category: 'Optimization', desc: '依腳本領域產生高 CTR 標題、標籤、說明欄、章節時間軸與關鍵字。', type: "text", dependsOn: ["theme", "step2"] },
+    { id: 4, name: '擴散式影音文案', icon: 'Video', category: 'Content', desc: '繼承定調卡產出跨領域 60 秒 Shorts / TikTok / Reels 爆款短影音腳本。', type: "text", dependsOn: ["theme", "step1"] },
+    { id: 5, name: '擴散式 SEO 標籤優化', icon: 'Search', category: 'Optimization', desc: '依短影音腳本產生高點擊標題、領域 Hashtags 與發布說明。', type: "text", dependsOn: ["theme", "step4"] },
+    { id: 6, name: '影音點擊率 (CTR) 圖像', icon: 'ImageIcon', category: 'Visuals', desc: '生成 3 組 16:9 YouTube 縮圖中日雙語主副標與 Typography Art 繪圖指令。', type: "code", language: "markdown", dependsOn: ["theme", "step2"], aspectRatio: "16:9" },
+    { id: 7, name: '擴散式影音吸睛圖像', icon: 'ImageIcon', category: 'Visuals', desc: '生成 3 組 9:16 短影音封面標題與安全區構圖繪圖指令。', type: "code", language: "markdown", dependsOn: ["theme", "step4"], aspectRatio: "9:16" },
+    { id: 8, name: '風格化情境視覺', icon: 'ImageIcon', category: 'Visuals', desc: '繼承定調卡生成 3 組中日雙語高質感品牌與主題宣傳海報指令。', type: "code", language: "markdown", dependsOn: ["theme", "step1"], aspectRatio: "9:16" },
+    { id: 9, name: 'Suno AI 情緒配樂', icon: 'Music', category: 'Audio', desc: '繼承定調卡配樂情緒建議，生成 3 組不同層次的純音樂配樂 Prompt。', type: "code", language: "markdown", dependsOn: ["theme", "step1"] },
+    { id: 10, name: '全平台社群推播文案', icon: 'Facebook', category: 'Distribution', desc: '依定調卡動態切換欄位與標籤，生成動態分割圖卡 Prompt 與社群貼文。', type: "social", language: "markdown", dependsOn: ["theme", "step1"] }
+  ], 
+competition: [
     { id: 1, name: '核心企劃知識', icon: 'Database', category: 'Research', desc: '針對競賽主題進行市場痛點定義、創新解決方案拆解與專案落地可行性評估', type: 'text', dependsOn: ['theme'] },
     { id: 2, name: '主軸腳本文案', icon: 'FileText', category: 'Content', desc: '根據專案企劃，產出競賽 Demo / Pitch 提案影音腳本', type: 'text', dependsOn: ['theme', 'step1'] },
     { id: 3, name: '影音 SEO 標題優化', icon: 'Search', category: 'Optimization', desc: '生成高點擊的專案展示影片標題、標籤與說明欄內容', type: 'text', dependsOn: ['theme', 'step2'] },
