@@ -5874,14 +5874,14 @@ ${topicInstruction}
 [ATTRACTION_CATALOG_START]
 [
   {
-    "id": "Spot_1",
+"id": "Spot_1",
     "asset_type": "product_packshot",
-    "name": "品牌與商品完整規格名稱（或地標/場景中文名）",
-    "english_name": "Official English Product/Brand Name or Landmark/Scene Description",
+    "name": "品牌與商品完整型號規格名稱（或地標/場景中文名）",
+    "english_name": "Verified Official English Brand & Product Name (純英文，禁止夾雜中文)",
     "location": "品牌產地/應用場域 或 國家/城市/區域",
-    "image_query_zh": "專供圖片搜尋 API 的精準中文詞（商品必含：品牌＋品名＋容量規格＋官方圖或白底，嚴禁加價格促銷詞）",
-    "image_query_en": "英文圖搜詞（商品主圖填品牌＋型號；情境圖填 clean lifestyle photo 描述）",
-    "official_page_url": "僅填入 Google 搜尋實際查到且確認存在的官方商品頁或電商單品頁網址；未查證確認請填空字串，嚴禁猜測編造",
+    "image_query_zh": "專供圖片搜尋 API 的精準中文詞（商品主圖必含：品牌＋品名＋型號或容量規格＋白底或官方圖，嚴禁價格促銷詞）",
+    "image_query_en": "純英文圖搜詞（product_packshot 與 brand_detail 必含官方英文品牌名＋型號/品名；product_lifestyle 填 clean lifestyle photo 場景描述）",
+    "official_page_url": "請優先填入本次 Google 搜尋實際回傳的官網或大型電商單品頁完整網址；只有搜尋完全未出現對應頁面網址時才填空字串，嚴禁憑空拼湊",
     "preferred_sources": ["official", "momo", "pchome"],
     "avoid_keywords": ["促銷", "限時", "折價", "免運", "搶購", "banner", "watermark", "logo"],
     "wikimedia_query": "僅 landmark 或歷史文化物件填寫英文關鍵字；一般商業商品請留空字串",
@@ -5890,12 +5890,15 @@ ${topicInstruction}
   }
 ]
 [ATTRACTION_CATALOG_END]
-- 注意：
+- 強制欄位規則（逐條檢查後再輸出）：
+  - id 一律固定使用 "Spot_1"、"Spot_2"、"Spot_3"... 依序遞增，【嚴禁】改寫為 Gift_1、Item_1 或 Product_1。
   - asset_type 僅允許填入以下五種之一：product_packshot / product_lifestyle / brand_detail / landmark / scene。
+  - 主力推薦的每一款具體商品都必須有對應的 product_packshot，不得只用 product_lifestyle 代替商品包裝圖。
+  - english_name 必須先以 Google 搜尋核對品牌官方英文名稱，且【嚴禁夾雜中文字元】或逐字硬翻。
+  - preferred_sources 嚴格對應類型：product_packshot 與 brand_detail 填 ["official", "momo", "pchome"]；product_lifestyle 與 scene 填 ["pexels", "unsplash"]；landmark 填 ["wikimedia", "places"]。
   - 商業商品的 wikimedia_query 與 places_query 請填空字串，以免誤抓無關照片或門市招牌。
-  - preferred_sources 依類型填寫：商品主圖填 ["official", "momo", "pchome"]，情境與細節填 ["pexels", "unsplash"]，地標填 ["wikimedia", "places"]。
-  - 各筆 image_query_zh 必須有區隔（如：主圖加「瓶裝 白底」、情境圖描述空間與使用動作），避免重複下載同一張縮圖。
-  - 嚴禁編造 .jpg / .png 圖片直鏈，也嚴禁憑空拼湊 official_page_url。`;
+  - 各筆 image_query_zh 與 image_query_en 必須有明確區隔，避免重複下載同一張縮圖。
+  - 嚴禁編造 .jpg / .png 圖片直鏈或不存在的網址。`;
       }
     },
 
@@ -5939,7 +5942,7 @@ ${ctx.step1}
 你現在是一個自動化資料轉換 API。禁止任何開場白、問候語、解釋或結語。
 請【完全且嚴格】按照下方的 Markdown 模板結構依序產出 [00:00 - 01:00] 到 [09:00 - 10:00]，共 10 個完整節點，不可省略、不可新增其他標籤、不可使用「...」、「(後略)」、「(同上)」。最後一張圖像 [09:00 - 10:00] 畫面字卡或結尾提醒需帶出定調卡中的「結尾核對警語」。
 
-## 🎬 影音深度解析：${themeLabel}
+## 🎬 影音深度解析：${ctx.step1}
 
 ### 💡
  (時間規劃：00:00 - 10:00，共 10 個節點)
