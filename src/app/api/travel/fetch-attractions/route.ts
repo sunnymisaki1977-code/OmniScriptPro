@@ -107,27 +107,30 @@ const SOURCE_DOMAIN_MAP: Record<string, string[]> = {
   poya: ['poyabuy.com.tw'],
 };
 
-const RETAIL_DOMAIN_HINTS = [
+// 可直接讀取 HTML og:image / JSON-LD 機率較高的平台與品牌官網關鍵字
+const FETCHABLE_RETAIL_HINTS = [
   'pchome.com.tw',
-  'momoshop.com.tw',
-  'nakay.com.tw',
-  'idodo.com.tw',
-  'mi.com',
-  'pxmart.com.tw',
   'books.com.tw',
   'yahoo.com',
   'pinkoi.com',
   'eslite.com',
   'rakuten.com.tw',
-  'shopee.tw',
+  'idodo.com.tw',
+  'mi.com',
+  'nakay.com.tw',
+  'costco.com.tw',
   'watsons.com.tw',
   'cosmed.com.tw',
-  'costco.com.tw',
+  'pxmart.com.tw',
 ];
 
-const MIN_IMAGE_BYTES = 10_000;
-const MAX_SINGLE_BYTES = 900_000;
-const MAX_TOTAL_DATAURL_CHARS = 3_800_000;
+// 對伺服器直抓 HTML 容易 403 或回傳空白 SPA 殼的平台，排序往後放
+const ANTI_BOT_RETAIL_HINTS = ['momoshop.com.tw', 'shopee.tw'];
+
+const MIN_IMAGE_BYTES = 5_000;           // 避免誤殺高壓縮率白底商品圖
+const MAX_SINGLE_BYTES = 900_000;        // 單張原始圖片大小上限（約 900KB）
+const MAX_TOTAL_DATAURL_CHARS = 3_800_000; // 避免 Vercel 單次 JSON 回應爆掉
+const GROUNDED_PAGE_BUDGET_MS = 28_000;  // 限制單一商品反查單品頁的總耗時
 
 const WIKIMEDIA_UA =
   'OmniScriptPro/1.0 (https://omni-script-pro.vercel.app; contact@omniscript.pro)';
@@ -214,6 +217,21 @@ function inferAssetType(item: CatalogItem): AssetType {
   return 'landmark';
 }
 
+// 檢查標題或網址是否命中指定網域（避免短字串如 "mi" 誤中 "mini"）
+function matchesDomainHint(
+  lowerTitle: string,
+  lowerUri: string,
+  domains: string[]
+): boolean {
+  for (let i = 0; i < domains.length; i++) {
+    const domain = domains[i];
+    if (lowerUri.includes(domain) || lowerTitle.includes(domain)) return true;
+    const label = domain.split('.')[0];
+    if (label.length >= 4 && lowerTitle.includes(label)) return true;
+  }
+  return false;
+}
+
 // 萃取型號代碼（如 AFG-18、A2663 等）與規格數字（如 10000、20000）
 function extractModelAndSpecs(item: CatalogItem): {
   modelCodes: string[];
@@ -234,12 +252,49 @@ function extractModelAndSpecs(item: CatalogItem): {
   return { modelCodes, specNumbers };
 }
 
+// 拆出品牌詞、數量規格（例如 50入 -> "50"）與去雜訊核心品名
+function extractBrandAndSpec(item: CatalogItem): {
+  brand: string;
+  coreText: string;
+  packNumber: string;
+} {
+  const rawName = (item.name || '').trim();
+  const packMatch = rawName.match(/(\d{1,4})\s*(?:入|包|片|顆|盒|罐|瓶|袋)/);
+  const packNumber = packMatch ? packMatch[1] : '';
+
+  const parts = rawName.split(/\s+/).filter((p) => p.length > 0);
+  const brand =
+    parts.length >= 2 && parts[0].length >= 2 && parts[0].length <= 8
+      ? parts[0]
+      : '';
+
+  const rest = brand ? parts.slice(1).join(' ') : rawName;
+  const coreText = rest
+    .replace(/\b[A-Za-z]{2,8}[-_]?\d{2,}[A-Za-z0-9\-]*\b/g, ' ')
+    .replace(
+      /\d{1,4}\s*(?:入|包|片|顆|盒|罐|瓶|袋|ml|g|kg|pcs)(?:分享盒|獨享盒|禮盒|箱裝|組)?/gi,
+      ' '
+    )
+    .replace(
+      /官方圖|官方商品圖|白底商品圖|產品主圖|獨享迷你盒|迷你盒|分享盒|獨享|禮盒|鐵盒|盒裝|箱裝|白底|主圖|商品圖|台灣版|官方|產品/g,
+      ' '
+    )
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return { brand, coreText, packNumber };
+}
+
 function getMatchTokens(item: CatalogItem): {
+  brandLower: string;
   ascii: string[];
-  cjk: string[];
+  cjk2: string[];
+  cjk3: string[];
   modelCodes: string[];
   specNumbers: string[];
+  packNumber: string;
 } {
+  const { brand, coreText, packNumber } = extractBrandAndSpec(item);
   const combined = `${item.name || ''} ${item.english_name || ''}`;
   const asciiRaw = combined.toLowerCase().match(/[a-z0-9][a-z0-9\-]{1,}/g) || [];
   const ascii = Array.from(
@@ -248,30 +303,35 @@ function getMatchTokens(item: CatalogItem): {
     )
   );
 
-  const strippedCjk = combined.replace(
-    /官方|商品|主圖|白底|情境圖|情境|禮盒|分享盒|分享|獨享|迷你盒|綜合|台灣|版|產品|箱裝/g,
+  // 非品牌區同時切 2 字詞與 3 字詞，避免「濾掛式咖啡」「噠啵雙餡曲奇」被誤殺
+  const strippedCore = coreText.replace(
+    /綜合|經典|精選|旗艦|限定|熱銷|口味|台灣/g,
     ' '
   );
-  const segments = strippedCjk.match(/[\u4e00-\u9fff]{2,}/g) || [];
-  const cjkSlices: string[] = [];
+  const segments = strippedCore.match(/[\u4e00-\u9fff]{2,}/g) || [];
+  const cjk2: string[] = [];
+  const cjk3: string[] = [];
   for (let s = 0; s < segments.length; s++) {
     const seg = segments[s];
-    if (seg.length === 2) {
-      cjkSlices.push(seg);
-    } else {
-      const limit = Math.min(seg.length, 10);
-      for (let i = 0; i <= limit - 3; i++) {
-        cjkSlices.push(seg.slice(i, i + 3));
-      }
+    const limit = Math.min(seg.length, 10);
+    for (let i = 0; i <= limit - 2; i++) {
+      cjk2.push(seg.slice(i, i + 2));
+    }
+    if (seg.length === 2) continue;
+    for (let i = 0; i <= limit - 3; i++) {
+      cjk3.push(seg.slice(i, i + 3));
     }
   }
 
   const { modelCodes, specNumbers } = extractModelAndSpecs(item);
   return {
+    brandLower: brand.toLowerCase(),
     ascii,
-    cjk: Array.from(new Set(cjkSlices)),
+    cjk2: Array.from(new Set(cjk2)),
+    cjk3: Array.from(new Set(cjk3)),
     modelCodes,
     specNumbers,
+    packNumber,
   };
 }
 
@@ -279,57 +339,99 @@ function countRelevanceHits(text: string, item: CatalogItem): number {
   if (!text) return 0;
   const lower = text.toLowerCase();
   const compact = lower.replace(/[\s/／・·()（）,，、\-_|]+/g, '');
-  const { ascii, cjk, modelCodes, specNumbers } = getMatchTokens(item);
+  const tokens = getMatchTokens(item);
 
   let hits = 0;
-  for (let i = 0; i < modelCodes.length; i++) {
-    if (lower.includes(modelCodes[i])) hits += 3; // 型號命中給予高權重
+  if (tokens.brandLower && compact.includes(tokens.brandLower)) hits += 2;
+  for (let i = 0; i < tokens.modelCodes.length; i++) {
+    if (lower.includes(tokens.modelCodes[i])) hits += 4;
   }
-  for (let i = 0; i < ascii.length; i++) {
-    if (lower.includes(ascii[i])) hits += 1;
+  for (let i = 0; i < tokens.ascii.length; i++) {
+    if (lower.includes(tokens.ascii[i])) hits += 1;
   }
-  for (let i = 0; i < cjk.length; i++) {
-    if (compact.includes(cjk[i])) hits += 1;
+  for (let i = 0; i < tokens.cjk2.length; i++) {
+    if (compact.includes(tokens.cjk2[i])) hits += 1;
   }
-  for (let i = 0; i < specNumbers.length; i++) {
-    if (lower.includes(specNumbers[i])) hits += 1;
+  for (let i = 0; i < tokens.cjk3.length; i++) {
+    if (compact.includes(tokens.cjk3[i])) hits += 1;
+  }
+  for (let i = 0; i < tokens.specNumbers.length; i++) {
+    if (lower.includes(tokens.specNumbers[i])) hits += 1;
   }
   return hits;
 }
 
-// 建置多組 PChome 商品搜尋關鍵字（含「品牌＋型號」高命中組合）
+// 精準判斷商品標題是否真的對上該商品（避免同品牌不同品類混入）
+function isRelevantProductText(text: string, item: CatalogItem): boolean {
+  if (!text) return false;
+  const lower = text.toLowerCase();
+  const compact = lower.replace(/[\s/／・·()（）,，、\-_|]+/g, '');
+  const tokens = getMatchTokens(item);
+
+  // 1) 型號命中直接通過（如 AFG-18）
+  for (let i = 0; i < tokens.modelCodes.length; i++) {
+    if (lower.includes(tokens.modelCodes[i])) return true;
+  }
+
+  // 2) 若有中文品牌，要求「品牌命中 + 至少 1 個非品牌核心詞命中」
+  //    （例如：鮮一杯 + 濾掛 / 咖啡；鴻鼎菓子 + 噠啵 / 曲奇）
+  let coreHits = 0;
+  for (let i = 0; i < tokens.cjk2.length; i++) {
+    if (compact.includes(tokens.cjk2[i])) coreHits += 1;
+  }
+  if (tokens.brandLower && compact.includes(tokens.brandLower)) {
+    if (tokens.cjk2.length === 0 || coreHits >= 1) return true;
+    return false;
+  }
+
+  // 3) 標題沒寫品牌時，必須至少命中 2 個非品牌核心 2 字詞（如同時有 噠啵 + 曲奇）
+  if (coreHits >= 2) return true;
+
+  // 4) 純英文或無核心 2 字詞時退回總分判斷
+  return countRelevanceHits(text, item) >= 2;
+}
+
+// 建置由精準到寬鬆的 PChome 查詢詞（最多 4 組）
 function buildPChomeSearchQueries(item: CatalogItem): string[] {
   const queries: string[] = [];
-  const rawName = (item.name || '').trim();
-  const cleanedName = rawName
-    .replace(/官方圖|官方商品圖|白底商品圖|產品主圖|白底|主圖|分享盒|獨享迷你盒|迷你盒/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
+  const { brand, coreText, packNumber } = extractBrandAndSpec(item);
   const { modelCodes } = extractModelAndSpecs(item);
-  const brandAscii = (rawName.match(/\b[A-Za-z][A-Za-z0-9&]{1,}\b/) || [])[0] || '';
-  const brandCjk = (rawName.match(/^[\u4e00-\u9fff]{2,6}/) || [])[0] || '';
-  const brandToken = brandAscii || brandCjk;
 
-  // 若有型號代碼（如 AFG-18），優先用「品牌 + 型號」查詢，避免被 AI 自創暱稱（如小舒肌）干擾
   if (modelCodes.length > 0) {
     const codeUpper = modelCodes[0].toUpperCase();
-    if (brandToken && !codeUpper.includes(brandToken.toUpperCase())) {
-      queries.push(`${brandToken} ${codeUpper}`);
+    if (brand && !codeUpper.includes(brand.toUpperCase())) {
+      queries.push(`${brand} ${codeUpper}`);
     }
     queries.push(codeUpper);
   }
 
-  if (cleanedName) queries.push(cleanedName);
-  if (rawName && rawName !== cleanedName) queries.push(rawName);
+  const noFlavor = coreText
+    .replace(/^(綜合|經典|精選|旗艦|限定|熱銷)/, '')
+    .trim();
 
-  // 拆出前 2 個詞做精簡版查詢（如：鴻鼎菓子 噠啵曲奇）
-  const parts = cleanedName.split(/\s+/).filter((p) => p.length >= 2);
-  if (parts.length >= 2) {
-    queries.push(`${parts[0]} ${parts[1]}`);
+  if (brand && noFlavor) {
+    if (packNumber) queries.push(`${brand} ${noFlavor} ${packNumber}入`);
+    queries.push(`${brand} ${noFlavor}`);
+    if (coreText !== noFlavor) queries.push(`${brand} ${coreText}`);
+
+    // 精簡品類詞：同時涵蓋「濾掛咖啡 -> 濾掛」與「噠啵曲奇 -> 曲奇」
+    if (noFlavor.length >= 4) {
+      const head2 = noFlavor.slice(0, 2);
+      const tail2 = noFlavor.slice(-2);
+      if (/^[\u4e00-\u9fff]{2}$/.test(head2)) queries.push(`${brand} ${head2}`);
+      if (/^[\u4e00-\u9fff]{2}$/.test(tail2) && tail2 !== head2) {
+        queries.push(`${brand} ${tail2}`);
+      }
+    }
+  } else if (coreText) {
+    queries.push(coreText);
   }
 
-  return Array.from(new Set(queries.filter((q) => q.length >= 2))).slice(0, 3);
+  if (noFlavor && noFlavor.length >= 3) {
+    queries.push(noFlavor);
+  }
+
+  return Array.from(new Set(queries.filter((q) => q.length >= 2))).slice(0, 4);
 }
 
 function simplifyStockQuery(raw: string, maxWords = 5): string {
@@ -455,7 +557,10 @@ function rankCandidates(
 
   const tokens = getMatchTokens(item);
   const hasTokens =
-    tokens.ascii.length > 0 || tokens.cjk.length > 0 || tokens.modelCodes.length > 0;
+    Boolean(tokens.brandLower) ||
+    tokens.ascii.length > 0 ||
+    tokens.cjk2.length > 0 ||
+    tokens.modelCodes.length > 0;
 
   const scored = candidates.map((c) => {
     let score = 0;
@@ -468,6 +573,16 @@ function rankCandidates(
 
     if (relevanceHits > 0) {
       score += Math.min(relevanceHits * 18, 90);
+    }
+
+    // 若品名含入數/數量（例如 50入），優先把正確規格排到最前面
+    if (
+      tokens.packNumber &&
+      new RegExp(`(?:^|[^0-9])${tokens.packNumber}\\s*(?:入|包|片|顆|盒|罐|瓶)`).test(
+        titleLower
+      )
+    ) {
+      score += 25;
     }
 
     if (c.width && c.height) {
@@ -498,7 +613,9 @@ function rankCandidates(
   });
 
   if (requireRelevance && hasTokens) {
-    const matched = scored.filter((x) => x.relevanceHits >= 2 || (tokens.modelCodes.length === 0 && x.relevanceHits >= 1));
+    const matched = scored.filter((x) =>
+      isRelevantProductText(`${x.c.title || ''} ${x.c.pageUrl || ''}`, item)
+    );
     if (matched.length === 0) {
       attempts?.push('rank:no-relevant-match');
       return [];
@@ -517,7 +634,6 @@ async function searchPChomeProductImages(
   attempts: string[]
 ): Promise<SearchCandidate[]> {
   const queries = buildPChomeSearchQueries(item);
-  const { modelCodes } = extractModelAndSpecs(item);
   const collected: SearchCandidate[] = [];
 
   for (let qi = 0; qi < queries.length; qi++) {
@@ -559,19 +675,14 @@ async function searchPChomeProductImages(
         }
 
         let matchedThisQuery = 0;
-        for (let pi = 0; pi < Math.min(prods.length, 8); pi++) {
+        for (let pi = 0; pi < Math.min(prods.length, 15); pi++) {
           const p = prods[pi];
           const prodId = String(p?.Id || p?.id || '').trim();
           const prodName = String(p?.name || p?.Name || '').trim();
           const picPath = String(p?.picB || p?.PicB || p?.picS || p?.PicS || '').trim();
           if (!picPath || !prodName) continue;
 
-          // 嚴格檢查相關性：若有型號則優先必含型號，否則需命中足夠關鍵詞
-          const nameLower = prodName.toLowerCase();
-          const hits = countRelevanceHits(prodName, item);
-          const hasModelMatch =
-            modelCodes.length > 0 && modelCodes.some((m) => nameLower.includes(m));
-          if (modelCodes.length > 0 ? !hasModelMatch && hits < 2 : hits < 2) {
+          if (!isRelevantProductText(prodName, item)) {
             continue;
           }
 
@@ -589,7 +700,9 @@ async function searchPChomeProductImages(
           collected.push({
             imageUrl,
             thumbnailUrl,
-            pageUrl: prodId ? `https://24h.pchome.com.tw/prod/${prodId}` : 'https://24h.pchome.com.tw/',
+            pageUrl: prodId
+              ? `https://24h.pchome.com.tw/prod/${prodId}`
+              : 'https://24h.pchome.com.tw/',
             title: prodName,
             source: '24h.pchome.com.tw',
             license: 'PChome 24h',
@@ -601,7 +714,7 @@ async function searchPChomeProductImages(
         if (matchedThisQuery > 0) {
           return rankCandidates(collected, item, true, attempts);
         }
-        break; // 此 endpoint 已有回應，換下一組精簡關鍵字重搜
+        break;
       } catch (err: any) {
         attempts.push(`pchome-v${ei === 0 ? '3' : '4'}:err-${err?.name || 'fetch'}`);
       }
@@ -652,7 +765,7 @@ async function extractPageProductImages(
         'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8',
       },
       redirect: 'follow',
-      signal: AbortSignal.timeout(6500),
+      signal: AbortSignal.timeout(5500),
     });
     if (!res.ok) {
       attempts.push(`page:http-${res.status}`);
@@ -679,7 +792,10 @@ async function extractPageProductImages(
 
     const tokens = getMatchTokens(item);
     const hasTokens =
-      tokens.ascii.length > 0 || tokens.cjk.length > 0 || tokens.modelCodes.length > 0;
+      Boolean(tokens.brandLower) ||
+      tokens.ascii.length > 0 ||
+      tokens.cjk2.length > 0 ||
+      tokens.modelCodes.length > 0;
     if (
       hasTokens &&
       pageTitle &&
@@ -797,7 +913,7 @@ async function findProductPagesWithGeminiGrounding(
           {
             parts: [
               {
-                text: `請用 Google 搜尋找出「${query}」在台灣的品牌官方商品頁或大型電商（PChome、全電商、博客來、Yahoo購物、Pinkoi、誠品等）的單一商品購買頁，只需列出 3 個網頁標題。`,
+                text: `請用 Google 搜尋找出「${query}」在台灣的單一商品購買頁（品牌官方網站單品頁優先，其次為 PChome、全電商、博客來、Yahoo購物、Pinkoi、誠品等，避開首頁及 momo、蝦皮），只需列出 3 個網頁標題。`,
               },
             ],
           },
@@ -839,14 +955,17 @@ async function findProductPagesWithGeminiGrounding(
       seen.add(uri);
       let score = countRelevanceHits(`${title} ${uri}`, item) * 10;
       const lowerTitle = title.toLowerCase();
-      if (RETAIL_DOMAIN_HINTS.some((d) => lowerTitle.includes(d.split('.')[0]))) {
-        score += 15;
+      const lowerUri = uri.toLowerCase();
+      if (matchesDomainHint(lowerTitle, lowerUri, ANTI_BOT_RETAIL_HINTS)) {
+        score -= 10;
+      } else if (matchesDomainHint(lowerTitle, lowerUri, FETCHABLE_RETAIL_HINTS)) {
+        score += 20;
       }
       scored.push({ uri, score });
     }
 
     scored.sort((a, b) => b.score - a.score);
-    const topUrls = scored.slice(0, 4).map((x) => x.uri);
+    const topUrls = scored.slice(0, 8).map((x) => x.uri);
     attempts.push(`gemini-ground:urls-${topUrls.length}`);
     return topUrls;
   } catch (err: any) {
@@ -1303,9 +1422,14 @@ async function resolveImageByAssetType(
       }
     }
 
-    // 4) 零新金鑰補查：Gemini Google 搜尋接地反查真實商品頁
+    // 4) 零新金鑰補查：Gemini Google 搜尋接地反查真實商品頁（含時間預算上限）
     const groundedPages = await findProductPagesWithGeminiGrounding(item, attempts);
+    const loopDeadline = Date.now() + GROUNDED_PAGE_BUDGET_MS;
     for (let i = 0; i < groundedPages.length; i++) {
+      if (Date.now() > loopDeadline) {
+        attempts.push('gemini-ground:time-budget');
+        break;
+      }
       const gMeta = rankCandidates(
         await extractPageProductImages(groundedPages[i], item, attempts),
         item,
