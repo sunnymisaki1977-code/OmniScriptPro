@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 type AssetType =
   | 'product_packshot'
@@ -51,21 +52,12 @@ const VALID_ASSET_TYPES = new Set<AssetType>([
   'scene',
 ]);
 
-const BAD_URL_WORDS = [
-  'logo',
-  'icon',
-  'sprite',
-  'banner',
-  'badge',
-  'watermark',
-  'avatar',
-  'placeholder',
-  'spacer',
-  'pixel',
-  'favicon',
-  'loading',
-  'blank',
-];
+// 使用路徑/分隔字元邊界比對，避免誤殺含有 icon / banner 等子字串的正常商品圖檔名
+const BAD_URL_TOKEN_REGEX =
+  /(?:^|[/_.\-?&=])(logo|icon|icons|sprite|banner|badge|watermark|avatar|placeholder|spacer|pixel|favicon|loading|blank)(?:[/_.\-?&=]|$)/i;
+
+const LOCALE_HOME_PATH_REGEX =
+  /^\/(tw|zh|zh-tw|zh-hant|zh-cn|en|en-us|en-gb|ja|jp|hk|sg|cn)$/i;
 
 const GENERIC_EN_STOPWORDS = new Set([
   'product',
@@ -115,16 +107,33 @@ const SOURCE_DOMAIN_MAP: Record<string, string[]> = {
   poya: ['poyabuy.com.tw'],
 };
 
-const MIN_IMAGE_BYTES = 10_000;          // 擋掉追蹤像素與極小圖示（保留壓縮率高的白底商品圖）
-const MAX_SINGLE_BYTES = 900_000;        // 單張原始圖片大小上限（約 900KB）
-const MAX_TOTAL_DATAURL_CHARS = 3_800_000; // 避免 Vercel 單次 JSON 回應爆掉
+const RETAIL_DOMAIN_HINTS = [
+  'pchome.com.tw',
+  'momoshop.com.tw',
+  'nakay.com.tw',
+  'idodo.com.tw',
+  'mi.com',
+  'pxmart.com.tw',
+  'books.com.tw',
+  'yahoo.com',
+  'pinkoi.com',
+  'eslite.com',
+  'rakuten.com.tw',
+  'shopee.tw',
+  'watsons.com.tw',
+  'cosmed.com.tw',
+  'costco.com.tw',
+];
+
+const MIN_IMAGE_BYTES = 10_000;
+const MAX_SINGLE_BYTES = 900_000;
+const MAX_TOTAL_DATAURL_CHARS = 3_800_000;
 
 const WIKIMEDIA_UA =
   'OmniScriptPro/1.0 (https://omni-script-pro.vercel.app; contact@omniscript.pro)';
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
-// 可透過環境變數覆寫接地搜尋用的 Gemini 模型（預設使用支援搜尋接地的 gemini-3.5-flash-lite）
 const GEMINI_GROUNDING_MODEL =
   process.env.GEMINI_GROUNDING_MODEL || 'gemini-3.5-flash-lite';
 
@@ -139,7 +148,16 @@ export async function OPTIONS() {
   return setCorsHeaders(new NextResponse(null, { status: 200 }));
 }
 
-// 基礎 SSRF 與網址有效性檢查
+function decodeHtmlEntities(raw: string): string {
+  return raw
+    .replace(/&amp;/gi, '&')
+    .replace(/&#38;/g, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x2F;/gi, '/')
+    .trim();
+}
+
 function isSafeHttpUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
@@ -165,13 +183,16 @@ function isSafeHttpUrl(rawUrl: string): boolean {
   }
 }
 
-// 擋掉純首頁（避免誤抓首頁通用 Banner 或形象風景圖）
+// 擋掉純首頁與純語系首頁（例如 https://www.idodo.com.tw/ 與 https://www.mi.com/tw/）
 function isLikelyDetailPageUrl(rawUrl: string): boolean {
   if (!isSafeHttpUrl(rawUrl)) return false;
   try {
     const parsed = new URL(rawUrl);
     const path = parsed.pathname.replace(/\/+$/, '');
-    if (!path && !parsed.search) return false;
+    if (!parsed.search) {
+      if (!path) return false;
+      if (LOCALE_HOME_PATH_REGEX.test(path)) return false;
+    }
     return true;
   } catch {
     return false;
@@ -181,12 +202,11 @@ function isLikelyDetailPageUrl(rawUrl: string): boolean {
 function isCleanImageUrl(url: string): boolean {
   if (!isSafeHttpUrl(url)) return false;
   const lower = url.toLowerCase();
-  if (lower.endsWith('.svg') || lower.endsWith('.ico')) return false;
-  if (BAD_URL_WORDS.some((w) => lower.includes(w))) return false;
+  if (/\.svg(\?|$)|\.ico(\?|$)/.test(lower)) return false;
+  if (BAD_URL_TOKEN_REGEX.test(lower)) return false;
   return true;
 }
 
-// 向下相容舊版旅遊/文化 JSON：未指定 asset_type 時維持 landmark
 function inferAssetType(item: CatalogItem): AssetType {
   if (item.asset_type && VALID_ASSET_TYPES.has(item.asset_type)) {
     return item.asset_type;
@@ -194,20 +214,42 @@ function inferAssetType(item: CatalogItem): AssetType {
   return 'landmark';
 }
 
-// 萃取英數關鍵詞（品牌 / 型號）與中文連續片段（相容無空白中文品名）
-function getMatchTokens(item: CatalogItem): { ascii: string[]; cjk: string[] } {
+// 萃取型號代碼（如 AFG-18、A2663 等）與規格數字（如 10000、20000）
+function extractModelAndSpecs(item: CatalogItem): {
+  modelCodes: string[];
+  specNumbers: string[];
+} {
+  const combined = `${item.name || ''} ${item.english_name || ''} ${item.image_query_zh || ''}`;
+  const modelRaw = combined.match(/\b[A-Za-z]{2,8}[-_]?\d{2,}[A-Za-z0-9\-]*\b/g) || [];
+  const modelCodes = Array.from(
+    new Set(
+      modelRaw
+        .map((m) => m.toLowerCase())
+        .filter((m) => !/^(1080p|720p|4k|usb\d?|pd\d+)$/i.test(m))
+    )
+  );
+
+  const numRaw = combined.match(/\b\d{4,6}\b/g) || [];
+  const specNumbers = Array.from(new Set(numRaw));
+  return { modelCodes, specNumbers };
+}
+
+function getMatchTokens(item: CatalogItem): {
+  ascii: string[];
+  cjk: string[];
+  modelCodes: string[];
+  specNumbers: string[];
+} {
   const combined = `${item.name || ''} ${item.english_name || ''}`;
   const asciiRaw = combined.toLowerCase().match(/[a-z0-9][a-z0-9\-]{1,}/g) || [];
   const ascii = Array.from(
     new Set(
-      asciiRaw.filter(
-        (t) => !GENERIC_EN_STOPWORDS.has(t) && !/^\d+$/.test(t)
-      )
+      asciiRaw.filter((t) => !GENERIC_EN_STOPWORDS.has(t) && !/^\d+$/.test(t))
     )
   );
 
   const strippedCjk = combined.replace(
-    /官方|商品|主圖|白底|情境圖|情境|禮盒|分享盒|分享|綜合|台灣|版/g,
+    /官方|商品|主圖|白底|情境圖|情境|禮盒|分享盒|分享|獨享|迷你盒|綜合|台灣|版|產品|箱裝/g,
     ' '
   );
   const segments = strippedCjk.match(/[\u4e00-\u9fff]{2,}/g) || [];
@@ -224,26 +266,72 @@ function getMatchTokens(item: CatalogItem): { ascii: string[]; cjk: string[] } {
     }
   }
 
-  return { ascii, cjk: Array.from(new Set(cjkSlices)) };
+  const { modelCodes, specNumbers } = extractModelAndSpecs(item);
+  return {
+    ascii,
+    cjk: Array.from(new Set(cjkSlices)),
+    modelCodes,
+    specNumbers,
+  };
 }
 
 function countRelevanceHits(text: string, item: CatalogItem): number {
   if (!text) return 0;
   const lower = text.toLowerCase();
   const compact = lower.replace(/[\s/／・·()（）,，、\-_|]+/g, '');
-  const { ascii, cjk } = getMatchTokens(item);
+  const { ascii, cjk, modelCodes, specNumbers } = getMatchTokens(item);
 
   let hits = 0;
+  for (let i = 0; i < modelCodes.length; i++) {
+    if (lower.includes(modelCodes[i])) hits += 3; // 型號命中給予高權重
+  }
   for (let i = 0; i < ascii.length; i++) {
     if (lower.includes(ascii[i])) hits += 1;
   }
   for (let i = 0; i < cjk.length; i++) {
     if (compact.includes(cjk[i])) hits += 1;
   }
+  for (let i = 0; i < specNumbers.length; i++) {
+    if (lower.includes(specNumbers[i])) hits += 1;
+  }
   return hits;
 }
 
-// 精簡英文情境圖查詢詞，提升 Openverse / Pexels / Unsplash 命中率
+// 建置多組 PChome 商品搜尋關鍵字（含「品牌＋型號」高命中組合）
+function buildPChomeSearchQueries(item: CatalogItem): string[] {
+  const queries: string[] = [];
+  const rawName = (item.name || '').trim();
+  const cleanedName = rawName
+    .replace(/官方圖|官方商品圖|白底商品圖|產品主圖|白底|主圖|分享盒|獨享迷你盒|迷你盒/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const { modelCodes } = extractModelAndSpecs(item);
+  const brandAscii = (rawName.match(/\b[A-Za-z][A-Za-z0-9&]{1,}\b/) || [])[0] || '';
+  const brandCjk = (rawName.match(/^[\u4e00-\u9fff]{2,6}/) || [])[0] || '';
+  const brandToken = brandAscii || brandCjk;
+
+  // 若有型號代碼（如 AFG-18），優先用「品牌 + 型號」查詢，避免被 AI 自創暱稱（如小舒肌）干擾
+  if (modelCodes.length > 0) {
+    const codeUpper = modelCodes[0].toUpperCase();
+    if (brandToken && !codeUpper.includes(brandToken.toUpperCase())) {
+      queries.push(`${brandToken} ${codeUpper}`);
+    }
+    queries.push(codeUpper);
+  }
+
+  if (cleanedName) queries.push(cleanedName);
+  if (rawName && rawName !== cleanedName) queries.push(rawName);
+
+  // 拆出前 2 個詞做精簡版查詢（如：鴻鼎菓子 噠啵曲奇）
+  const parts = cleanedName.split(/\s+/).filter((p) => p.length >= 2);
+  if (parts.length >= 2) {
+    queries.push(`${parts[0]} ${parts[1]}`);
+  }
+
+  return Array.from(new Set(queries.filter((q) => q.length >= 2))).slice(0, 3);
+}
+
 function simplifyStockQuery(raw: string, maxWords = 5): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
@@ -256,7 +344,6 @@ function simplifyStockQuery(raw: string, maxWords = 5): string {
   return Array.from(new Set(words)).slice(0, maxWords).join(' ');
 }
 
-// 將遠端圖片安全下載並轉為 Base64 DataURL
 async function imageUrlToDataUrl(
   imageUrl: string,
   options?: { referer?: string; descriptiveUA?: boolean; attempts?: string[] }
@@ -288,7 +375,7 @@ async function imageUrlToDataUrl(
 
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
     if (!contentType.startsWith('image/') || contentType.includes('svg')) {
-      options?.attempts?.push(`dl-bad-ctype`);
+      options?.attempts?.push('dl-bad-ctype');
       return null;
     }
 
@@ -314,7 +401,6 @@ async function imageUrlToDataUrl(
   }
 }
 
-// 依序嘗試候選圖片並進行去重（避免併發撞圖）
 async function tryDownloadCandidates(
   candidates: SearchCandidate[],
   claimedUrls: Set<string>,
@@ -330,7 +416,7 @@ async function tryDownloadCandidates(
     for (let j = 0; j < urlsToTry.length; j++) {
       const url = urlsToTry[j];
       if (claimedUrls.has(url)) continue;
-      claimedUrls.add(url); // await 前同步佔位，避免併發抓到同一張圖
+      claimedUrls.add(url);
 
       const dl = await imageUrlToDataUrl(url, {
         referer: cand.pageUrl,
@@ -351,7 +437,6 @@ async function tryDownloadCandidates(
   return null;
 }
 
-// 依相關性、解析度、來源網域權重與避免詞排序
 function rankCandidates(
   candidates: SearchCandidate[],
   item: CatalogItem,
@@ -369,7 +454,8 @@ function rankCandidates(
   }
 
   const tokens = getMatchTokens(item);
-  const hasTokens = tokens.ascii.length > 0 || tokens.cjk.length > 0;
+  const hasTokens =
+    tokens.ascii.length > 0 || tokens.cjk.length > 0 || tokens.modelCodes.length > 0;
 
   const scored = candidates.map((c) => {
     let score = 0;
@@ -381,7 +467,7 @@ function rankCandidates(
     );
 
     if (relevanceHits > 0) {
-      score += Math.min(relevanceHits * 18, 54);
+      score += Math.min(relevanceHits * 18, 90);
     }
 
     if (c.width && c.height) {
@@ -412,7 +498,7 @@ function rankCandidates(
   });
 
   if (requireRelevance && hasTokens) {
-    const matched = scored.filter((x) => x.relevanceHits >= 1);
+    const matched = scored.filter((x) => x.relevanceHits >= 2 || (tokens.modelCodes.length === 0 && x.relevanceHits >= 1));
     if (matched.length === 0) {
       attempts?.push('rank:no-relevant-match');
       return [];
@@ -423,6 +509,106 @@ function rankCandidates(
 
   scored.sort((a, b) => b.score - a.score);
   return scored.map((x) => x.c);
+}
+
+// 免金鑰台灣商品主圖主力：PChome 24h 公開商品搜尋 API（v3.3 + v4.3 雙相容）
+async function searchPChomeProductImages(
+  item: CatalogItem,
+  attempts: string[]
+): Promise<SearchCandidate[]> {
+  const queries = buildPChomeSearchQueries(item);
+  const { modelCodes } = extractModelAndSpecs(item);
+  const collected: SearchCandidate[] = [];
+
+  for (let qi = 0; qi < queries.length; qi++) {
+    const q = queries[qi];
+    const endpoints = [
+      `https://ecshweb.pchome.com.tw/search/v3.3/all/results?q=${encodeURIComponent(
+        q
+      )}&page=1&sort=rnk/dc`,
+      `https://ecshweb.pchome.com.tw/search/v4.3/all/results?q=${encodeURIComponent(
+        q
+      )}&page=1&sort=rnk/dc`,
+    ];
+
+    for (let ei = 0; ei < endpoints.length; ei++) {
+      try {
+        const res = await fetch(endpoints[ei], {
+          headers: {
+            'User-Agent': BROWSER_UA,
+            Referer: 'https://24h.pchome.com.tw/',
+            Accept: 'application/json, text/plain, */*',
+          },
+          signal: AbortSignal.timeout(7000),
+        });
+        if (!res.ok) {
+          attempts.push(`pchome-v${ei === 0 ? '3' : '4'}:http-${res.status}`);
+          continue;
+        }
+        const data = await res.json();
+        const prods = Array.isArray(data?.prods)
+          ? data.prods
+          : Array.isArray(data?.Prods)
+          ? data.Prods
+          : [];
+
+        if (prods.length === 0) {
+          if (ei === 0) continue; // v3 沒命中改試 v4
+          attempts.push(`pchome(${q}):hits-0`);
+          break;
+        }
+
+        let matchedThisQuery = 0;
+        for (let pi = 0; pi < Math.min(prods.length, 8); pi++) {
+          const p = prods[pi];
+          const prodId = String(p?.Id || p?.id || '').trim();
+          const prodName = String(p?.name || p?.Name || '').trim();
+          const picPath = String(p?.picB || p?.PicB || p?.picS || p?.PicS || '').trim();
+          if (!picPath || !prodName) continue;
+
+          // 嚴格檢查相關性：若有型號則優先必含型號，否則需命中足夠關鍵詞
+          const nameLower = prodName.toLowerCase();
+          const hits = countRelevanceHits(prodName, item);
+          const hasModelMatch =
+            modelCodes.length > 0 && modelCodes.some((m) => nameLower.includes(m));
+          if (modelCodes.length > 0 ? !hasModelMatch && hits < 2 : hits < 2) {
+            continue;
+          }
+
+          const imageUrl = picPath.startsWith('http')
+            ? picPath
+            : picPath.startsWith('//')
+            ? `https:${picPath}`
+            : `https://d.ecimg.tw${picPath.startsWith('/') ? '' : '/'}${picPath}`;
+          const thumbnailUrl = picPath.startsWith('http')
+            ? undefined
+            : picPath.startsWith('//')
+            ? undefined
+            : `https://cs-b.ecimg.tw${picPath.startsWith('/') ? '' : '/'}${picPath}`;
+
+          collected.push({
+            imageUrl,
+            thumbnailUrl,
+            pageUrl: prodId ? `https://24h.pchome.com.tw/prod/${prodId}` : 'https://24h.pchome.com.tw/',
+            title: prodName,
+            source: '24h.pchome.com.tw',
+            license: 'PChome 24h',
+          });
+          matchedThisQuery += 1;
+        }
+
+        attempts.push(`pchome(${q}):raw-${prods.length}/rel-${matchedThisQuery}`);
+        if (matchedThisQuery > 0) {
+          return rankCandidates(collected, item, true, attempts);
+        }
+        break; // 此 endpoint 已有回應，換下一組精簡關鍵字重搜
+      } catch (err: any) {
+        attempts.push(`pchome-v${ei === 0 ? '3' : '4'}:err-${err?.name || 'fetch'}`);
+      }
+    }
+  }
+
+  return rankCandidates(collected, item, true, attempts);
 }
 
 // 圖源 A：從官方商品頁 / grounding 頁面擷取 JSON-LD Product.image 或 og:image
@@ -455,14 +641,15 @@ async function extractPageProductImages(
   attempts: string[]
 ): Promise<SearchCandidate[]> {
   if (!isLikelyDetailPageUrl(pageUrl)) {
-    attempts.push(`page:skip-root`);
+    attempts.push('page:skip-root');
     return [];
   }
   try {
     const res = await fetch(pageUrl, {
       headers: {
         'User-Agent': BROWSER_UA,
-        Accept: 'text/html,application/xhtml+xml',
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8',
       },
       redirect: 'follow',
       signal: AbortSignal.timeout(6500),
@@ -472,7 +659,6 @@ async function extractPageProductImages(
       return [];
     }
 
-    // 使用轉址後的最終網址解析相對圖片路徑，並再次檢查安全性與是否為純首頁
     const finalUrl = res.url || pageUrl;
     if (!isLikelyDetailPageUrl(finalUrl)) {
       attempts.push('page:redirected-root');
@@ -487,23 +673,25 @@ async function extractPageProductImages(
 
     const html = await res.text();
     const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-    const pageTitle = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
+    const pageTitle = titleMatch
+      ? decodeHtmlEntities(titleMatch[1].replace(/\s+/g, ' ').trim())
+      : '';
 
-    // 確認抓到的頁面確實與商品有關，避免誤抓無關橫幅或錯連網域
     const tokens = getMatchTokens(item);
-    const hasTokens = tokens.ascii.length > 0 || tokens.cjk.length > 0;
+    const hasTokens =
+      tokens.ascii.length > 0 || tokens.cjk.length > 0 || tokens.modelCodes.length > 0;
     if (
       hasTokens &&
       pageTitle &&
       countRelevanceHits(`${pageTitle} ${finalUrl}`, item) === 0
     ) {
-      attempts.push(`page:irrelevant`);
+      attempts.push('page:irrelevant');
       return [];
     }
 
     const found: string[] = [];
 
-    // 1. JSON-LD Product.image（使用 exec + while，相容 ES5 編譯目標）
+    // 1. JSON-LD Product.image（exec + while 相容 ES5）
     const ldRegex =
       /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
     let m: RegExpExecArray | null;
@@ -515,12 +703,15 @@ async function extractPageProductImages(
       }
     }
 
-    // 2. Open Graph & Twitter image
+    // 2. Open Graph / Twitter / itemprop="image" / link[rel=image_src]
     const metaPatterns = [
-      /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
-      /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+      /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image(?::secure_url)?["']/i,
       /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
       /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i,
+      /<meta[^>]+itemprop=["']image["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+itemprop=["']image["']/i,
+      /<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']/i,
     ];
     for (let i = 0; i < metaPatterns.length; i++) {
       const mm = html.match(metaPatterns[i]);
@@ -533,7 +724,8 @@ async function extractPageProductImages(
         found
           .map((raw) => {
             try {
-              return new URL(raw, finalUrl).toString();
+              const cleaned = decodeHtmlEntities(raw);
+              return new URL(cleaned, finalUrl).toString();
             } catch {
               return '';
             }
@@ -556,7 +748,6 @@ async function extractPageProductImages(
   }
 }
 
-// 從呼叫端傳入的 groundingUrls 挑出最相關頁面
 function pickMatchingGroundingUrls(
   item: CatalogItem,
   groundingUrls: string[]
@@ -579,7 +770,7 @@ function pickMatchingGroundingUrls(
   return scored.slice(0, 2).map((x) => x.u);
 }
 
-// 零新金鑰補查：利用既有 GEMINI_API_KEY + Google 搜尋接地反查真實商品頁網址
+// 零新金鑰補查：既有 GEMINI_API_KEY + Google 搜尋接地反查真實商品頁
 async function findProductPagesWithGeminiGrounding(
   item: CatalogItem,
   attempts: string[]
@@ -590,7 +781,9 @@ async function findProductPagesWithGeminiGrounding(
     return [];
   }
 
-  const query = `${item.name} ${item.english_name || ''} 官方網站 OR pchome OR momoshop`.trim();
+  const { modelCodes } = extractModelAndSpecs(item);
+  const query = `${item.name} ${modelCodes[0] || ''} ${item.english_name || ''}`.trim();
+
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       GEMINI_GROUNDING_MODEL
@@ -604,7 +797,7 @@ async function findProductPagesWithGeminiGrounding(
           {
             parts: [
               {
-                text: `請搜尋以下台灣商品的官方商品頁或大型電商單品頁，只需簡短列出名稱：${query}`,
+                text: `請用 Google 搜尋找出「${query}」在台灣的品牌官方商品頁或大型電商（PChome、全電商、博客來、Yahoo購物、Pinkoi、誠品等）的單一商品購買頁，只需列出 3 個網頁標題。`,
               },
             ],
           },
@@ -615,7 +808,16 @@ async function findProductPagesWithGeminiGrounding(
     });
 
     if (!res.ok) {
-      attempts.push(`gemini-ground:http-${res.status}`);
+      let detail = '';
+      try {
+        const errBody = await res.json();
+        detail = String(errBody?.error?.message || '').slice(0, 60);
+      } catch {
+        // 忽略解析失敗
+      }
+      attempts.push(
+        `gemini-ground:http-${res.status}${detail ? `(${detail})` : ''}`
+      );
       return [];
     }
 
@@ -626,24 +828,34 @@ async function findProductPagesWithGeminiGrounding(
       return [];
     }
 
-    const uris: string[] = [];
+    const scored: { uri: string; score: number }[] = [];
+    const seen = new Set<string>();
     for (let i = 0; i < chunks.length; i++) {
       const uri = chunks[i]?.web?.uri;
-      if (typeof uri === 'string' && isLikelyDetailPageUrl(uri)) {
-        uris.push(uri);
+      const title = String(chunks[i]?.web?.title || '');
+      if (typeof uri !== 'string' || !isLikelyDetailPageUrl(uri) || seen.has(uri)) {
+        continue;
       }
+      seen.add(uri);
+      let score = countRelevanceHits(`${title} ${uri}`, item) * 10;
+      const lowerTitle = title.toLowerCase();
+      if (RETAIL_DOMAIN_HINTS.some((d) => lowerTitle.includes(d.split('.')[0]))) {
+        score += 15;
+      }
+      scored.push({ uri, score });
     }
 
-    const unique = Array.from(new Set(uris)).slice(0, 4);
-    attempts.push(`gemini-ground:urls-${unique.length}`);
-    return unique;
+    scored.sort((a, b) => b.score - a.score);
+    const topUrls = scored.slice(0, 4).map((x) => x.uri);
+    attempts.push(`gemini-ground:urls-${topUrls.length}`);
+    return topUrls;
   } catch (err: any) {
     attempts.push(`gemini-ground:err-${err?.name || 'fetch'}`);
     return [];
   }
 }
 
-// 圖源 B：Serper.dev Google Images API（選配，適合台灣商品主圖）
+// 圖源 B：Serper.dev Google Images API（選配）
 async function searchSerperImages(
   query: string,
   attempts: string[]
@@ -690,7 +902,7 @@ async function searchSerperImages(
   }
 }
 
-// 圖源 C：SerpApi Google Images API（選配，Serper 備援）
+// 圖源 C：SerpApi Google Images API（選配）
 async function searchSerpApiImages(
   query: string,
   attempts: string[]
@@ -734,7 +946,7 @@ async function searchSerpApiImages(
   }
 }
 
-// 圖源 D：Pexels 情境圖庫（選配）
+// 圖源 D：Pexels（選配）
 async function searchPexelsImages(
   query: string,
   attempts: string[]
@@ -779,7 +991,7 @@ async function searchPexelsImages(
   }
 }
 
-// 圖源 E：Unsplash 情境圖庫（選配）
+// 圖源 E：Unsplash（選配）
 async function searchUnsplashImages(
   query: string,
   attempts: string[]
@@ -880,7 +1092,7 @@ async function searchOpenverseImages(
   }
 }
 
-// 免金鑰圖源 G：Wikimedia Commons（實景/文化/歷史圖庫）
+// 免金鑰圖源 G：Wikimedia Commons
 async function searchWikimediaCandidates(
   query: string,
   attempts: string[]
@@ -930,7 +1142,7 @@ async function searchWikimediaCandidates(
   }
 }
 
-// 圖源 H：Google Places API (New)（實體地標實拍圖）
+// 圖源 H：Google Places API (New)
 async function searchGooglePlaceImage(
   placesQuery: string,
   attempts: string[]
@@ -981,7 +1193,7 @@ async function searchGooglePlaceImage(
   }
 }
 
-// 核心分流：依 asset_type 派發給最適合的圖源鏈
+// 核心分流：依 asset_type 派發
 async function resolveImageByAssetType(
   item: CatalogItem,
   groundingUrls: string[],
@@ -997,7 +1209,6 @@ async function resolveImageByAssetType(
   const queryZh = item.image_query_zh?.trim() || item.name?.trim() || '';
   const queryEn = item.image_query_en?.trim() || item.english_name?.trim() || '';
 
-  // 嚴格尊重空字串：僅在 landmark 才允許拿 english_name / name 查 Wikimedia 或 Places
   const wikiQuery =
     item.wikimedia_query?.trim() ||
     (assetType === 'landmark' ? item.english_name?.trim() || '' : '');
@@ -1033,7 +1244,6 @@ async function resolveImageByAssetType(
     const fromUnsplash = await tryDownloadCandidates(unsplash, claimedUrls, { attempts });
     if (fromUnsplash) return fromUnsplash;
 
-    // 免金鑰主力：Openverse（若 5 詞查無可用圖，自動縮減為 3 詞重試）
     const ovFull = await searchOpenverseImages(cleanQ, attempts);
     const fromOvFull = await tryDownloadCandidates(ovFull, claimedUrls, {
       descriptiveUA: true,
@@ -1055,8 +1265,9 @@ async function resolveImageByAssetType(
     return null;
   };
 
-  // 路線 1：真實商品主圖 / 品牌細節（嚴禁退回無關風景圖或通用圖庫充數）
+  // 路線 1：真實商品主圖 / 品牌細節
   if (assetType === 'product_packshot' || assetType === 'brand_detail') {
+    // 1) 若為有效單品頁（非純首頁/區域首頁），優先解析頁面 meta/JSON-LD
     const pageCandidates: string[] = [];
     if (item.official_page_url && isLikelyDetailPageUrl(item.official_page_url)) {
       pageCandidates.push(item.official_page_url);
@@ -1077,16 +1288,22 @@ async function resolveImageByAssetType(
       if (fromPage) return { fetched: fromPage, assetType, attempts };
     }
 
-    // 優先使用 Serper / SerpApi（若有設定金鑰）
-    const fromSerpZh = await trySerp(queryZh, assetType === 'product_packshot');
-    if (fromSerpZh) return { fetched: fromSerpZh, assetType, attempts };
+    // 2) 免金鑰主力：PChome 24h 公開商品搜尋 API（台灣官方白底圖）
+    const pchomeCands = await searchPChomeProductImages(item, attempts);
+    const fromPChome = await tryDownloadCandidates(pchomeCands, claimedUrls, { attempts });
+    if (fromPChome) return { fetched: fromPChome, assetType, attempts };
 
-    if (queryEn && queryEn !== queryZh) {
-      const fromSerpEn = await trySerp(queryEn, assetType === 'product_packshot');
-      if (fromSerpEn) return { fetched: fromSerpEn, assetType, attempts };
+    // 3) 選配：Serper / SerpApi（若有設金鑰則啟用）
+    if (process.env.SERPER_API_KEY || process.env.SERPAPI_API_KEY) {
+      const fromSerpZh = await trySerp(queryZh, assetType === 'product_packshot');
+      if (fromSerpZh) return { fetched: fromSerpZh, assetType, attempts };
+      if (queryEn && queryEn !== queryZh) {
+        const fromSerpEn = await trySerp(queryEn, assetType === 'product_packshot');
+        if (fromSerpEn) return { fetched: fromSerpEn, assetType, attempts };
+      }
     }
 
-    // 若無 SERP 金鑰或 SERP 未命中，用既有 GEMINI_API_KEY 接地反查真實商品頁
+    // 4) 零新金鑰補查：Gemini Google 搜尋接地反查真實商品頁
     const groundedPages = await findProductPagesWithGeminiGrounding(item, attempts);
     for (let i = 0; i < groundedPages.length; i++) {
       const gMeta = rankCandidates(
@@ -1099,7 +1316,6 @@ async function resolveImageByAssetType(
       if (fromG) return { fetched: fromG, assetType, attempts };
     }
 
-    // 僅 brand_detail 允許退回情境圖庫找材質/氛圍細節；product_packshot 不亂塞圖庫
     if (assetType === 'brand_detail' && queryEn) {
       const fromStock = await tryStock(queryEn);
       if (fromStock) return { fetched: fromStock, assetType, attempts };
@@ -1110,11 +1326,11 @@ async function resolveImageByAssetType(
       assetType,
       attempts,
       reason:
-        '真實商品頁、接地反查與圖片搜尋皆未取得有效商品圖（部分電商會阻擋伺服器直抓，可改設免費 SERPER_API_KEY 或手動替換圖檔）',
+        '單品頁、PChome 24h 公開圖源與 Gemini 接地反查皆未取得有效商品圖（請對照下方追蹤紀錄）',
     };
   }
 
-  // 路線 2：使用情境 / 知識場景圖（Pexels → Unsplash → Openverse 免金鑰 → SERP）
+  // 路線 2：使用情境 / 知識場景圖
   if (assetType === 'product_lifestyle' || assetType === 'scene') {
     const fromStock = await tryStock(queryEn || queryZh);
     if (fromStock) return { fetched: fromStock, assetType, attempts };
@@ -1139,7 +1355,7 @@ async function resolveImageByAssetType(
     };
   }
 
-  // 路線 3：實體地標 / 文化景點（Wikimedia → Google Places → 情境圖庫 → SERP）
+  // 路線 3：實體地標 / 文化景點
   if (wikiQuery) {
     const wikiCands = await searchWikimediaCandidates(wikiQuery, attempts);
     const fromWiki = await tryDownloadCandidates(wikiCands, claimedUrls, {
@@ -1178,7 +1394,6 @@ function parseCatalogJson(text: string): CatalogItem[] | null {
     .replace(/^```json\s*/i, '')
     .replace(/^```\s*/i, '')
     .replace(/```$/i, '')
-    // 清除 AI 偶爾多打的結尾逗號
     .replace(/,\s*([}\]])/g, '$1')
     .trim();
 
@@ -1235,7 +1450,6 @@ export async function POST(req: Request) {
           };
         }
 
-        // 完整保留前端既有 ExtractedFigure 六個欄位，並附上選用中繼資料
         return {
           ok: true as const,
           catalogId: item.id,
@@ -1254,7 +1468,6 @@ export async function POST(req: Request) {
       })
     );
 
-    // 總 payload 大小保護，避免多張 Base64 圖片撐爆 Vercel 4.5MB 回應限制
     let totalDataUrlChars = 0;
     const validFigures: any[] = [];
     const failedItems: any[] = [];
@@ -1270,7 +1483,7 @@ export async function POST(req: Request) {
           id: r.catalogId,
           name: r.name,
           assetType: r.figure.assetType,
-          reason: '已達單次回應 Base64 容量安全上限（建議改存雲端空間回傳網址）',
+          reason: '已達單次回應 Base64 容量安全上限',
           attempts: ['payload-cap'],
         });
         continue;
@@ -1279,7 +1492,6 @@ export async function POST(req: Request) {
       validFigures.push(r.figure);
     }
 
-    // 僅回傳布林值，方便從 DevTools Network 一秒排查金鑰狀態（穩定後可移除）
     const envStatus = {
       hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
       groundingModel: GEMINI_GROUNDING_MODEL,
