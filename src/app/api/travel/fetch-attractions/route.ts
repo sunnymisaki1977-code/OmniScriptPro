@@ -7,6 +7,7 @@ type AssetType =
   | 'product_packshot'
   | 'product_lifestyle'
   | 'brand_detail'
+  | 'restaurant'
   | 'landmark'
   | 'scene';
 
@@ -48,11 +49,12 @@ const VALID_ASSET_TYPES = new Set<AssetType>([
   'product_packshot',
   'product_lifestyle',
   'brand_detail',
+  'restaurant',
   'landmark',
   'scene',
 ]);
 
-// 使用路徑/分隔字元邊界比對，避免誤殺含有 icon / banner 等子字串的正常商品圖檔名
+// 使用路徑/分隔字元邊界比對，避免誤殺含有 icon / banner 等子字串的正常圖檔名
 const BAD_URL_TOKEN_REGEX =
   /(?:^|[/_.\-?&=])(logo|icon|icons|sprite|banner|badge|watermark|avatar|placeholder|spacer|pixel|favicon|loading|blank)(?:[/_.\-?&=]|$)/i;
 
@@ -83,6 +85,8 @@ const GENERIC_EN_STOPWORDS = new Set([
   '4k',
   'tw',
   'taiwan',
+  'jp',
+  'japan',
   'com',
   'www',
   'warm',
@@ -94,6 +98,64 @@ const GENERIC_EN_STOPWORDS = new Set([
   'pack',
   'set',
   'new',
+  'restaurant',
+  'cafe',
+  'coffee',
+  'shop',
+  'store',
+  'hotel',
+  'temple',
+  'shrine',
+  'park',
+  'station',
+]);
+
+// 地點/餐廳名稱比對時排除的通用詞，降低「某某拉麵」誤配「另一家拉麵」的機率
+const GENERIC_PLACE_BIGRAMS = new Set([
+  '咖啡',
+  '拉麵',
+  '餐廳',
+  '小吃',
+  '美食',
+  '料理',
+  '居酒',
+  '酒屋',
+  '火鍋',
+  '燒肉',
+  '甜點',
+  '茶飲',
+  '飲料',
+  '門市',
+  '總店',
+  '分店',
+  '本店',
+  '台灣',
+  '日本',
+  '台北',
+  '新北',
+  '台中',
+  '台南',
+  '高雄',
+  '東京',
+  '大阪',
+  '京都',
+  '飯店',
+  '酒店',
+  '民宿',
+  '旅館',
+  '車站',
+  '公園',
+  '夜市',
+  '老街',
+  '市場',
+  '神社',
+  '廣場',
+  '大樓',
+  '百貨',
+  '推薦',
+  '必吃',
+  '必訪',
+  '景點',
 ]);
 
 const SOURCE_DOMAIN_MAP: Record<string, string[]> = {
@@ -107,7 +169,6 @@ const SOURCE_DOMAIN_MAP: Record<string, string[]> = {
   poya: ['poyabuy.com.tw'],
 };
 
-// 可直接讀取 HTML og:image / JSON-LD 機率較高的平台與品牌官網關鍵字
 const FETCHABLE_RETAIL_HINTS = [
   'pchome.com.tw',
   'books.com.tw',
@@ -124,13 +185,97 @@ const FETCHABLE_RETAIL_HINTS = [
   'pxmart.com.tw',
 ];
 
-// 對伺服器直抓 HTML 容易 403 或回傳空白 SPA 殼的平台，排序往後放
 const ANTI_BOT_RETAIL_HINTS = ['momoshop.com.tw', 'shopee.tw'];
 
-const MIN_IMAGE_BYTES = 5_000;           // 避免誤殺高壓縮率白底商品圖
-const MAX_SINGLE_BYTES = 900_000;        // 單張原始圖片大小上限（約 900KB）
-const MAX_TOTAL_DATAURL_CHARS = 3_800_000; // 避免 Vercel 單次 JSON 回應爆掉
-const GROUNDED_PAGE_BUDGET_MS = 28_000;  // 限制單一商品反查單品頁的總耗時
+const FETCHABLE_RESTAURANT_HINTS = [
+  'inline.app',
+  'ichefpos.com',
+  'eztable.com',
+  'opentable.com',
+  'opentable.com.tw',
+  'opentable.jp',
+  'tabelog.com',
+  'gnavi.co.jp',
+  'hotpepper.jp',
+  'pixnet.net',
+  'walkerland.com.tw',
+  'popdaily.com.tw',
+  'bella.tw',
+  'storm.mg',
+  'udn.com',
+  'tvbs.com.tw',
+  'travel.taipei',
+  'taiwan.net.tw',
+  'eslite.com',
+  'pinkoi.com',
+];
+
+const FETCHABLE_LANDMARK_HINTS = [
+  'gov.tw',
+  'org.tw',
+  'wikipedia.org',
+  'travel.taipei',
+  'taiwan.net.tw',
+  'jnto.go.jp',
+  'japan-guide.com',
+  'klook.com',
+  'kkday.com',
+  'pixnet.net',
+  'walkerland.com.tw',
+  'udn.com',
+  'tvbs.com.tw',
+  'storm.mg',
+  'trip.com',
+];
+
+const BLOCKED_PAGE_HOSTS = [
+  'facebook.com',
+  'instagram.com',
+  'threads.net',
+  'tiktok.com',
+  'x.com',
+  'twitter.com',
+  'accounts.google.com',
+];
+
+const ANTI_BOT_PLACE_HINTS = [
+  'momoshop.com.tw',
+  'shopee.tw',
+  'facebook.com',
+  'instagram.com',
+  'threads.net',
+  'x.com',
+  'twitter.com',
+  'tiktok.com',
+  'google.com/maps',
+  'maps.app.goo.gl',
+];
+
+const PRODUCT_LD_TYPES = new Set(['Product']);
+const PLACE_LD_TYPES = new Set([
+  'Restaurant',
+  'FoodEstablishment',
+  'LocalBusiness',
+  'CafeOrCoffeeShop',
+  'Bakery',
+  'BarOrPub',
+  'IceCreamShop',
+  'FastFoodRestaurant',
+  'TouristAttraction',
+  'LandmarksOrHistoricalBuildings',
+  'Place',
+  'LodgingBusiness',
+  'Hotel',
+  'Store',
+  'Article',
+  'BlogPosting',
+  'NewsArticle',
+]);
+
+const MIN_IMAGE_BYTES = 5_000;
+const MAX_SINGLE_BYTES = 900_000;
+const MAX_TOTAL_DATAURL_CHARS = 3_800_000;
+const GROUNDED_PAGE_BUDGET_MS = 28_000;
 
 const WIKIMEDIA_UA =
   'OmniScriptPro/1.0 (https://omni-script-pro.vercel.app; contact@omniscript.pro)';
@@ -158,6 +303,14 @@ function decodeHtmlEntities(raw: string): string {
     .replace(/&quot;/gi, '"')
     .replace(/&#39;/g, "'")
     .replace(/&#x2F;/gi, '/')
+    .trim();
+}
+
+function normalizeMatchText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .trim();
 }
 
@@ -217,7 +370,27 @@ function inferAssetType(item: CatalogItem): AssetType {
   return 'landmark';
 }
 
-// 檢查標題或網址是否命中指定網域（避免短字串如 "mi" 誤中 "mini"）
+function isBlockedPageHost(finalUrl: string): string | null {
+  try {
+    const parsed = new URL(finalUrl);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    const lowerUrl = finalUrl.toLowerCase();
+    for (let i = 0; i < BLOCKED_PAGE_HOSTS.length; i++) {
+      const blocked = BLOCKED_PAGE_HOSTS[i];
+      if (host === blocked || host.endsWith(`.${blocked}`)) {
+        return host;
+      }
+    }
+    if (lowerUrl.includes('google.com/maps')) {
+      return 'google.com/maps';
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// 檢查標題或網址是否命中指定網域（避免短字串如 "mi" 誤中 "mini"，且含 "/" 路徑不拆 label）
 function matchesDomainHint(
   lowerTitle: string,
   lowerUri: string,
@@ -226,6 +399,7 @@ function matchesDomainHint(
   for (let i = 0; i < domains.length; i++) {
     const domain = domains[i];
     if (lowerUri.includes(domain) || lowerTitle.includes(domain)) return true;
+    if (domain.indexOf('/') !== -1) continue;
     const label = domain.split('.')[0];
     if (label.length >= 4 && lowerTitle.includes(label)) return true;
   }
@@ -252,7 +426,6 @@ function extractModelAndSpecs(item: CatalogItem): {
   return { modelCodes, specNumbers };
 }
 
-// 拆出品牌詞、數量規格（例如 50入 -> "50"）與去雜訊核心品名
 function extractBrandAndSpec(item: CatalogItem): {
   brand: string;
   coreText: string;
@@ -295,20 +468,20 @@ function getMatchTokens(item: CatalogItem): {
   packNumber: string;
 } {
   const { brand, coreText, packNumber } = extractBrandAndSpec(item);
-  const combined = `${item.name || ''} ${item.english_name || ''}`;
-  const asciiRaw = combined.toLowerCase().match(/[a-z0-9][a-z0-9\-]{1,}/g) || [];
+  const combined = normalizeMatchText(`${item.name || ''} ${item.english_name || ''}`);
+  const asciiRaw = combined.match(/[a-z0-9][a-z0-9\-]{1,}/g) || [];
   const ascii = Array.from(
     new Set(
       asciiRaw.filter((t) => !GENERIC_EN_STOPWORDS.has(t) && !/^\d+$/.test(t))
     )
   );
 
-  // 非品牌區同時切 2 字詞與 3 字詞，避免「濾掛式咖啡」「噠啵雙餡曲奇」被誤殺
+  // 非品牌區同時切 2 字詞與 3 字詞（含日文假名與漢字）
   const strippedCore = coreText.replace(
     /綜合|經典|精選|旗艦|限定|熱銷|口味|台灣/g,
     ' '
   );
-  const segments = strippedCore.match(/[\u4e00-\u9fff]{2,}/g) || [];
+  const segments = strippedCore.match(/[\u3040-\u30ff\u4e00-\u9fff]{2,}/g) || [];
   const cjk2: string[] = [];
   const cjk3: string[] = [];
   for (let s = 0; s < segments.length; s++) {
@@ -325,7 +498,7 @@ function getMatchTokens(item: CatalogItem): {
 
   const { modelCodes, specNumbers } = extractModelAndSpecs(item);
   return {
-    brandLower: brand.toLowerCase(),
+    brandLower: normalizeMatchText(brand),
     ascii,
     cjk2: Array.from(new Set(cjk2)),
     cjk3: Array.from(new Set(cjk3)),
@@ -337,7 +510,7 @@ function getMatchTokens(item: CatalogItem): {
 
 function countRelevanceHits(text: string, item: CatalogItem): number {
   if (!text) return 0;
-  const lower = text.toLowerCase();
+  const lower = normalizeMatchText(text);
   const compact = lower.replace(/[\s/／・·()（）,，、\-_|]+/g, '');
   const tokens = getMatchTokens(item);
 
@@ -361,20 +534,16 @@ function countRelevanceHits(text: string, item: CatalogItem): number {
   return hits;
 }
 
-// 精準判斷商品標題是否真的對上該商品（避免同品牌不同品類混入）
 function isRelevantProductText(text: string, item: CatalogItem): boolean {
   if (!text) return false;
-  const lower = text.toLowerCase();
+  const lower = normalizeMatchText(text);
   const compact = lower.replace(/[\s/／・·()（）,，、\-_|]+/g, '');
   const tokens = getMatchTokens(item);
 
-  // 1) 型號命中直接通過（如 AFG-18）
   for (let i = 0; i < tokens.modelCodes.length; i++) {
     if (lower.includes(tokens.modelCodes[i])) return true;
   }
 
-  // 2) 若有中文品牌，要求「品牌命中 + 至少 1 個非品牌核心詞命中」
-  //    （例如：鮮一杯 + 濾掛 / 咖啡；鴻鼎菓子 + 噠啵 / 曲奇）
   let coreHits = 0;
   for (let i = 0; i < tokens.cjk2.length; i++) {
     if (compact.includes(tokens.cjk2[i])) coreHits += 1;
@@ -384,14 +553,11 @@ function isRelevantProductText(text: string, item: CatalogItem): boolean {
     return false;
   }
 
-  // 3) 標題沒寫品牌時，必須至少命中 2 個非品牌核心 2 字詞（如同時有 噠啵 + 曲奇）
   if (coreHits >= 2) return true;
 
-  // 4) 純英文或無核心 2 字詞時退回總分判斷
   return countRelevanceHits(text, item) >= 2;
 }
 
-// 建置由精準到寬鬆的 PChome 查詢詞（最多 4 組）
 function buildPChomeSearchQueries(item: CatalogItem): string[] {
   const queries: string[] = [];
   const { brand, coreText, packNumber } = extractBrandAndSpec(item);
@@ -414,7 +580,6 @@ function buildPChomeSearchQueries(item: CatalogItem): string[] {
     queries.push(`${brand} ${noFlavor}`);
     if (coreText !== noFlavor) queries.push(`${brand} ${coreText}`);
 
-    // 精簡品類詞：同時涵蓋「濾掛咖啡 -> 濾掛」與「噠啵曲奇 -> 曲奇」
     if (noFlavor.length >= 4) {
       const head2 = noFlavor.slice(0, 2);
       const tail2 = noFlavor.slice(-2);
@@ -575,7 +740,6 @@ function rankCandidates(
       score += Math.min(relevanceHits * 18, 90);
     }
 
-    // 若品名含入數/數量（例如 50入），優先把正確規格排到最前面
     if (
       tokens.packNumber &&
       new RegExp(`(?:^|[^0-9])${tokens.packNumber}\\s*(?:入|包|片|顆|盒|罐|瓶)`).test(
@@ -669,7 +833,7 @@ async function searchPChomeProductImages(
           : [];
 
         if (prods.length === 0) {
-          if (ei === 0) continue; // v3 沒命中改試 v4
+          if (ei === 0) continue;
           attempts.push(`pchome(${q}):hits-0`);
           break;
         }
@@ -724,45 +888,69 @@ async function searchPChomeProductImages(
   return rankCandidates(collected, item, true, attempts);
 }
 
-// 圖源 A：從官方商品頁 / grounding 頁面擷取 JSON-LD Product.image 或 og:image
-function extractJsonLdImages(node: any, out: string[] = []): string[] {
+// 圖源 A：從官方頁 / 訂位頁 / 食記與旅遊文章擷取 JSON-LD image 或 og:image
+function extractJsonLdImages(
+  node: any,
+  allowedTypes: Set<string>,
+  out: string[] = []
+): string[] {
   if (!node) return out;
   if (Array.isArray(node)) {
-    for (let i = 0; i < node.length; i++) extractJsonLdImages(node[i], out);
+    for (let i = 0; i < node.length; i++) {
+      extractJsonLdImages(node[i], allowedTypes, out);
+    }
     return out;
   }
   if (typeof node !== 'object') return out;
 
-  const type = node['@type'];
-  const isProduct =
-    type === 'Product' || (Array.isArray(type) && type.includes('Product'));
-  if (isProduct && node.image) {
+  const rawType = node['@type'];
+  let isMatch = false;
+  if (typeof rawType === 'string') {
+    isMatch = allowedTypes.has(rawType);
+  } else if (Array.isArray(rawType)) {
+    for (let i = 0; i < rawType.length; i++) {
+      if (typeof rawType[i] === 'string' && allowedTypes.has(rawType[i])) {
+        isMatch = true;
+        break;
+      }
+    }
+  }
+
+  if (isMatch && node.image) {
     const imgs = Array.isArray(node.image) ? node.image : [node.image];
     for (let i = 0; i < imgs.length; i++) {
       const img = imgs[i];
       if (typeof img === 'string') out.push(img);
       else if (typeof img?.url === 'string') out.push(img.url);
+      else if (typeof img?.contentUrl === 'string') out.push(img.contentUrl);
     }
   }
-  if (node['@graph']) extractJsonLdImages(node['@graph'], out);
+  if (node['@graph']) extractJsonLdImages(node['@graph'], allowedTypes, out);
   return out;
 }
 
-async function extractPageProductImages(
+async function extractPageImages(
   pageUrl: string,
   item: CatalogItem,
-  attempts: string[]
+  attempts: string[],
+  options?: { allowPlaceTypes?: boolean }
 ): Promise<SearchCandidate[]> {
   if (!isLikelyDetailPageUrl(pageUrl)) {
     attempts.push('page:skip-root');
     return [];
   }
+  const initialBlocked = isBlockedPageHost(pageUrl);
+  if (initialBlocked) {
+    attempts.push(`page:skip-blocked-${initialBlocked}`);
+    return [];
+  }
+
   try {
     const res = await fetch(pageUrl, {
       headers: {
         'User-Agent': BROWSER_UA,
         Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8',
+        'Accept-Language': 'zh-TW,zh;q=0.9,ja;q=0.8,en;q=0.7',
       },
       redirect: 'follow',
       signal: AbortSignal.timeout(5500),
@@ -775,6 +963,11 @@ async function extractPageProductImages(
     const finalUrl = res.url || pageUrl;
     if (!isLikelyDetailPageUrl(finalUrl)) {
       attempts.push('page:redirected-root');
+      return [];
+    }
+    const finalBlocked = isBlockedPageHost(finalUrl);
+    if (finalBlocked) {
+      attempts.push(`page:skip-blocked-${finalBlocked}`);
       return [];
     }
 
@@ -806,20 +999,19 @@ async function extractPageProductImages(
     }
 
     const found: string[] = [];
+    const allowedTypes = options?.allowPlaceTypes ? PLACE_LD_TYPES : PRODUCT_LD_TYPES;
 
-    // 1. JSON-LD Product.image（exec + while 相容 ES5）
     const ldRegex =
       /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
     let m: RegExpExecArray | null;
     while ((m = ldRegex.exec(html)) !== null) {
       try {
-        extractJsonLdImages(JSON.parse(m[1].trim()), found);
+        extractJsonLdImages(JSON.parse(m[1].trim()), allowedTypes, found);
       } catch {
         // 忽略單段不合法的 JSON-LD
       }
     }
 
-    // 2. Open Graph / Twitter / itemprop="image" / link[rel=image_src]
     const metaPatterns = [
       /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i,
       /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image(?::secure_url)?["']/i,
@@ -870,7 +1062,7 @@ function pickMatchingGroundingUrls(
 ): string[] {
   if (!groundingUrls.length) return [];
   const scored = groundingUrls
-    .filter((u) => isLikelyDetailPageUrl(u))
+    .filter((u) => isLikelyDetailPageUrl(u) && !isBlockedPageHost(u))
     .map((u) => {
       let decoded = u;
       try {
@@ -886,9 +1078,10 @@ function pickMatchingGroundingUrls(
   return scored.slice(0, 2).map((x) => x.u);
 }
 
-// 零新金鑰補查：既有 GEMINI_API_KEY + Google 搜尋接地反查真實商品頁
-async function findProductPagesWithGeminiGrounding(
+// 零新金鑰補查：既有 GEMINI_API_KEY + Google 搜尋接地反查真實商品/餐廳/景點頁
+async function findPagesWithGeminiGrounding(
   item: CatalogItem,
+  mode: 'product' | 'restaurant' | 'landmark',
   attempts: string[]
 ): Promise<string[]> {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -897,8 +1090,25 @@ async function findProductPagesWithGeminiGrounding(
     return [];
   }
 
-  const { modelCodes } = extractModelAndSpecs(item);
-  const query = `${item.name} ${modelCodes[0] || ''} ${item.english_name || ''}`.trim();
+  let promptText = '';
+  let boostHints = FETCHABLE_RETAIL_HINTS;
+  let penaltyHints = ANTI_BOT_RETAIL_HINTS;
+
+  if (mode === 'product') {
+    const { modelCodes } = extractModelAndSpecs(item);
+    const query = `${item.name} ${modelCodes[0] || ''} ${item.english_name || ''}`.trim();
+    promptText = `請用 Google 搜尋找出「${query}」在台灣的單一商品購買頁（品牌官方網站單品頁優先，其次為 PChome、全電商、博客來、Yahoo購物、Pinkoi、誠品等，避開首頁及 momo、蝦皮），只需列出 3 個網頁標題。`;
+  } else if (mode === 'restaurant') {
+    const query = `${item.name} ${item.location || ''} ${item.english_name || ''}`.trim();
+    promptText = `請用 Google 搜尋找出「${query}」的官方網站、線上訂位頁（如 inline、EZTABLE、OpenTable、Tabelog）或介紹該店的食記專文（避開 Facebook、Instagram、Threads 與 Google 地圖頁面），只需列出 3 個網頁標題。`;
+    boostHints = FETCHABLE_RESTAURANT_HINTS;
+    penaltyHints = ANTI_BOT_PLACE_HINTS;
+  } else {
+    const query = `${item.name} ${item.location || ''} ${item.english_name || ''}`.trim();
+    promptText = `請用 Google 搜尋找出「${query}」的官方觀光網站、維基百科或介紹該景點的專文（避開 Facebook、Instagram、Threads 與 Google 地圖頁面），只需列出 3 個網頁標題。`;
+    boostHints = FETCHABLE_LANDMARK_HINTS;
+    penaltyHints = ANTI_BOT_PLACE_HINTS;
+  }
 
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
@@ -909,15 +1119,7 @@ async function findProductPagesWithGeminiGrounding(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: `請用 Google 搜尋找出「${query}」在台灣的單一商品購買頁（品牌官方網站單品頁優先，其次為 PChome、全電商、博客來、Yahoo購物、Pinkoi、誠品等，避開首頁及 momo、蝦皮），只需列出 3 個網頁標題。`,
-              },
-            ],
-          },
-        ],
+        contents: [{ parts: [{ text: promptText }] }],
         tools: [{ google_search: {} }],
       }),
       signal: AbortSignal.timeout(12000),
@@ -949,16 +1151,21 @@ async function findProductPagesWithGeminiGrounding(
     for (let i = 0; i < chunks.length; i++) {
       const uri = chunks[i]?.web?.uri;
       const title = String(chunks[i]?.web?.title || '');
-      if (typeof uri !== 'string' || !isLikelyDetailPageUrl(uri) || seen.has(uri)) {
+      if (
+        typeof uri !== 'string' ||
+        !isLikelyDetailPageUrl(uri) ||
+        isBlockedPageHost(uri) ||
+        seen.has(uri)
+      ) {
         continue;
       }
       seen.add(uri);
       let score = countRelevanceHits(`${title} ${uri}`, item) * 10;
       const lowerTitle = title.toLowerCase();
       const lowerUri = uri.toLowerCase();
-      if (matchesDomainHint(lowerTitle, lowerUri, ANTI_BOT_RETAIL_HINTS)) {
-        score -= 10;
-      } else if (matchesDomainHint(lowerTitle, lowerUri, FETCHABLE_RETAIL_HINTS)) {
+      if (matchesDomainHint(lowerTitle, lowerUri, penaltyHints)) {
+        score -= 15;
+      } else if (matchesDomainHint(lowerTitle, lowerUri, boostHints)) {
         score += 20;
       }
       scored.push({ uri, score });
@@ -966,7 +1173,7 @@ async function findProductPagesWithGeminiGrounding(
 
     scored.sort((a, b) => b.score - a.score);
     const topUrls = scored.slice(0, 8).map((x) => x.uri);
-    attempts.push(`gemini-ground:urls-${topUrls.length}`);
+    attempts.push(`gemini-ground(${mode}):urls-${topUrls.length}`);
     return topUrls;
   } catch (err: any) {
     attempts.push(`gemini-ground:err-${err?.name || 'fetch'}`);
@@ -1065,7 +1272,7 @@ async function searchSerpApiImages(
   }
 }
 
-// 圖源 D：Pexels（選配）
+// 圖源 D：Pexels（選配，僅用於情境圖／brand_detail）
 async function searchPexelsImages(
   query: string,
   attempts: string[]
@@ -1110,7 +1317,7 @@ async function searchPexelsImages(
   }
 }
 
-// 圖源 E：Unsplash（選配）
+// 圖源 E：Unsplash（選配，僅用於情境圖／brand_detail）
 async function searchUnsplashImages(
   query: string,
   attempts: string[]
@@ -1160,7 +1367,7 @@ async function searchUnsplashImages(
   }
 }
 
-// 免金鑰圖源 F：Openverse 公開授權圖片
+// 免金鑰圖源 F：Openverse（僅用於情境圖／brand_detail，不供地點/餐廳/商品主圖充數）
 async function searchOpenverseImages(
   query: string,
   attempts: string[]
@@ -1261,9 +1468,108 @@ async function searchWikimediaCandidates(
   }
 }
 
-// 圖源 H：Google Places API (New)
+// 嚴格比對 Google Places 候選店家/地標名稱，並以地區/路名替同名分店加分
+function scoreGooglePlace(
+  place: any,
+  item: CatalogItem,
+  placesQuery: string
+): { nameScore: number; totalScore: number } {
+  const displayNameRaw = String(place?.displayName?.text || '');
+  const addressRaw = String(place?.formattedAddress || '');
+  if (!displayNameRaw) return { nameScore: 0, totalScore: 0 };
+
+  const normDisplay = normalizeMatchText(displayNameRaw);
+  const compactDisplay = normDisplay.replace(/[\s/／・·()（）,，、\-_|]+/g, '');
+  const normAddress = normalizeMatchText(addressRaw);
+  const compactAddress = normAddress.replace(/[\s/／・·()（）,，、\-_|]+/g, '');
+
+  const targetNameNorm = normalizeMatchText(item.name || '');
+  const compactTargetName = targetNameNorm.replace(/[\s/／・·()（）,，、\-_|]+/g, '');
+  const targetEnNorm = normalizeMatchText(item.english_name || '');
+  const compactTargetEn = targetEnNorm.replace(/[\s/／・·()（）,，、\-_|]+/g, '');
+
+  let nameScore = 0;
+
+  // 1) 完整名稱包含比對（中/日/英）
+  if (
+    compactTargetName.length >= 2 &&
+    (compactDisplay.includes(compactTargetName) ||
+      (compactDisplay.length >= 2 && compactTargetName.includes(compactDisplay)))
+  ) {
+    nameScore += 60;
+  }
+  if (
+    compactTargetEn.length >= 3 &&
+    (compactDisplay.includes(compactTargetEn) ||
+      (compactDisplay.length >= 3 && compactTargetEn.includes(compactDisplay)))
+  ) {
+    nameScore += 50;
+  }
+
+  // 2) 中文/日文假名 2 字切片比對（排除「拉麵、咖啡、台北」等通用詞，除非全部都是通用詞）
+  const nameSegs =
+    (item.name || '').match(/[\u3040-\u30ff\u4e00-\u9fff]{2,}/g) || [];
+  const allBigrams: string[] = [];
+  for (let s = 0; s < nameSegs.length; s++) {
+    const seg = nameSegs[s];
+    const limit = Math.min(seg.length, 12);
+    for (let i = 0; i <= limit - 2; i++) {
+      allBigrams.push(seg.slice(i, i + 2));
+    }
+  }
+  const uniqueBigrams = Array.from(new Set(allBigrams));
+  const specificBigrams = uniqueBigrams.filter((b) => !GENERIC_PLACE_BIGRAMS.has(b));
+  const effectiveBigrams =
+    specificBigrams.length > 0 ? specificBigrams : uniqueBigrams;
+
+  let bigramHits = 0;
+  for (let i = 0; i < effectiveBigrams.length; i++) {
+    if (compactDisplay.includes(effectiveBigrams[i])) bigramHits += 1;
+  }
+  nameScore += Math.min(bigramHits * 15, 45);
+
+  // 3) 英文/羅馬拼音詞比對（僅比對 displayName）
+  const enRaw =
+    `${targetNameNorm} ${targetEnNorm}`.match(/[a-z0-9][a-z0-9\-]{2,}/g) || [];
+  const enTokens = Array.from(
+    new Set(enRaw.filter((t) => !GENERIC_EN_STOPWORDS.has(t) && !/^\d+$/.test(t)))
+  );
+  let enHits = 0;
+  for (let i = 0; i < enTokens.length; i++) {
+    if (normDisplay.includes(enTokens[i])) enHits += 1;
+  }
+  nameScore += Math.min(enHits * 15, 45);
+
+  // 名稱零命中直接判定無關，避免只靠地址抓到同條街的別間店
+  if (nameScore === 0) return { nameScore: 0, totalScore: 0 };
+
+  // 4) 地區/路名加分（用於辨識連鎖品牌與同名分店）
+  let addressScore = 0;
+  const locSource = `${item.location || ''} ${placesQuery}`;
+  const locSegs = locSource.match(/[\u3040-\u30ff\u4e00-\u9fff]{2,}/g) || [];
+  const locTokens: string[] = [];
+  for (let s = 0; s < locSegs.length; s++) {
+    const seg = locSegs[s];
+    const limit = Math.min(seg.length, 8);
+    for (let i = 0; i <= limit - 2; i++) {
+      const bg = seg.slice(i, i + 2);
+      if (!compactTargetName.includes(bg)) locTokens.push(bg);
+    }
+  }
+  const uniqueLocTokens = Array.from(new Set(locTokens));
+  for (let i = 0; i < uniqueLocTokens.length; i++) {
+    if (compactAddress.includes(uniqueLocTokens[i])) addressScore += 8;
+  }
+  addressScore = Math.min(addressScore, 32);
+
+  return { nameScore, totalScore: nameScore + addressScore };
+}
+
+// 圖源 H：Google Places API (New)（含名稱驗證、作者歸屬與 Google 地圖連結）
 async function searchGooglePlaceImage(
+  item: CatalogItem,
   placesQuery: string,
+  claimedUrls: Set<string>,
   attempts: string[]
 ): Promise<FetchedImage | null> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY || process.env.GEMINI_API_KEY;
@@ -1274,45 +1580,133 @@ async function searchGooglePlaceImage(
   if (!placesQuery) return null;
 
   try {
+    const bodyPayload: Record<string, any> = {
+      textQuery: placesQuery,
+      maxResultCount: 3,
+    };
+    if (/[\u4e00-\u9fff]/.test(placesQuery)) {
+      bodyPayload.languageCode = 'zh-TW';
+    }
+
     const searchRes = await fetch('https://places.googleapis.com/v1/places:searchText', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-Goog-Api-Key': apiKey,
-        'X-Goog-FieldMask': 'places.id,places.displayName,places.photos',
+        'X-Goog-FieldMask':
+          'places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.photos',
       },
-      body: JSON.stringify({ textQuery: placesQuery, maxResultCount: 1 }),
+      body: JSON.stringify(bodyPayload),
       signal: AbortSignal.timeout(8000),
     });
 
     if (!searchRes.ok) {
-      attempts.push(`places:http-${searchRes.status}`);
+      let detail = '';
+      try {
+        const errBody = await searchRes.json();
+        detail = String(errBody?.error?.message || '').slice(0, 60);
+      } catch {
+        // 忽略解析失敗
+      }
+      attempts.push(`places:http-${searchRes.status}${detail ? `(${detail})` : ''}`);
       return null;
     }
+
     const searchData = await searchRes.json();
-    const photoName = searchData?.places?.[0]?.photos?.[0]?.name;
-    if (!photoName) {
-      attempts.push('places:no-photo');
+    const places = Array.isArray(searchData?.places) ? searchData.places : [];
+    if (places.length === 0) {
+      attempts.push('places:hits-0');
       return null;
     }
 
-    const photoMediaUrl = `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=960&key=${apiKey}`;
-    const dl = await imageUrlToDataUrl(photoMediaUrl, { attempts });
-    if (!dl) return null;
+    const scoredPlaces: { place: any; score: number }[] = [];
+    for (let i = 0; i < places.length; i++) {
+      const p = places[i];
+      const { nameScore, totalScore } = scoreGooglePlace(p, item, placesQuery);
+      if (nameScore > 0) {
+        scoredPlaces.push({ place: p, score: totalScore });
+      }
+    }
 
-    return {
-      dataUrl: dl.dataUrl,
-      byteLength: dl.byteLength,
-      license: 'Google Places Photo',
-      sourceUrl: '',
-    };
+    if (scoredPlaces.length === 0) {
+      attempts.push(`places:no-relevant-match(hits-${places.length})`);
+      return null;
+    }
+
+    scoredPlaces.sort((a, b) => b.score - a.score);
+    const bestPlace = scoredPlaces[0].place;
+    const matchedName = String(bestPlace?.displayName?.text || '');
+    const mapsUri =
+      typeof bestPlace?.googleMapsUri === 'string' ? bestPlace.googleMapsUri : '';
+
+    const photos = Array.isArray(bestPlace?.photos) ? bestPlace.photos : [];
+    const rankedPhotos = photos
+      .filter((p: any) => typeof p?.name === 'string' && p.name.length > 0)
+      .slice()
+      .sort((a: any, b: any) => {
+        const aw = Number(a?.widthPx) || 0;
+        const ah = Number(a?.heightPx) || 0;
+        const bw = Number(b?.widthPx) || 0;
+        const bh = Number(b?.heightPx) || 0;
+        const aLand = aw > ah && aw >= 600 ? 1 : 0;
+        const bLand = bw > bh && bw >= 600 ? 1 : 0;
+        if (aLand !== bLand) return bLand - aLand;
+        return bw * bh - aw * ah;
+      });
+
+    if (rankedPhotos.length === 0) {
+      attempts.push(`places:no-photo(${matchedName.slice(0, 20)})`);
+      return null;
+    }
+
+    const maxTry = Math.min(rankedPhotos.length, 3);
+    for (let pi = 0; pi < maxTry; pi++) {
+      const photo = rankedPhotos[pi];
+      const photoName = String(photo.name);
+      if (claimedUrls.has(photoName)) continue;
+      claimedUrls.add(photoName);
+
+      const photoMediaUrl = `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=960&key=${encodeURIComponent(
+        apiKey
+      )}`;
+      const dl = await imageUrlToDataUrl(photoMediaUrl, { attempts });
+      if (!dl) continue;
+
+      const rawAttrs = Array.isArray(photo?.authorAttributions)
+        ? photo.authorAttributions
+        : [];
+      const authorNames: string[] = [];
+      for (let ai = 0; ai < rawAttrs.length; ai++) {
+        const author = String(rawAttrs[ai]?.displayName || '').trim();
+        if (author && authorNames.indexOf(author) === -1) {
+          authorNames.push(author);
+        }
+      }
+      const license =
+        authorNames.length > 0
+          ? `Google Places · ${authorNames.slice(0, 2).join(', ')}`
+          : 'Google Places Photo';
+
+      attempts.push(
+        `places:matched-${matchedName.slice(0, 20)}(score-${scoredPlaces[0].score})`
+      );
+      return {
+        dataUrl: dl.dataUrl,
+        byteLength: dl.byteLength,
+        license,
+        sourceUrl: mapsUri,
+      };
+    }
+
+    attempts.push(`places:dl-failed(${matchedName.slice(0, 20)})`);
+    return null;
   } catch (err: any) {
     attempts.push(`places:err-${err?.name || 'fetch'}`);
     return null;
   }
 }
 
-// 核心分流：依 asset_type 派發
+// 核心分流：依 asset_type 派發最適合且不充數的圖源鏈
 async function resolveImageByAssetType(
   item: CatalogItem,
   groundingUrls: string[],
@@ -1333,7 +1727,9 @@ async function resolveImageByAssetType(
     (assetType === 'landmark' ? item.english_name?.trim() || '' : '');
   const placeQuery =
     item.places_query?.trim() ||
-    (assetType === 'landmark' ? `${item.name} ${item.location || ''}`.trim() : '');
+    (assetType === 'landmark' || assetType === 'restaurant'
+      ? `${item.name} ${item.location || ''}`.trim()
+      : '');
 
   const trySerp = async (
     q: string,
@@ -1384,9 +1780,9 @@ async function resolveImageByAssetType(
     return null;
   };
 
-  // 路線 1：真實商品主圖 / 品牌細節
-  if (assetType === 'product_packshot' || assetType === 'brand_detail') {
-    // 1) 若為有效單品頁（非純首頁/區域首頁），優先解析頁面 meta/JSON-LD
+  const tryExplicitPages = async (
+    allowPlaceTypes: boolean
+  ): Promise<FetchedImage | null> => {
     const pageCandidates: string[] = [];
     if (item.official_page_url && isLikelyDetailPageUrl(item.official_page_url)) {
       pageCandidates.push(item.official_page_url);
@@ -1398,21 +1794,50 @@ async function resolveImageByAssetType(
     const uniquePages = Array.from(new Set(pageCandidates));
     for (let i = 0; i < uniquePages.length; i++) {
       const metaCands = rankCandidates(
-        await extractPageProductImages(uniquePages[i], item, attempts),
+        await extractPageImages(uniquePages[i], item, attempts, { allowPlaceTypes }),
         item,
         false,
         attempts
       );
       const fromPage = await tryDownloadCandidates(metaCands, claimedUrls, { attempts });
-      if (fromPage) return { fetched: fromPage, assetType, attempts };
+      if (fromPage) return fromPage;
     }
+    return null;
+  };
 
-    // 2) 免金鑰主力：PChome 24h 公開商品搜尋 API（台灣官方白底圖）
+  const tryGroundedPages = async (
+    mode: 'product' | 'restaurant' | 'landmark'
+  ): Promise<FetchedImage | null> => {
+    const groundedPages = await findPagesWithGeminiGrounding(item, mode, attempts);
+    const loopDeadline = Date.now() + GROUNDED_PAGE_BUDGET_MS;
+    const allowPlaceTypes = mode !== 'product';
+
+    for (let i = 0; i < groundedPages.length; i++) {
+      if (Date.now() > loopDeadline) {
+        attempts.push('gemini-ground:time-budget');
+        break;
+      }
+      const gMeta = rankCandidates(
+        await extractPageImages(groundedPages[i], item, attempts, { allowPlaceTypes }),
+        item,
+        false,
+        attempts
+      );
+      const fromG = await tryDownloadCandidates(gMeta, claimedUrls, { attempts });
+      if (fromG) return fromG;
+    }
+    return null;
+  };
+
+  // 路線 1：真實商品主圖 / 品牌細節
+  if (assetType === 'product_packshot' || assetType === 'brand_detail') {
+    const fromExplicit = await tryExplicitPages(false);
+    if (fromExplicit) return { fetched: fromExplicit, assetType, attempts };
+
     const pchomeCands = await searchPChomeProductImages(item, attempts);
     const fromPChome = await tryDownloadCandidates(pchomeCands, claimedUrls, { attempts });
     if (fromPChome) return { fetched: fromPChome, assetType, attempts };
 
-    // 3) 選配：Serper / SerpApi（若有設金鑰則啟用）
     if (process.env.SERPER_API_KEY || process.env.SERPAPI_API_KEY) {
       const fromSerpZh = await trySerp(queryZh, assetType === 'product_packshot');
       if (fromSerpZh) return { fetched: fromSerpZh, assetType, attempts };
@@ -1422,23 +1847,8 @@ async function resolveImageByAssetType(
       }
     }
 
-    // 4) 零新金鑰補查：Gemini Google 搜尋接地反查真實商品頁（含時間預算上限）
-    const groundedPages = await findProductPagesWithGeminiGrounding(item, attempts);
-    const loopDeadline = Date.now() + GROUNDED_PAGE_BUDGET_MS;
-    for (let i = 0; i < groundedPages.length; i++) {
-      if (Date.now() > loopDeadline) {
-        attempts.push('gemini-ground:time-budget');
-        break;
-      }
-      const gMeta = rankCandidates(
-        await extractPageProductImages(groundedPages[i], item, attempts),
-        item,
-        false,
-        attempts
-      );
-      const fromG = await tryDownloadCandidates(gMeta, claimedUrls, { attempts });
-      if (fromG) return { fetched: fromG, assetType, attempts };
-    }
+    const fromGrounded = await tryGroundedPages('product');
+    if (fromGrounded) return { fetched: fromGrounded, assetType, attempts };
 
     if (assetType === 'brand_detail' && queryEn) {
       const fromStock = await tryStock(queryEn);
@@ -1454,7 +1864,7 @@ async function resolveImageByAssetType(
     };
   }
 
-  // 路線 2：使用情境 / 知識場景圖
+  // 路線 2：使用情境 / 知識場景圖（保留免費圖庫）
   if (assetType === 'product_lifestyle' || assetType === 'scene') {
     const fromStock = await tryStock(queryEn || queryZh);
     if (fromStock) return { fetched: fromStock, assetType, attempts };
@@ -1479,7 +1889,48 @@ async function resolveImageByAssetType(
     };
   }
 
-  // 路線 3：實體地標 / 文化景點
+  // 路線 3：餐廳 / 咖啡店 / 特色店家（嚴禁退回 Openverse 塞無關食物圖）
+  if (assetType === 'restaurant') {
+    const fromExplicit = await tryExplicitPages(true);
+    if (fromExplicit) return { fetched: fromExplicit, assetType, attempts };
+
+    if (placeQuery) {
+      const fromPlace = await searchGooglePlaceImage(
+        item,
+        placeQuery,
+        claimedUrls,
+        attempts
+      );
+      if (fromPlace) return { fetched: fromPlace, assetType, attempts };
+    }
+
+    if (wikiQuery) {
+      const wikiCands = await searchWikimediaCandidates(wikiQuery, attempts);
+      const fromWiki = await tryDownloadCandidates(wikiCands, claimedUrls, {
+        descriptiveUA: true,
+        attempts,
+      });
+      if (fromWiki) return { fetched: fromWiki, assetType, attempts };
+    }
+
+    const fromGrounded = await tryGroundedPages('restaurant');
+    if (fromGrounded) return { fetched: fromGrounded, assetType, attempts };
+
+    if (process.env.SERPER_API_KEY || process.env.SERPAPI_API_KEY) {
+      const fromSerp = await trySerp(queryZh || placeQuery, false);
+      if (fromSerp) return { fetched: fromSerp, assetType, attempts };
+    }
+
+    return {
+      fetched: null,
+      assetType,
+      attempts,
+      reason:
+        '餐廳官網／訂位頁、Google Places 與 Gemini 接地反查皆未取得真實店家照片（已略過通用圖庫，避免文圖不符）',
+    };
+  }
+
+  // 路線 4：實體地標 / 文化景點（Wikimedia → 官網/接地單頁 → Places → 接地反查 → SERP；不塞圖庫）
   if (wikiQuery) {
     const wikiCands = await searchWikimediaCandidates(wikiQuery, attempts);
     const fromWiki = await tryDownloadCandidates(wikiCands, claimedUrls, {
@@ -1489,22 +1940,33 @@ async function resolveImageByAssetType(
     if (fromWiki) return { fetched: fromWiki, assetType, attempts };
   }
 
+  const fromExplicit = await tryExplicitPages(true);
+  if (fromExplicit) return { fetched: fromExplicit, assetType, attempts };
+
   if (placeQuery) {
-    const fromPlace = await searchGooglePlaceImage(placeQuery, attempts);
+    const fromPlace = await searchGooglePlaceImage(
+      item,
+      placeQuery,
+      claimedUrls,
+      attempts
+    );
     if (fromPlace) return { fetched: fromPlace, assetType, attempts };
   }
 
-  const fromStock = await tryStock(queryEn || wikiQuery);
-  if (fromStock) return { fetched: fromStock, assetType, attempts };
+  const fromGrounded = await tryGroundedPages('landmark');
+  if (fromGrounded) return { fetched: fromGrounded, assetType, attempts };
 
-  const fromSerp = await trySerp(queryZh || placeQuery, false);
-  if (fromSerp) return { fetched: fromSerp, assetType, attempts };
+  if (process.env.SERPER_API_KEY || process.env.SERPAPI_API_KEY) {
+    const fromSerp = await trySerp(queryZh || placeQuery, false);
+    if (fromSerp) return { fetched: fromSerp, assetType, attempts };
+  }
 
   return {
     fetched: null,
     assetType,
     attempts,
-    reason: 'Wikimedia、Google Places 與備援圖源皆未命中有效圖片',
+    reason:
+      'Wikimedia、Google Places、官方／旅遊頁面與 Gemini 接地反查皆未取得真實地點照片（已略過通用圖庫，避免文圖不符）',
   };
 }
 
@@ -1626,6 +2088,7 @@ export async function POST(req: Request) {
       hasPlacesKey: Boolean(
         process.env.GOOGLE_PLACES_API_KEY || process.env.GEMINI_API_KEY
       ),
+      hasDedicatedPlacesKey: Boolean(process.env.GOOGLE_PLACES_API_KEY),
       groundingUrlsCount: groundingUrls.length,
     };
 
