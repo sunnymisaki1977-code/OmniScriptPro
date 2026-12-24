@@ -205,9 +205,10 @@ export async function GET(req: Request) {
         })
       );
 
-      for (const [idx, result] of results.entries()) {
+      for (let idx = 0; idx < results.length; idx++) {
+        const result = results[idx];
         if (result.status === "fulfilled") {
-          mergedItems.push(...result.value);
+          mergedItems = mergedItems.concat(result.value);
         } else {
           console.warn(
             `⚠️ [AI 雷達] 來源 [${config.directFeeds[idx].name}] 抓取失敗:`,
