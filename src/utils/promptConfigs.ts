@@ -888,11 +888,13 @@ senao: [
     dependsOn: ["theme", "step1"],
     prompt: (ctx: any) => `根據以下全通路檔期企劃資料：
 
-${ctx.step1}
+【輸入資料邊界（嚴格執行）】
+【檔期主題】：${ctx.theme ?? ""}
 
-${SENAO_COMPLIANCE_RULES}
+【Step 1 核心企劃（### 一、【檔期定調與市場切入點（Hook）】### 二、【精準客群分眾與主攻/排除篩選器】### 三、【三組「消費痛點 × 產品解方」行銷切角】）】：
+${step1Core || "[尚未取得 Step 1 內容，請先完成 Step 1]"}
 
-化身為神腦國際王牌 3C 導購顧問，撰寫「${ctx.theme}」10 分鐘直播導購／YouTube 深度評測腳本（同時提煉出供門市無聲電視牆輪播的精華短句）。
+化身為神腦國際王牌 3C 導購顧問，撰寫 10 分鐘直播導購／YouTube 深度評測腳本（同時提煉出供門市無聲電視牆輪播的精華短句）。
 
 【⚠️ 「文字圖像化 (Typography Art)」指令】：
 1. 字卡即畫面：促銷資訊與試算字卡【絕對禁止】死板的表格條列。請運用（Typography Art / Calligram）視覺構成，讓關鍵規格與試算結構（未確認金額維持佔位符）直接成為畫面視覺焦點。
@@ -928,7 +930,7 @@ ${ctx.step1}
 
 ${ctx.step2}
 
-${SENAO_COMPLIANCE_RULES}
+
 
 請針對「${ctx.theme}」提供全通路搜尋引擎與媒體公關曝光所需的 SEO 內容（依 Step 1 判別的檔期類型 A–E 與實際品類鎖定高購買意圖關鍵字，例如手機檔期鎖定空機／資費／舊換新，家電檔期鎖定型號／節能補助／配送安裝，不得跨品類錯套）：
 
@@ -949,7 +951,7 @@ ${SENAO_COMPLIANCE_RULES}
 
 ${ctx.step1}
 
-${SENAO_COMPLIANCE_RULES}
+
 
 請針對「${ctx.theme}」撰寫一支 60 秒直式短影音腳本（適用於 Instagram Reels、TikTok、YouTube Shorts；若確認 App 內具影音板位亦可同步上架）。
 
@@ -996,7 +998,7 @@ ${ctx.step1}
 
 ${ctx.step2}
 
-${SENAO_COMPLIANCE_RULES}
+
 
 請針對「${ctx.theme}」（嚴格依據 Step 1 檔期類型與真實品類材質，勿將手機金屬質感誤套至大型家電）生成三組 16:9 全通路橫式主視覺（適用於神腦生活電商首頁 Hero Banner、YouTube 導購封面與門市橫幅螢幕）。
 
@@ -1033,7 +1035,7 @@ ${ctx.step1}
 
 ${ctx.step4}
 
-${SENAO_COMPLIANCE_RULES}
+
 
 請針對「${ctx.theme}」生成三組 9:16 直式吸睛視覺（適用於 IG/FB 限時動態廣告、Reels 封面及門市直立式電子看板）。
 
@@ -1063,7 +1065,7 @@ ${SENAO_COMPLIANCE_RULES}
 
 參考核心企劃與 SKU 清單：${ctx.step1}
 
-${SENAO_COMPLIANCE_RULES}
+
 
 請針對主題「${ctx.theme}」，設計三組不同陳列位置的【高質感零售通路宣傳海報】：
 - 第一組定位：【門市入口 A1 主視覺海報】（若為旗艦機則強調工藝質感；若為國民機則呈現「大電量全天續航、戶外防水耐摔、大螢幕清晰」等真實工作與日常陪伴場景；若為大型家電則呈現居家空間質感與節能日常，不得虛構小坪數電信門市擺滿大型實機）
@@ -1162,7 +1164,7 @@ Suno AI Prompt：
 
 ${ctx.step1}
 
-${SENAO_COMPLIANCE_RULES}
+
 
 請嚴格遵循以下二大任務與格式要求：
 
@@ -1225,7 +1227,7 @@ ${SENAO_COMPLIANCE_RULES}
 
 ${ctx.step1}
 
-${SENAO_COMPLIANCE_RULES}
+
 
 請針對「${ctx.theme}」產出一份可直接分發給跨部門窗口、區域督導與合作原廠對接的【檔期落地執行與結案包】，嚴格包含以下三大區塊：
 
