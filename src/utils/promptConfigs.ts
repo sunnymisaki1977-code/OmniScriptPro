@@ -976,10 +976,7 @@ senao: [
   - id 固定依序使用 "Spot_1"、"Spot_2"...；asset_type 僅限 product_packshot / product_lifestyle / brand_detail / landmark / scene。
   - english_name 須經搜尋核對且嚴禁夾雜中文字元；嚴禁編造 .jpg / .png 圖片直鏈。
   - preferred_sources 對應規則：packshot / brand_detail 填 ["official", "momo", "pchome"]；lifestyle / scene 填 ["pexels", "unsplash"]；landmark 填 ["wikimedia", "places"]。
-  - 商業商品之 wikimedia_query 與 places_query 留空字串；各筆 image_query_zh / image_query_en 須有明確區隔，避免重複抓圖。
-
-
-`;
+  - 商業商品之 wikimedia_query 與 places_query 留空字串；各筆 image_query_zh / image_query_en 須有明確區隔，避免重複抓圖。`;
     }
   },
 
