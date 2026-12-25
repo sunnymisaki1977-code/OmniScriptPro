@@ -628,38 +628,45 @@ ${newsTextPayload}
               : analysisResult.theme,
         };
 
-        if (Array.isArray(parsed.items)) {
+       if (Array.isArray(parsed.items)) {
           const enriched: RankedNewsItem[] = newsList.map((item, idx) => ({
             ...item,
             _origIdx: idx,
             _score: 0,
           }));
 
-          for (let j = 0; j < parsed.items.length; j++) {
-            const entry = parsed.items[j];
-            const idx =
+          const aiItems: GeminiTravelItem[] = parsed.items;
+          for (let j = 0; j < aiItems.length; j++) {
+            const entry: GeminiTravelItem | undefined = aiItems[j];
+            if (!entry || typeof entry !== "object") continue;
+
+            const idx: number =
               typeof entry.index === "number" ? entry.index - 1 : j;
             if (idx < 0 || idx >= enriched.length) continue;
 
-            const clampedScore =
+            const current: RankedNewsItem | undefined = enriched[idx];
+            if (!current) continue;
+
+            const clampedScore: number =
               typeof entry.score === "number" && !isNaN(entry.score)
                 ? Math.max(1, Math.min(10, Math.round(entry.score)))
                 : 0;
 
+            const titleZh: string =
+              typeof entry.titleZh === "string" ? entry.titleZh.trim() : "";
+            const summaryZh: string =
+              typeof entry.summaryZh === "string" ? entry.summaryZh.trim() : "";
+            const area: string =
+              typeof entry.area === "string" ? entry.area.trim() : "";
+            const category: string =
+              typeof entry.category === "string" ? entry.category.trim() : "";
+
             enriched[idx] = {
-              ...enriched[idx],
-              ...(typeof entry.titleZh === "string" && entry.titleZh.trim()
-                ? { titleZh: entry.titleZh.trim() }
-                : {}),
-              ...(typeof entry.summaryZh === "string" && entry.summaryZh.trim()
-                ? { summaryZh: entry.summaryZh.trim() }
-                : {}),
-              ...(typeof entry.area === "string" && entry.area.trim()
-                ? { area: entry.area.trim() }
-                : {}),
-              ...(typeof entry.category === "string" && entry.category.trim()
-                ? { category: entry.category.trim() }
-                : {}),
+              ...current,
+              ...(titleZh ? { titleZh } : {}),
+              ...(summaryZh ? { summaryZh } : {}),
+              ...(area ? { area } : {}),
+              ...(category ? { category } : {}),
               ...(clampedScore > 0 ? { score: clampedScore } : {}),
               _score: clampedScore,
             };
@@ -672,6 +679,7 @@ ${newsTextPayload}
 
           newsList = enriched.map(({ _origIdx, _score, ...rest }) => rest);
         }
+        
       } else {
         const roleStr =
           theme === "fintech"
