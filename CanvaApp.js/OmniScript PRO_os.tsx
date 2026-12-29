@@ -14,15 +14,16 @@ import {
 
 
 // ============================================================================
-// 🎨 四套精品美學配色系統 (Unified Design Tokens & Palettes)
+// 🎨 三套旅遊專屬美學配色系統 (Travel Color Palettes)
 // ============================================================================
-export const UNIFIED_PALETTES: Record<string, any> = {
-  morning_salt: {
-    id: 'morning_salt',
-    name: '方案一：晨霧海鹽',
-    shortName: '晨霧海鹽',
-    badge: '亮色旗艦',
-    desc: '愛琴海湛藍 × 晨曦琥珀金 × 海風亞麻白，高通透且最襯托實景照片',
+export const TRAVEL_COLOR_SCHEMES: Record<string, any> = {
+  azure_coast: {
+    id: 'azure_coast',
+    name: '方案一：地中海蔚藍與晨曦金沙',
+    shortName: '地中海蔚藍',
+    englishName: 'Azure Coast & Golden Sand',
+    badge: '清爽旅遊誌 · 亮色',
+    desc: '愛琴海湛藍 × 晨曦琥珀金 × 海風亞麻白，通透明快、最襯托景點實景照片',
     isDark: false,
     swatches: ['#0284C7', '#F59E0B', '#F4F7FA'],
     rootBg: 'radial-gradient(circle at top right, #E0F2FE 0%, #F4F7FA 48%, #EEF2F6 100%)',
@@ -42,32 +43,21 @@ export const UNIFIED_PALETTES: Record<string, any> = {
     accentGradient: 'from-sky-600 via-cyan-500 to-amber-500',
     primaryBtn: 'bg-gradient-to-r from-sky-600 via-sky-500 to-cyan-500 text-white font-bold shadow-[0_6px_20px_rgba(2,132,199,0.28)] hover:brightness-105',
     secondaryBtn: 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 border border-amber-300/80',
-    navActive: 'bg-sky-500/15 text-sky-700 border-sky-400/50 shadow-sm',
+    navActive: 'bg-sky-500/12 text-sky-700 border-sky-400/50 shadow-xs',
     navHover: 'text-slate-600 border-transparent hover:text-sky-700 hover:bg-sky-50/80',
     inputBg: 'bg-white border-sky-200/90 text-slate-900 placeholder-slate-400 focus:border-sky-500',
     pillActive: 'bg-sky-600 text-white border-sky-600 shadow-sm',
     pillInactive: 'bg-white/90 text-slate-600 border-slate-200 hover:border-sky-400 hover:text-sky-700',
     logBg: 'bg-slate-900/95 text-slate-200 border-slate-800',
-    dotColor: 'bg-sky-500',
-    cssVars: {
-      '--os-text-primary': '#0F172A',
-      '--os-text-secondary': '#334155',
-      '--os-text-muted': '#64748B',
-      '--os-border': '#CBD5E1',
-      '--os-accent': '#0284C7',
-      '--os-quote-bg': 'rgba(2,132,199,0.08)',
-      '--os-code-bg': '#F1F5F9',
-      '--os-code-text': '#0369A1',
-      '--os-pre-bg': '#0F172A',
-      '--os-pre-text': '#E2E8F0',
-    } as React.CSSProperties
+    dotColor: 'bg-sky-500'
   },
   kyoto_moss: {
     id: 'kyoto_moss',
-    name: '方案二：京都苔綠',
-    shortName: '京都苔綠',
-    badge: '人文深色',
-    desc: '嵐山暮林墨綠 × 翡翠竹青 × 和紙鎏金，沉穩內斂具電影感',
+    name: '方案二：京都嵐山・暮色苔綠與和紙暖金',
+    shortName: '京都苔綠鎏金',
+    englishName: 'Kyoto Moss & Warm Washi',
+    badge: '人文秘境 · 深色',
+    desc: '嵐山暮林墨綠 × 翡翠竹青 × 和紙鎏金，沉穩內斂、富有文化底蘊與電影感',
     isDark: true,
     swatches: ['#10B981', '#EAB308', '#111916'],
     rootBg: 'radial-gradient(circle at top right, #1A2E26 0%, #121D19 52%, #0C1310 100%)',
@@ -93,32 +83,21 @@ export const UNIFIED_PALETTES: Record<string, any> = {
     pillActive: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 border-emerald-400 shadow-sm',
     pillInactive: 'bg-[#131F1B]/80 text-[#9DB0A8] border-emerald-900/70 hover:border-emerald-500/60 hover:text-emerald-300',
     logBg: 'bg-[#0C1310]/95 text-emerald-100/90 border-emerald-900/60',
-    dotColor: 'bg-emerald-400',
-    cssVars: {
-      '--os-text-primary': '#F3F6F4',
-      '--os-text-secondary': '#B2C4BC',
-      '--os-text-muted': '#789086',
-      '--os-border': '#1E3A30',
-      '--os-accent': '#34D399',
-      '--os-quote-bg': 'rgba(16,185,129,0.10)',
-      '--os-code-bg': '#101A16',
-      '--os-code-text': '#6EE7B7',
-      '--os-pre-bg': '#0C1310',
-      '--os-pre-text': '#D1FAE5',
-    } as React.CSSProperties
+    dotColor: 'bg-emerald-400'
   },
   nordic_fjord: {
     id: 'nordic_fjord',
-    name: '方案三：極光峽灣',
-    shortName: '極光峽灣',
-    badge: '科技深色',
-    desc: '挪威峽灣深靛 × 冰河極光青 × 晚霞珊瑚橘，冷暖視覺張力強',
+    name: '方案三：北歐極光・峽灣深靛與珊瑚晚霞',
+    shortName: '北歐峽灣極光',
+    englishName: 'Nordic Fjord & Sunset Coral',
+    badge: '國際航線 · 深色',
+    desc: '挪威峽灣深靛 × 冰河極光青 × 晚霞珊瑚橘，冷暖視覺張力強、極具探索現代感',
     isDark: true,
     swatches: ['#06B6D4', '#FB7185', '#0F172A'],
     rootBg: 'radial-gradient(circle at top right, #162B45 0%, #0F172A 50%, #090E1A 100%)',
-    ambientGradient: 'from-cyan-500/20 via-rose-500/15 to-indigo-500/20',
+    ambientGradient: 'from-cyan-500/22 via-rose-500/15 to-indigo-500/20',
     sidebarBg: 'bg-[#111B2E]/90 backdrop-blur-xl border-r border-cyan-900/50',
-    headerBg: 'bg-[#111B2E]/80 backdrop-blur-md border-b border-cyan-900/50',
+    headerBg: 'bg-[#111B2E]/80 backdrop-blur-md border-b border-cyan-900/45',
     cardBg: 'bg-[#162238]/95',
     cardSubBg: 'bg-[#0D1524]/90',
     elevatedBg: 'bg-[#1E2E4A]/90',
@@ -137,67 +116,11 @@ export const UNIFIED_PALETTES: Record<string, any> = {
     inputBg: 'bg-[#0D1524]/95 border-cyan-800/60 text-slate-50 placeholder-slate-500 focus:border-cyan-400',
     pillActive: 'bg-gradient-to-r from-cyan-500 to-sky-500 text-slate-950 border-cyan-400 shadow-sm',
     pillInactive: 'bg-[#111B2E]/80 text-slate-400 border-slate-700/80 hover:border-cyan-400/60 hover:text-cyan-300',
-    logBg: 'bg-[#090E1A]/95 text-slate-200 border-cyan-900/60',
-    dotColor: 'bg-cyan-400',
-    cssVars: {
-      '--os-text-primary': '#F8FAFC',
-      '--os-text-secondary': '#CBD5E1',
-      '--os-text-muted': '#94A3B8',
-      '--os-border': '#1E3A5F',
-      '--os-accent': '#22D3EE',
-      '--os-quote-bg': 'rgba(6,182,212,0.10)',
-      '--os-code-bg': '#0D1524',
-      '--os-code-text': '#67E8F9',
-      '--os-pre-bg': '#090E1A',
-      '--os-pre-text': '#E2E8F0',
-    } as React.CSSProperties
-  },
-  champagne_sand: {
-    id: 'champagne_sand',
-    name: '方案四：香檳砂岩',
-    shortName: '香檳砂岩',
-    badge: '暖調護眼',
-    desc: '溫潤香檳奶白 × 砂岩亞麻 × 赤陶銅金，適合長時間閱讀與腳本編寫',
-    isDark: false,
-    swatches: ['#B45309', '#9A3412', '#FAF6F0'],
-    rootBg: 'radial-gradient(circle at top right, #F5ECE0 0%, #FAF6F0 50%, #F1EAE0 100%)',
-    ambientGradient: 'from-amber-300/25 via-orange-200/20 to-stone-300/25',
-    sidebarBg: 'bg-[#FBF8F3]/90 backdrop-blur-xl border-r border-amber-200/70',
-    headerBg: 'bg-[#FBF8F3]/80 backdrop-blur-md border-b border-amber-200/60',
-    cardBg: 'bg-[#FFFCF7]/95',
-    cardSubBg: 'bg-[#F5EFE6]/90',
-    elevatedBg: 'bg-[#EFE5D7]/85',
-    borderColor: 'border-amber-200/80',
-    borderSubtle: 'border-stone-200/90',
-    textPrimary: 'text-stone-900',
-    textSecondary: 'text-stone-700',
-    textMuted: 'text-stone-500',
-    accentText: 'text-amber-700',
-    accentWarmText: 'text-orange-800',
-    accentGradient: 'from-amber-700 via-amber-500 to-orange-600',
-    primaryBtn: 'bg-gradient-to-r from-amber-700 via-amber-600 to-orange-600 text-white font-bold shadow-[0_6px_20px_rgba(180,83,9,0.25)] hover:brightness-105',
-    secondaryBtn: 'bg-amber-600/10 hover:bg-amber-600/20 text-amber-900 border border-amber-300/80',
-    navActive: 'bg-amber-600/15 text-amber-900 border-amber-400/60 shadow-sm',
-    navHover: 'text-stone-600 border-transparent hover:text-amber-800 hover:bg-amber-100/60',
-    inputBg: 'bg-[#FFFCF7] border-amber-200/90 text-stone-900 placeholder-stone-400 focus:border-amber-600',
-    pillActive: 'bg-amber-700 text-white border-amber-700 shadow-sm',
-    pillInactive: 'bg-[#FFFCF7] text-stone-600 border-stone-300/80 hover:border-amber-500 hover:text-amber-800',
-    logBg: 'bg-[#29231E]/95 text-amber-100/90 border-stone-700',
-    dotColor: 'bg-amber-600',
-    cssVars: {
-      '--os-text-primary': '#1C1917',
-      '--os-text-secondary': '#44403C',
-      '--os-text-muted': '#78716C',
-      '--os-border': '#D6CEC2',
-      '--os-accent': '#B45309',
-      '--os-quote-bg': 'rgba(180,83,9,0.08)',
-      '--os-code-bg': '#F1EAE0',
-      '--os-code-text': '#92400E',
-      '--os-pre-bg': '#29231E',
-      '--os-pre-text': '#FEF3C7',
-    } as React.CSSProperties
+    logBg: 'bg-[#090E1A]/95 text-slate-200 border-cyan-950/70',
+    dotColor: 'bg-cyan-400'
   }
 };
+
 
 // ============================================================================
 // 📸 PDF 原生圖表自動辨識與無損向量裁切引擎 (Self-Contained)
@@ -2356,10 +2279,8 @@ function TtsStudio({
 
 
 export default function App() {
- const isCanvasEnv = true;
-  // 🎨 旅遊配色方案狀態 (預設啟用「方案一：地中海蔚藍與晨曦金沙」，可即時一鍵切換三種配色)
-  const [travelColorScheme, setTravelColorScheme] = useState<string>('azure_coast');
-  const palette = TRAVEL_COLOR_SCHEMES[travelColorScheme] || TRAVEL_COLOR_SCHEMES.azure_coast;  const [audienceThemes, setAudienceThemes] = useState({});
+  const isCanvasEnv = typeof window !== 'undefined' ? (!window.location.hostname.includes('vercel.app') && !window.location.hostname.includes('localhost')) : true; // Dynamically detect Canva vs Vercel/Local
+  const [audienceThemes, setAudienceThemes] = useState({});
   const [themeSteps, setThemeSteps] = useState({});
   const [audienceStyles, setAudienceStyles] = useState<any>({});
   const [popularStyles, setPopularStyles] = useState<any[]>([]);
