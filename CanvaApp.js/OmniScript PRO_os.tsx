@@ -8,118 +8,282 @@ import {
   Database, Video, Search, Music, Facebook, MousePointerClick,
   Sliders, Link, RefreshCw, Key, HelpCircle, HardDrive, 
   Eye, Check, ListTodo, Send, Volume2, VolumeX, Download, Zap, X, Copy,
-  Users, Palette, ShieldAlert, BookOpen, Sun, ChevronDown, Award, Lock, ExternalLink, Trash2, Menu, Globe,
+  Users, Palette, ShieldAlert, BookOpen, Sun, Moon, ChevronDown, Award, Lock, ExternalLink, Trash2, Menu, Globe,
   Square, CheckSquare, FileCode, Filter, GraduationCap, EyeOff, PenLine, Loader2, Star, Gift, LogOut, Type,
   Maximize2, Layers } from 'lucide-react';
 
 
 // ============================================================================
-// 🎨 三套旅遊專屬美學配色系統 (Travel Color Palettes)
+// 🎨 四套旅遊專屬統一設計 Token 配色系統 (Unified Design Tokens & Palettes)
 // ============================================================================
+export const DEFAULT_PALETTE_ID = 'morning_salt';
+
 export const TRAVEL_COLOR_SCHEMES: Record<string, any> = {
-  azure_coast: {
-    id: 'azure_coast',
-    name: '方案一：地中海蔚藍與晨曦金沙',
-    shortName: '地中海蔚藍',
-    englishName: 'Azure Coast & Golden Sand',
+  morning_salt: {
+    id: 'morning_salt',
+    name: '方案一：晨曦海鹽（亮色預設）',
+    shortName: '晨曦海鹽',
+    englishName: 'Morning Salt & Azure Coast',
     badge: '清爽旅遊誌 · 亮色',
-    desc: '愛琴海湛藍 × 晨曦琥珀金 × 海風亞麻白，通透明快、最襯托景點實景照片',
+    desc: '澄澈海藍 × 晨曦琥珀金 × 海風亞麻白，明亮通透、最襯托實景景點照片',
     isDark: false,
-    swatches: ['#0284C7', '#F59E0B', '#F4F7FA'],
-    rootBg: 'radial-gradient(circle at top right, #E0F2FE 0%, #F4F7FA 48%, #EEF2F6 100%)',
+    swatches: ['#0284C7', '#F59E0B', '#F8FAFC'],
+    rootBg: 'radial-gradient(circle at top right, #E0F2FE 0%, #F8FAFC 48%, #EEF4F8 100%)',
     ambientGradient: 'from-sky-400/25 via-amber-300/20 to-teal-300/20',
-    sidebarBg: 'bg-white/85 backdrop-blur-xl border-r border-sky-200/70',
-    headerBg: 'bg-white/75 backdrop-blur-md border-b border-sky-200/60',
-    cardBg: 'bg-white/95',
-    cardSubBg: 'bg-slate-50/90',
-    elevatedBg: 'bg-sky-50/80',
-    borderColor: 'border-sky-200/80',
-    borderSubtle: 'border-slate-200/80',
-    textPrimary: 'text-slate-900',
-    textSecondary: 'text-slate-600',
-    textMuted: 'text-slate-400',
-    accentText: 'text-sky-600',
-    accentWarmText: 'text-amber-600',
-    accentGradient: 'from-sky-600 via-cyan-500 to-amber-500',
-    primaryBtn: 'bg-gradient-to-r from-sky-600 via-sky-500 to-cyan-500 text-white font-bold shadow-[0_6px_20px_rgba(2,132,199,0.28)] hover:brightness-105',
-    secondaryBtn: 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 border border-amber-300/80',
-    navActive: 'bg-sky-500/12 text-sky-700 border-sky-400/50 shadow-xs',
-    navHover: 'text-slate-600 border-transparent hover:text-sky-700 hover:bg-sky-50/80',
-    inputBg: 'bg-white border-sky-200/90 text-slate-900 placeholder-slate-400 focus:border-sky-500',
-    pillActive: 'bg-sky-600 text-white border-sky-600 shadow-sm',
-    pillInactive: 'bg-white/90 text-slate-600 border-slate-200 hover:border-sky-400 hover:text-sky-700',
-    logBg: 'bg-slate-900/95 text-slate-200 border-slate-800',
-    dotColor: 'bg-sky-500'
+    cssVars: {
+      '--os-bg': '#F4F7FA',
+      '--os-surface': 'rgba(255, 255, 255, 0.94)',
+      '--os-surface-2': '#F1F5F9',
+      '--os-surface-soft': 'rgba(241, 245, 249, 0.92)',
+      '--os-elevated': 'rgba(224, 242, 254, 0.72)',
+      '--os-hover': 'rgba(224, 242, 254, 0.85)',
+      '--os-border': 'rgba(186, 214, 235, 0.92)',
+      '--os-border-subtle': 'rgba(203, 213, 225, 0.78)',
+      '--os-text': '#0F172A',
+      '--os-text-secondary': '#334155',
+      '--os-text-muted': '#64748B',
+      '--os-accent': '#0284C7',
+      '--os-accent-warm': '#D97706',
+      '--os-accent-soft': 'rgba(2, 132, 199, 0.12)',
+      '--os-accent-contrast': '#FFFFFF',
+      '--os-accent-grad': 'linear-gradient(90deg, #0284C7 0%, #0EA5E9 55%, #0D9488 100%)',
+      '--os-log-bg': '#0F172A',
+      '--os-log-text': '#E2E8F0',
+      '--os-code-bg': '#E2E8F0',
+      '--os-code-text': '#0369A1',
+      '--os-shadow': '0 10px 30px rgba(15, 23, 42, 0.08)',
+      '--os-input-bg': '#FFFFFF',
+      '--os-input-border': '#BAE6FD',
+      '--os-glow': 'rgba(2, 132, 199, 0.22)'
+    }
+  },
+  desert_linen: {
+    id: 'desert_linen',
+    name: '方案二：大漠亞麻與陶土暖陽（亮色）',
+    shortName: '大漠亞麻',
+    englishName: 'Desert Linen & Terracotta',
+    badge: '人文旅記 · 亮色',
+    desc: '溫潤亞麻米白 × 赤陶琥珀橘 × 綠洲松石青，長時間閱讀寫作舒適溫馨',
+    isDark: false,
+    swatches: ['#C2410C', '#0D9488', '#FAF7F2'],
+    rootBg: 'radial-gradient(circle at top right, #FFEDD5 0%, #FAF7F2 50%, #F3EDE4 100%)',
+    ambientGradient: 'from-orange-300/25 via-amber-200/20 to-teal-300/18',
+    cssVars: {
+      '--os-bg': '#FAF7F2',
+      '--os-surface': 'rgba(255, 253, 249, 0.95)',
+      '--os-surface-2': '#F3ECE2',
+      '--os-surface-soft': 'rgba(243, 236, 226, 0.92)',
+      '--os-elevated': 'rgba(255, 237, 213, 0.72)',
+      '--os-hover': 'rgba(254, 215, 170, 0.55)',
+      '--os-border': 'rgba(214, 196, 174, 0.92)',
+      '--os-border-subtle': 'rgba(226, 214, 197, 0.85)',
+      '--os-text': '#292524',
+      '--os-text-secondary': '#57534E',
+      '--os-text-muted': '#78716C',
+      '--os-accent': '#C2410C',
+      '--os-accent-warm': '#0F766E',
+      '--os-accent-soft': 'rgba(194, 65, 12, 0.11)',
+      '--os-accent-contrast': '#FFFFFF',
+      '--os-accent-grad': 'linear-gradient(90deg, #C2410C 0%, #D97706 58%, #0D9488 100%)',
+      '--os-log-bg': '#1C1917',
+      '--os-log-text': '#F5F5F4',
+      '--os-code-bg': '#EFE5D8',
+      '--os-code-text': '#9A3412',
+      '--os-shadow': '0 10px 30px rgba(41, 37, 36, 0.08)',
+      '--os-input-bg': '#FFFDF9',
+      '--os-input-border': '#D6C4AE',
+      '--os-glow': 'rgba(194, 65, 12, 0.2)'
+    }
   },
   kyoto_moss: {
     id: 'kyoto_moss',
-    name: '方案二：京都嵐山・暮色苔綠與和紙暖金',
-    shortName: '京都苔綠鎏金',
+    name: '方案三：京都嵐山・暮色苔綠與和紙暖金',
+    shortName: '京都苔綠',
     englishName: 'Kyoto Moss & Warm Washi',
     badge: '人文秘境 · 深色',
     desc: '嵐山暮林墨綠 × 翡翠竹青 × 和紙鎏金，沉穩內斂、富有文化底蘊與電影感',
     isDark: true,
-    swatches: ['#10B981', '#EAB308', '#111916'],
+    swatches: ['#10B981', '#EAB308', '#121D19'],
     rootBg: 'radial-gradient(circle at top right, #1A2E26 0%, #121D19 52%, #0C1310 100%)',
     ambientGradient: 'from-emerald-500/20 via-amber-500/15 to-teal-600/20',
-    sidebarBg: 'bg-[#131F1B]/90 backdrop-blur-xl border-r border-emerald-900/60',
-    headerBg: 'bg-[#131F1B]/80 backdrop-blur-md border-b border-emerald-900/50',
-    cardBg: 'bg-[#182621]/95',
-    cardSubBg: 'bg-[#101A16]/90',
-    elevatedBg: 'bg-[#1F312B]/90',
-    borderColor: 'border-emerald-800/60',
-    borderSubtle: 'border-emerald-900/50',
-    textPrimary: 'text-[#F3F6F4]',
-    textSecondary: 'text-[#B2C4BC]',
-    textMuted: 'text-[#789086]',
-    accentText: 'text-emerald-400',
-    accentWarmText: 'text-amber-400',
-    accentGradient: 'from-emerald-400 via-teal-300 to-amber-400',
-    primaryBtn: 'bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 text-slate-950 font-bold shadow-[0_6px_22px_rgba(16,185,129,0.28)] hover:brightness-105',
-    secondaryBtn: 'bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/40',
-    navActive: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/50 shadow-sm',
-    navHover: 'text-[#9DB0A8] border-transparent hover:text-emerald-300 hover:bg-emerald-950/60',
-    inputBg: 'bg-[#101A16]/95 border-emerald-800/70 text-[#F3F6F4] placeholder-[#6B8278] focus:border-amber-400/70',
-    pillActive: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 border-emerald-400 shadow-sm',
-    pillInactive: 'bg-[#131F1B]/80 text-[#9DB0A8] border-emerald-900/70 hover:border-emerald-500/60 hover:text-emerald-300',
-    logBg: 'bg-[#0C1310]/95 text-emerald-100/90 border-emerald-900/60',
-    dotColor: 'bg-emerald-400'
+    cssVars: {
+      '--os-bg': '#121D19',
+      '--os-surface': 'rgba(24, 38, 33, 0.94)',
+      '--os-surface-2': '#101A16',
+      '--os-surface-soft': 'rgba(16, 26, 22, 0.92)',
+      '--os-elevated': 'rgba(31, 49, 43, 0.92)',
+      '--os-hover': 'rgba(20, 62, 48, 0.72)',
+      '--os-border': 'rgba(16, 185, 129, 0.28)',
+      '--os-border-subtle': 'rgba(6, 78, 59, 0.55)',
+      '--os-text': '#F3F6F4',
+      '--os-text-secondary': '#B2C4BC',
+      '--os-text-muted': '#7D968B',
+      '--os-accent': '#34D399',
+      '--os-accent-warm': '#FBBF24',
+      '--os-accent-soft': 'rgba(16, 185, 129, 0.16)',
+      '--os-accent-contrast': '#052E16',
+      '--os-accent-grad': 'linear-gradient(90deg, #10B981 0%, #2DD4BF 55%, #FBBF24 100%)',
+      '--os-log-bg': '#0C1310',
+      '--os-log-text': '#D1FAE5',
+      '--os-code-bg': '#101A16',
+      '--os-code-text': '#6EE7B7',
+      '--os-shadow': '0 12px 34px rgba(0, 0, 0, 0.45)',
+      '--os-input-bg': 'rgba(16, 26, 22, 0.95)',
+      '--os-input-border': 'rgba(16, 185, 129, 0.35)',
+      '--os-glow': 'rgba(16, 185, 129, 0.28)'
+    }
   },
   nordic_fjord: {
     id: 'nordic_fjord',
-    name: '方案三：北歐極光・峽灣深靛與珊瑚晚霞',
-    shortName: '北歐峽灣極光',
+    name: '方案四：北歐極光・峽灣深靛與珊瑚晚霞',
+    shortName: '北歐峽灣',
     englishName: 'Nordic Fjord & Sunset Coral',
     badge: '國際航線 · 深色',
-    desc: '挪威峽灣深靛 × 冰河極光青 × 晚霞珊瑚橘，冷暖視覺張力強、極具探索現代感',
+    desc: '挪威峽灣深靛 × 冰河極光青 × 晚霞珊瑚橘，冷暖張力鮮明、極具探索現代感',
     isDark: true,
     swatches: ['#06B6D4', '#FB7185', '#0F172A'],
     rootBg: 'radial-gradient(circle at top right, #162B45 0%, #0F172A 50%, #090E1A 100%)',
     ambientGradient: 'from-cyan-500/22 via-rose-500/15 to-indigo-500/20',
-    sidebarBg: 'bg-[#111B2E]/90 backdrop-blur-xl border-r border-cyan-900/50',
-    headerBg: 'bg-[#111B2E]/80 backdrop-blur-md border-b border-cyan-900/45',
-    cardBg: 'bg-[#162238]/95',
-    cardSubBg: 'bg-[#0D1524]/90',
-    elevatedBg: 'bg-[#1E2E4A]/90',
-    borderColor: 'border-cyan-800/50',
-    borderSubtle: 'border-slate-800/80',
-    textPrimary: 'text-slate-50',
-    textSecondary: 'text-slate-300',
-    textMuted: 'text-slate-400',
-    accentText: 'text-cyan-400',
-    accentWarmText: 'text-rose-400',
-    accentGradient: 'from-cyan-400 via-sky-400 to-rose-400',
-    primaryBtn: 'bg-gradient-to-r from-cyan-400 via-sky-400 to-rose-400 text-slate-950 font-bold shadow-[0_6px_22px_rgba(6,182,212,0.3)] hover:brightness-105',
-    secondaryBtn: 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/40',
-    navActive: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/50 shadow-sm',
-    navHover: 'text-slate-400 border-transparent hover:text-cyan-300 hover:bg-cyan-950/50',
-    inputBg: 'bg-[#0D1524]/95 border-cyan-800/60 text-slate-50 placeholder-slate-500 focus:border-cyan-400',
-    pillActive: 'bg-gradient-to-r from-cyan-500 to-sky-500 text-slate-950 border-cyan-400 shadow-sm',
-    pillInactive: 'bg-[#111B2E]/80 text-slate-400 border-slate-700/80 hover:border-cyan-400/60 hover:text-cyan-300',
-    logBg: 'bg-[#090E1A]/95 text-slate-200 border-cyan-950/70',
-    dotColor: 'bg-cyan-400'
+    cssVars: {
+      '--os-bg': '#0F172A',
+      '--os-surface': 'rgba(22, 34, 56, 0.94)',
+      '--os-surface-2': '#0D1524',
+      '--os-surface-soft': 'rgba(13, 21, 36, 0.92)',
+      '--os-elevated': 'rgba(30, 46, 74, 0.92)',
+      '--os-hover': 'rgba(14, 116, 144, 0.3)',
+      '--os-border': 'rgba(56, 189, 248, 0.26)',
+      '--os-border-subtle': 'rgba(30, 41, 59, 0.85)',
+      '--os-text': '#F8FAFC',
+      '--os-text-secondary': '#CBD5E1',
+      '--os-text-muted': '#94A3B8',
+      '--os-accent': '#22D3EE',
+      '--os-accent-warm': '#FB7185',
+      '--os-accent-soft': 'rgba(6, 182, 212, 0.16)',
+      '--os-accent-contrast': '#082F49',
+      '--os-accent-grad': 'linear-gradient(90deg, #22D3EE 0%, #38BDF8 55%, #FB7185 100%)',
+      '--os-log-bg': '#090E1A',
+      '--os-log-text': '#E2E8F0',
+      '--os-code-bg': '#0D1524',
+      '--os-code-text': '#67E8F9',
+      '--os-shadow': '0 12px 34px rgba(0, 0, 0, 0.48)',
+      '--os-input-bg': 'rgba(13, 21, 36, 0.95)',
+      '--os-input-border': 'rgba(34, 211, 238, 0.32)',
+      '--os-glow': 'rgba(6, 182, 212, 0.28)'
+    }
   }
 };
+
+export function getActivePalette(id?: string | null) {
+  if (id === 'azure_coast') return TRAVEL_COLOR_SCHEMES[DEFAULT_PALETTE_ID];
+  if (id && TRAVEL_COLOR_SCHEMES[id]) return TRAVEL_COLOR_SCHEMES[id];
+  return TRAVEL_COLOR_SCHEMES[DEFAULT_PALETTE_ID];
+}
+
+function PaletteSwitcher({
+  paletteId,
+  onChange,
+  variant = 'sidebar'
+}: {
+  paletteId: string;
+  onChange: (id: string) => void;
+  variant?: 'sidebar' | 'header';
+}) {
+  const active = getActivePalette(paletteId);
+  const palettes = Object.values(TRAVEL_COLOR_SCHEMES);
+
+  if (variant === 'header') {
+    return (
+      <div
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border backdrop-blur-md transition-all"
+        style={{
+          background: 'var(--os-surface)',
+          borderColor: 'var(--os-border)',
+          boxShadow: 'var(--os-shadow)'
+        }}
+        role="group"
+        aria-label="切換介面配色主題"
+      >
+        <Palette className="w-3.5 h-3.5 shrink-0 mr-0.5" style={{ color: 'var(--os-accent)' }} />
+        {palettes.map((p: any) => {
+          const isSelected = p.id === active.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => onChange(p.id)}
+              title={`${p.name}（${p.desc}）`}
+              aria-pressed={isSelected}
+              className="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer"
+              style={{
+                background: isSelected ? 'var(--os-accent-soft)' : 'transparent',
+                color: isSelected ? 'var(--os-accent)' : 'var(--os-text-secondary)',
+                border: isSelected ? '1px solid var(--os-accent)' : '1px solid transparent'
+              }}
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/15"
+                style={{ background: p.swatches[0] }}
+              />
+              <span className="hidden sm:inline whitespace-nowrap">{p.shortName}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="p-2.5 rounded-xl border space-y-2 transition-all"
+      style={{
+        background: 'var(--os-surface-soft)',
+        borderColor: 'var(--os-border-subtle)'
+      }}
+      role="group"
+      aria-label="外觀主題配色"
+    >
+      <div className="flex items-center justify-between px-1">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold" style={{ color: 'var(--os-text-secondary)' }}>
+          {active.isDark ? (
+            <Moon className="w-3.5 h-3.5" style={{ color: 'var(--os-accent-warm)' }} />
+          ) : (
+            <Sun className="w-3.5 h-3.5" style={{ color: 'var(--os-accent-warm)' }} />
+          )}
+          <span>介面配色</span>
+        </div>
+        <span className="text-[10px] font-semibold" style={{ color: 'var(--os-text-muted)' }}>
+          {active.shortName} · {active.isDark ? '深色' : '亮色'}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-1.5">
+        {palettes.map((p: any) => {
+          const isSelected = p.id === active.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => onChange(p.id)}
+              title={p.desc}
+              aria-pressed={isSelected}
+              className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[10px] font-bold border transition-all cursor-pointer text-left"
+              style={{
+                background: isSelected ? 'var(--os-accent-soft)' : 'var(--os-surface)',
+                borderColor: isSelected ? 'var(--os-accent)' : 'var(--os-border-subtle)',
+                color: isSelected ? 'var(--os-accent)' : 'var(--os-text-secondary)'
+              }}
+            >
+              <span className="flex items-center -space-x-1 shrink-0">
+                <span className="w-2.5 h-2.5 rounded-full border border-black/15" style={{ background: p.swatches[0] }} />
+                <span className="w-2.5 h-2.5 rounded-full border border-black/15" style={{ background: p.swatches[1] }} />
+              </span>
+              <span className="truncate">{p.shortName}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 
 // ============================================================================
@@ -448,22 +612,23 @@ function TokenUsageWidget() {
   return (
     <div style={{
       position: 'fixed', bottom: 16, right: 16, zIndex: 9999,
-      background: 'rgba(15,23,42,0.95)', border: '1px solid #334155',
+      background: 'var(--os-surface, rgba(15,23,42,0.95))',
+      border: '1px solid var(--os-border, #334155)',
       borderRadius: 12, padding: isOpen ? '12px 16px' : '8px 14px',
-      color: '#e2e8f0', fontSize: 12, fontFamily: 'monospace',
-      boxShadow: '0 4px 24px rgba(0,0,0,0.5)', minWidth: isOpen ? 260 : 'auto',
-      cursor: 'pointer', backdropFilter: 'blur(8px)', transition: 'all 0.2s',
+      color: 'var(--os-text, #e2e8f0)', fontSize: 12, fontFamily: 'monospace',
+      boxShadow: 'var(--os-shadow, 0 4px 24px rgba(0,0,0,0.5))', minWidth: isOpen ? 260 : 'auto',
+      cursor: 'pointer', backdropFilter: 'blur(10px)', transition: 'all 0.2s',
     }} onClick={() => setIsOpen(o => !o)}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ fontSize: 14 }}>📊</span>
-        <span style={{ color: '#94a3b8' }}>{summary.totalCalls} calls</span>
-        <span style={{ color: '#fbbf24', fontWeight: 'bold' }}>{fmtNum(summary.totalTokens)} tk</span>
-        <span style={{ color: '#34d399', fontWeight: 'bold' }}>{fmtCost(summary.totalCostUsd)}</span>
-        <span style={{ color: '#64748b', fontSize: 10 }}>{isOpen ? '▲' : '▼'}</span>
+        <span style={{ color: 'var(--os-text-secondary, #94a3b8)' }}>{summary.totalCalls} calls</span>
+        <span style={{ color: 'var(--os-accent-warm, #fbbf24)', fontWeight: 'bold' }}>{fmtNum(summary.totalTokens)} tk</span>
+        <span style={{ color: 'var(--os-accent, #34d399)', fontWeight: 'bold' }}>{fmtCost(summary.totalCostUsd)}</span>
+        <span style={{ color: 'var(--os-text-muted, #64748b)', fontSize: 10 }}>{isOpen ? '▲' : '▼'}</span>
       </div>
       {isOpen && (
         <div style={{ marginTop: 10 }}>
-          <div style={{ color: '#64748b', marginBottom: 6, fontSize: 11 }}>本 Session 累計</div>
+          <div style={{ color: 'var(--os-text-muted, #64748b)', marginBottom: 6, fontSize: 11 }}>本 Session 累計</div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <tbody>
               {[
@@ -475,31 +640,38 @@ function TokenUsageWidget() {
                 ['最後模型', summary.lastModel || '-'],
               ].map(([label, val]) => (
                 <tr key={label}>
-                  <td style={{ color: '#94a3b8', padding: '2px 0', paddingRight: 12 }}>{label}</td>
-                  <td style={{ color: '#e2e8f0', textAlign: 'right' }}>{val}</td>
+                  <td style={{ color: 'var(--os-text-secondary, #94a3b8)', padding: '2px 0', paddingRight: 12 }}>{label}</td>
+                  <td style={{ color: 'var(--os-text, #e2e8f0)', textAlign: 'right' }}>{val}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {summary.history.length > 0 && (
             <>
-              <div style={{ color: '#64748b', fontSize: 11, margin: '8px 0 4px' }}>最近呼叫</div>
+              <div style={{ color: 'var(--os-text-muted, #64748b)', fontSize: 11, margin: '8px 0 4px' }}>最近呼叫</div>
               {summary.history.slice(0, 5).map((h, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: 10, marginBottom: 2 }}>
-                  <span style={{ color: '#7c3aed' }}>{h.endpoint}</span>
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--os-text-muted, #64748b)', fontSize: 10, marginBottom: 2 }}>
+                  <span style={{ color: 'var(--os-accent, #7c3aed)' }}>{h.endpoint}</span>
                   <span>{fmtNum(h.total)} tk</span>
-                  <span style={{ color: '#34d399' }}>{fmtCost(h.costUsd)}</span>
+                  <span style={{ color: 'var(--os-accent-warm, #34d399)' }}>{fmtCost(h.costUsd)}</span>
                   <span>{h.durationMs}ms</span>
                 </div>
               ))}
             </>
           )}
           <button
+            type="button"
             onClick={(e) => { e.stopPropagation(); clearLocalSummary(); setSummary(getLocalSummary()); }}
-            style={{ marginTop: 10, width: '100%', padding: '4px 0', background: '#1e293b', border: '1px solid #475569', color: '#94a3b8', borderRadius: 6, cursor: 'pointer', fontSize: 11 }}>
+            style={{
+              marginTop: 10, width: '100%', padding: '4px 0',
+              background: 'var(--os-surface-soft, #1e293b)',
+              border: '1px solid var(--os-border, #475569)',
+              color: 'var(--os-text-secondary, #94a3b8)',
+              borderRadius: 6, cursor: 'pointer', fontSize: 11
+            }}>
             🗑 清除本 Session 統計
           </button>
-          <div style={{ color: '#475569', fontSize: 10, marginTop: 6, textAlign: 'center' }}>後端已持久化至 logs/token-usage.jsonl</div>
+          <div style={{ color: 'var(--os-text-muted, #64748b)', fontSize: 10, marginTop: 6, textAlign: 'center' }}>後端已持久化至 logs/token-usage.jsonl</div>
         </div>
       )}
     </div>
@@ -1807,7 +1979,7 @@ function TtsStudio({
               id="voice-select-main"
               value={globalVoice}
               onChange={(e) => handleGlobalVoiceChange(e.target.value)}
-              className="bg-slate-700 text-white text-xs md:text-sm rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-amber-500 outline-none cursor-pointer max-w-[260px] md:max-w-xs truncate border border-slate-600"
+              className="bg-slate-700 text-stone-100 text-xs md:text-sm rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-amber-500 outline-none cursor-pointer max-w-[260px] md:max-w-xs truncate border border-slate-600"
             >
               <VoiceSelectOptions />
             </select>
@@ -2336,6 +2508,15 @@ export default function App() {
   const [isParsingDoc, setIsParsingDoc] = useState(false);
   const [completedSteps, setCompletedSteps] = useState([1]);
   const [audienceTheme, setAudienceTheme] = useState('heritage');
+  const [paletteId, setPaletteId] = useState<string>(DEFAULT_PALETTE_ID);
+  const activePalette = useMemo(() => getActivePalette(paletteId), [paletteId]);
+  const handlePaletteChange = (nextId: string) => {
+    const resolved = getActivePalette(nextId);
+    setPaletteId(resolved.id);
+    try {
+      localStorage.setItem('os_pro_palette', resolved.id);
+    } catch (e) {}
+  };
   const [apiEndpoints, setApiEndpoints] = useState<Record<string, string>>({});
   
   // 📸 原生多模態圖表自動裁切與視覺定位狀態
@@ -2357,6 +2538,10 @@ export default function App() {
     setIsMounted(true);
     const savedAudienceTheme = localStorage.getItem('os_pro_audienceTheme');
     if (savedAudienceTheme) setAudienceTheme(savedAudienceTheme);
+    try {
+      const savedPalette = localStorage.getItem('os_pro_palette');
+      if (savedPalette) setPaletteId(getActivePalette(savedPalette).id);
+    } catch (e) {}
     try {
       const savedFigs = localStorage.getItem('os_pro_extracted_figures');
       if (savedFigs) {
@@ -4420,20 +4605,30 @@ const handleLogin = async (e: React.FormEvent) => {
   }
 
   return (
-    <div className="flex h-screen text-[#F8FAFC] font-sans overflow-hidden selection:bg-[#8B5CF6]/35 relative z-0" style={{ background: 'radial-gradient(circle at top right, #0D1B2A 0%, #0B131E 50%, #0B0C10 100%)' }}>
-      {/* 沉浸式環境光暈 */}
-      <div className={`fixed inset-0 opacity-15 blur-[120px] bg-gradient-to-br ${audienceThemes[audienceTheme]?.gradient || 'from-[#00FF87]/25 via-[#00F2FE]/20 to-[#8B5CF6]/25'} -z-10 transition-colors duration-1000`} />
+    <div
+      data-os-palette={activePalette.id}
+      className={`flex h-screen font-sans overflow-hidden relative z-0 transition-colors duration-300 ${activePalette.isDark ? 'dark' : ''}`}
+      style={{
+        background: activePalette.rootBg,
+        color: activePalette.cssVars['--os-text'],
+        ...(activePalette.cssVars as React.CSSProperties)
+      }}
+    >
+      {/* 沉浸式環境光暈（隨 activePalette 動態切換） */}
+      <div className={`fixed inset-0 opacity-20 blur-[120px] bg-gradient-to-br ${activePalette.ambientGradient} -z-10 pointer-events-none transition-all duration-1000`} />
       <style dangerouslySetInnerHTML={{__html: `
         .markdown-preview {
           font-family: 'Noto Sans TC', sans-serif;
-          color: #cbd5e1;
+          color: var(--os-text-secondary, #cbd5e1);
           line-height: 1.8;
           font-size: 0.9rem;
         }
         .markdown-preview h1, .markdown-preview h2, .markdown-preview h3, .markdown-preview h4 {
-          color: #f8fafc;
-        .markdown-preview h1 { font-size: 1.5rem; border-bottom: 1px solid #334155; padding-bottom: 0.3em; }
-        .markdown-preview h2 { font-size: 1.3rem; border-bottom: 1px solid #334155; padding-bottom: 0.3em; }
+          color: var(--os-text, #f8fafc);
+          font-weight: 700;
+        }
+        .markdown-preview h1 { font-size: 1.5rem; border-bottom: 1px solid var(--os-border, #334155); padding-bottom: 0.3em; }
+        .markdown-preview h2 { font-size: 1.3rem; border-bottom: 1px solid var(--os-border, #334155); padding-bottom: 0.3em; }
         .markdown-preview h3 { font-size: 1.1rem; }
         .markdown-preview p { margin-bottom: 1em; }
         .markdown-preview ul, .markdown-preview ol { padding-left: 1.5em; margin-bottom: 1em; }
@@ -4460,14 +4655,239 @@ const handleLogin = async (e: React.FormEvent) => {
         .pdf-markdown-content li { margin-bottom: 0.25em; }
         .pdf-markdown-content strong { color: #0F172A; }
 
-        .markdown-preview strong { color: #f1f5f9; font-weight: 700; }
-        .markdown-preview em { color: #94a3b8; font-style: italic; }
-        .markdown-preview blockquote { border-left: 4px solid #6366f1; padding-left: 1em; color: #94a3b8; margin: 1em 0; background: rgba(99,102,241,0.1); padding: 0.5em 1em; border-radius: 4px; }
-        .markdown-preview code { background-color: #1e293b; padding: 0.2em 0.4em; border-radius: 0.25em; font-family: monospace; font-size: 0.85em; color: #818cf8; }
-        .markdown-preview pre { background-color: #0f172a; padding: 1em; border-radius: 0.5em; overflow-x: auto; border: 1px solid #1e293b; margin-bottom: 1em; }
-        .markdown-preview pre code { background-color: transparent; padding: 0; color: #e2e8f0; }
-        .markdown-preview a { color: #818cf8; text-decoration: underline; text-underline-offset: 2px; }
-        .markdown-preview hr { border-color: #334155; margin: 2em 0; }
+        .markdown-preview strong { color: var(--os-text, #f1f5f9); font-weight: 700; }
+        .markdown-preview em { color: var(--os-text-muted, #94a3b8); font-style: italic; }
+        .markdown-preview blockquote {
+          border-left: 4px solid var(--os-accent, #6366f1);
+          color: var(--os-text-secondary, #94a3b8);
+          margin: 1em 0;
+          background: var(--os-accent-soft, rgba(99,102,241,0.1));
+          padding: 0.5em 1em;
+          border-radius: 6px;
+        }
+        .markdown-preview code {
+          background-color: var(--os-code-bg, #1e293b);
+          padding: 0.2em 0.4em;
+          border-radius: 0.25em;
+          font-family: monospace;
+          font-size: 0.85em;
+          color: var(--os-code-text, #818cf8);
+        }
+        .markdown-preview pre {
+          background-color: var(--os-log-bg, #0f172a);
+          padding: 1em;
+          border-radius: 0.5em;
+          overflow-x: auto;
+          border: 1px solid var(--os-border, #1e293b);
+          margin-bottom: 1em;
+        }
+        .markdown-preview pre code { background-color: transparent; padding: 0; color: var(--os-log-text, #e2e8f0); }
+        .markdown-preview a { color: var(--os-accent, #818cf8); text-decoration: underline; text-underline-offset: 2px; }
+        .markdown-preview hr { border-color: var(--os-border, #334155); margin: 2em 0; }
+
+        /* ==============================================================
+           Unified Palette Bridge CSS（以 [class~="..."] 精確配對，免反斜線）
+           讓既有硬編碼 Tailwind hex / 深色 slate 類別同步響應 4 套配色主題
+           ============================================================== */
+        [data-os-palette] [class~="bg-[#0D1B2A]"],
+        [data-os-palette] [class~="bg-[#0D1B2A]/85"],
+        [data-os-palette] [class~="bg-[#0D1B2A]/90"] {
+          background-color: var(--os-surface) !important;
+        }
+        [data-os-palette] [class~="bg-[#0B0C10]/70"],
+        [data-os-palette] [class~="bg-[#0B0C10]/80"] {
+          background-color: var(--os-surface-soft) !important;
+        }
+        [data-os-palette] [class~="bg-[#132236]"],
+        [data-os-palette] [class~="bg-[#132236]/80"] {
+          background-color: var(--os-elevated) !important;
+        }
+        [data-os-palette] [class~="bg-[#0F172A]"] {
+          background-color: var(--os-accent) !important;
+          color: var(--os-accent-contrast) !important;
+        }
+        [data-os-palette] [class~="hover:bg-[#1E293B]"]:hover {
+          background-color: var(--os-accent-warm) !important;
+          color: #FFFFFF !important;
+        }
+        [data-os-palette] [class~="hover:bg-[#0D1B2A]/90"]:hover,
+        [data-os-palette] [class~="hover:bg-[#132236]/80"]:hover {
+          background-color: var(--os-hover) !important;
+        }
+        [data-os-palette] [class~="border-[#10B981]/20"],
+        [data-os-palette] [class~="border-[#10B981]/25"],
+        [data-os-palette] [class~="border-[#10B981]/30"] {
+          border-color: var(--os-border) !important;
+        }
+        [data-os-palette] [class~="border-[#0a0f1d]"] {
+          border-color: var(--os-bg) !important;
+        }
+        [data-os-palette] [class~="hover:border-[#00FF87]/70"]:hover,
+        [data-os-palette] [class~="focus:border-[#00F2FE]/70"]:focus {
+          border-color: var(--os-accent) !important;
+        }
+        [data-os-palette] [class~="bg-[#10B981]"] {
+          background-color: var(--os-accent) !important;
+        }
+        [data-os-palette] [class~="bg-[#10B981]/15"] {
+          background-color: var(--os-accent-soft) !important;
+        }
+        [data-os-palette] [class~="text-[#00FF87]"],
+        [data-os-palette] [class~="text-[#10B981]"],
+        [data-os-palette] [class~="hover:text-[#00FF87]"]:hover,
+        [data-os-palette] [class~="hover:text-[#10B981]"]:hover {
+          color: var(--os-accent) !important;
+        }
+        [data-os-palette] [class~="text-[#F8FAFC]"] {
+          color: var(--os-text) !important;
+        }
+        [data-os-palette] [class~="from-[#10B981]"][class~="to-[#00F2FE]"] {
+          background-image: var(--os-accent-grad) !important;
+          box-shadow: 0 6px 20px var(--os-glow) !important;
+        }
+        [data-os-palette] [class~="text-[#0B0C10]"] {
+          color: var(--os-accent-contrast) !important;
+        }
+        [data-os-palette] [class~="border-slate-700/70"],
+        [data-os-palette] [class~="border-slate-800/80"] {
+          border-color: var(--os-border-subtle) !important;
+        }
+
+        /* 亮色主題（晨曦海鹽 / 大漠亞麻）深色容器與文字自動反轉（含 TtsStudio & Modal） */
+        [data-os-palette="morning_salt"] [class~="bg-slate-950/60"],
+        [data-os-palette="morning_salt"] [class~="bg-slate-950/80"],
+        [data-os-palette="morning_salt"] [class~="bg-slate-950/95"],
+        [data-os-palette="morning_salt"] [class~="bg-slate-900"],
+        [data-os-palette="morning_salt"] [class~="bg-slate-900/50"],
+        [data-os-palette="morning_salt"] [class~="bg-slate-900/60"],
+        [data-os-palette="morning_salt"] [class~="bg-slate-900/90"],
+        [data-os-palette="morning_salt"] [class~="bg-gray-900/90"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-950/60"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-950/80"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-950/95"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-900"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-900/50"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-900/60"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-900/90"],
+        [data-os-palette="desert_linen"] [class~="bg-gray-900/90"] {
+          background-color: var(--os-surface) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="bg-slate-800"],
+        [data-os-palette="morning_salt"] [class~="bg-slate-800/50"],
+        [data-os-palette="morning_salt"] [class~="bg-slate-800/80"],
+        [data-os-palette="morning_salt"] [class~="bg-slate-800/90"],
+        [data-os-palette="morning_salt"] [class~="bg-gray-900/50"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-800"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-800/50"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-800/80"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-800/90"],
+        [data-os-palette="desert_linen"] [class~="bg-gray-900/50"] {
+          background-color: var(--os-surface-2) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="bg-slate-700"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-700"] {
+          background-color: var(--os-input-bg) !important;
+          color: var(--os-text) !important;
+          border-color: var(--os-input-border) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="hover:bg-slate-700"]:hover,
+        [data-os-palette="morning_salt"] [class~="hover:bg-slate-600"]:hover,
+        [data-os-palette="morning_salt"] [class~="hover:bg-slate-800"]:hover,
+        [data-os-palette="desert_linen"] [class~="hover:bg-slate-700"]:hover,
+        [data-os-palette="desert_linen"] [class~="hover:bg-slate-600"]:hover,
+        [data-os-palette="desert_linen"] [class~="hover:bg-slate-800"]:hover {
+          background-color: var(--os-hover) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="from-slate-900"][class~="to-slate-900"],
+        [data-os-palette="desert_linen"] [class~="from-slate-900"][class~="to-slate-900"] {
+          background-image: linear-gradient(90deg, var(--os-elevated), var(--os-surface), var(--os-elevated)) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="bg-amber-950/40"],
+        [data-os-palette="morning_salt"] [class~="bg-amber-950/60"],
+        [data-os-palette="desert_linen"] [class~="bg-amber-950/40"],
+        [data-os-palette="desert_linen"] [class~="bg-amber-950/60"] {
+          background-color: var(--os-accent-soft) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="bg-red-900/40"],
+        [data-os-palette="desert_linen"] [class~="bg-red-900/40"] {
+          background-color: rgba(239, 68, 68, 0.12) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="text-red-200"],
+        [data-os-palette="desert_linen"] [class~="text-red-200"] {
+          color: #B91C1C !important;
+        }
+        [data-os-palette="morning_salt"] [class~="border-slate-800"],
+        [data-os-palette="morning_salt"] [class~="border-slate-700"],
+        [data-os-palette="morning_salt"] [class~="border-slate-700/60"],
+        [data-os-palette="morning_salt"] [class~="border-slate-600"],
+        [data-os-palette="morning_salt"] [class~="border-slate-400/40"],
+        [data-os-palette="morning_salt"] [class~="border-white/40"],
+        [data-os-palette="morning_salt"] [class~="border-gray-700/50"],
+        [data-os-palette="morning_salt"] [class~="border-amber-800/60"],
+        [data-os-palette="desert_linen"] [class~="border-slate-800"],
+        [data-os-palette="desert_linen"] [class~="border-slate-700"],
+        [data-os-palette="desert_linen"] [class~="border-slate-700/60"],
+        [data-os-palette="desert_linen"] [class~="border-slate-600"],
+        [data-os-palette="desert_linen"] [class~="border-slate-400/40"],
+        [data-os-palette="desert_linen"] [class~="border-white/40"],
+        [data-os-palette="desert_linen"] [class~="border-gray-700/50"],
+        [data-os-palette="desert_linen"] [class~="border-amber-800/60"] {
+          border-color: var(--os-border) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="text-slate-100"],
+        [data-os-palette="morning_salt"] [class~="text-slate-200"],
+        [data-os-palette="morning_salt"] [class~="text-stone-100"],
+        [data-os-palette="morning_salt"] [class~="text-stone-200"],
+        [data-os-palette="morning_salt"] [class~="text-gray-200"],
+        [data-os-palette="morning_salt"] [class~="hover:text-stone-200"]:hover,
+        [data-os-palette="morning_salt"] [class~="hover:text-slate-200"]:hover,
+        [data-os-palette="desert_linen"] [class~="text-slate-100"],
+        [data-os-palette="desert_linen"] [class~="text-slate-200"],
+        [data-os-palette="desert_linen"] [class~="text-stone-100"],
+        [data-os-palette="desert_linen"] [class~="text-stone-200"],
+        [data-os-palette="desert_linen"] [class~="text-gray-200"],
+        [data-os-palette="desert_linen"] [class~="hover:text-stone-200"]:hover,
+        [data-os-palette="desert_linen"] [class~="hover:text-slate-200"]:hover {
+          color: var(--os-text) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="text-slate-300"],
+        [data-os-palette="morning_salt"] [class~="text-slate-300/90"],
+        [data-os-palette="morning_salt"] [class~="text-stone-300"],
+        [data-os-palette="desert_linen"] [class~="text-slate-300"],
+        [data-os-palette="desert_linen"] [class~="text-slate-300/90"],
+        [data-os-palette="desert_linen"] [class~="text-stone-300"] {
+          color: var(--os-text-secondary) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="text-slate-400"],
+        [data-os-palette="morning_salt"] [class~="text-slate-400/80"],
+        [data-os-palette="morning_salt"] [class~="text-stone-400"],
+        [data-os-palette="morning_salt"] [class~="text-stone-500"],
+        [data-os-palette="desert_linen"] [class~="text-slate-400"],
+        [data-os-palette="desert_linen"] [class~="text-slate-400/80"],
+        [data-os-palette="desert_linen"] [class~="text-stone-400"],
+        [data-os-palette="desert_linen"] [class~="text-stone-500"] {
+          color: var(--os-text-muted) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="text-amber-100"],
+        [data-os-palette="morning_salt"] [class~="text-amber-300"],
+        [data-os-palette="morning_salt"] [class~="text-amber-400"],
+        [data-os-palette="desert_linen"] [class~="text-amber-100"],
+        [data-os-palette="desert_linen"] [class~="text-amber-300"],
+        [data-os-palette="desert_linen"] [class~="text-amber-400"] {
+          color: var(--os-accent-warm) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="text-green-300"],
+        [data-os-palette="desert_linen"] [class~="text-green-300"] {
+          color: #047857 !important;
+        }
+        [data-os-palette="morning_salt"] [class~="bg-slate-400"],
+        [data-os-palette="desert_linen"] [class~="bg-slate-400"] {
+          background-color: var(--os-surface-2) !important;
+        }
+        [data-os-palette="morning_salt"] [class~="placeholder-slate-500"]::placeholder,
+        [data-os-palette="desert_linen"] [class~="placeholder-slate-500"]::placeholder {
+          color: var(--os-text-muted) !important;
+        }
       `}} />
       
       {/* Mobile Drawer Overlay */}
@@ -4648,16 +5068,8 @@ const handleLogin = async (e: React.FormEvent) => {
         <div className="p-4 border-t border-slate-700/70 space-y-3">
 
 
-          {/* Light Mode Switcher */}
-          <button className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:text-[#00FF87] text-xs hover:bg-[#0D1B2A]/90 transition-all">
-            <div className="flex items-center gap-2.5">
-              <Sun className="w-4 h-4 text-slate-400" />
-              <span className="font-medium text-slate-400 text-[11px]">淺色模式</span>
-            </div>
-            <div className="w-8 h-4 rounded-full bg-[#0B0C10]/70 flex items-center p-0.5 justify-start">
-              <div className="w-3 h-3 rounded-full bg-[#0B0C10]/700" />
-            </div>
-          </button>
+          {/* 4 套統一設計 Token 配色切換器 */}
+          <PaletteSwitcher paletteId={activePalette.id} onChange={handlePaletteChange} variant="sidebar" />
         </div>
       </aside >     
 
@@ -4668,18 +5080,17 @@ const handleLogin = async (e: React.FormEvent) => {
         <header className="h-16 bg-transparent border-b-0 flex items-center justify-between px-4 lg:px-6 z-10 shrink-0 gap-4">
           <div className="flex items-center gap-3 flex-1 lg:flex-none lg:w-96">
             <button 
+              type="button"
               onClick={() => setIsMobileMenuOpen(true)}
               className="lg:hidden p-2 -ml-2 text-slate-400 hover:text-[#00FF87] transition-colors"
-           
+              aria-label="開啟側邊選單"
             >
               <Menu className="w-5 h-5" />
             </button>
-            
           </div>
-  
-           
-
-            
+          <div className="flex items-center gap-2 shrink-0">
+            <PaletteSwitcher paletteId={activePalette.id} onChange={handlePaletteChange} variant="header" />
+          </div>
         </header>
 
         {/* --- Central Main Content Panels --- */}
@@ -4694,7 +5105,7 @@ const handleLogin = async (e: React.FormEvent) => {
                 {/* Glowing Background Glows */}
                 <div className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[100px] opacity-40 transition-colors duration-1000 -z-10 pointer-events-none ${curTheme.ambientGlow || 'bg-slate-200'}`} />
 
-                <div className="w-full max-w-2xl bg-[#0D1B2A]/90/70 backdrop-blur-md border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl p-6 md:p-8 relative space-y-6 my-auto shrink-0">
+                <div className="w-full max-w-2xl bg-[#0D1B2A]/90 backdrop-blur-md border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl p-6 md:p-8 relative space-y-6 my-auto shrink-0">
                   {/* Glowing Top Frame Accent Line */}
                   <div className={`absolute left-0 right-0 top-0 h-[2px] rounded-t-3xl bg-gradient-to-r ${curTheme.gradient}`} />
                   
@@ -4702,7 +5113,7 @@ const handleLogin = async (e: React.FormEvent) => {
                     // --- 密碼輸入模式 (和輸入主題模式相同) ---
                     <>
                       <div className="text-center space-y-2">
-                        <div className="w-16 h-16 bg-gradient-to-br from-[#10B981] via-[#00FF87] to-[#00F2FE] text-[#0B0C10] font-bold shadow-[0_0_20px_rgba(0,255,135,0.28)] hover:-translate-y-0.5 rounded-full shadow-md rounded-2xl flex items-center justify-center shadow-lg mx-auto mb-6">
+                        <div className="w-16 h-16 bg-gradient-to-br from-[#10B981] via-[#00FF87] to-[#00F2FE] text-[#0B0C10] font-bold shadow-[0_0_20px_rgba(0,255,135,0.28)] hover:-translate-y-0.5 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-transform">
                           <Lock className="w-8 h-8 text-[#0B0C10]" />
                         </div>
 <h2 className="text-2xl md:text-3xl font-black tracking-tight text-[#F8FAFC]">
@@ -4764,7 +5175,7 @@ const handleLogin = async (e: React.FormEvent) => {
 
                       <form onSubmit={handleLogin} className="space-y-4 mt-6">
                         <div className="relative group">
-                          <div className="absolute -inset-0.5 bg-gradient-to-r from-[#10B981] via-[#00FF87] to-[#00F2FE] text-[#0B0C10] font-bold shadow-[0_0_20px_rgba(0,255,135,0.28)] hover:-translate-y-0.5 rounded-full shadow-md rounded-2xl blur opacity-15 group-hover:opacity-25 transition duration-1000"></div>
+                          <div className="absolute -inset-0.5 bg-gradient-to-r from-[#10B981] via-[#00FF87] to-[#00F2FE] rounded-2xl blur opacity-15 group-hover:opacity-25 transition duration-1000 pointer-events-none"></div>
                           <input 
                             type="password"
                             placeholder="輸入授權碼"
@@ -4894,7 +5305,7 @@ const handleLogin = async (e: React.FormEvent) => {
                       )}
                     </div>
                     <div className="relative group">
-                      <div className="absolute -inset-0.5 bg-gradient-to-r from-[#10B981] via-[#00FF87] to-[#00F2FE] text-[#0B0C10] font-bold shadow-[0_0_20px_rgba(0,255,135,0.28)] hover:-translate-y-0.5 rounded-full shadow-md rounded-2xl blur opacity-15 group-hover:opacity-25 transition duration-1000"></div>
+                      <div className="absolute -inset-0.5 bg-gradient-to-r from-[#10B981] via-[#00FF87] to-[#00F2FE] rounded-2xl blur opacity-15 group-hover:opacity-25 transition duration-1000 pointer-events-none"></div>
                       <input 
                         type="text"
                         placeholder={getDynamicThemePlaceholder(audienceTheme)}
@@ -5055,7 +5466,7 @@ const handleLogin = async (e: React.FormEvent) => {
                       {/* Right: 手動分步編輯 */}
                       <button
                         onClick={startManualWorkspace}
-                        className="py-4 rounded-2xl bg-[#0D1B2A]/90 hover:bg-[#132236]/80/80 border border-slate-700/70 text-[#F8FAFC] font-black text-xs flex flex-col items-center justify-center gap-1 transition-all active:scale-98"
+                        className="py-4 rounded-2xl bg-[#0D1B2A]/90 hover:bg-[#132236]/80 border border-slate-700/70 text-[#F8FAFC] font-black text-xs flex flex-col items-center justify-center gap-1 transition-all active:scale-98"
                       >
                         <div className="flex items-center gap-2 text-[#F8FAFC]">
                           <Sliders className="w-4 h-4 text-slate-400" />
@@ -5123,7 +5534,7 @@ const handleLogin = async (e: React.FormEvent) => {
                 
                 {/* Steps Navigator Left Column */}
                 <div className="relative shrink-0 h-full flex flex-col">
-                  <div className="relative flex flex-col border-r border-slate-700/70 bg-[#0D1B2A]/90/10 transition-all duration-300 h-full backdrop-blur-sm">
+                  <div className="relative flex flex-col border-r border-slate-700/70 bg-[#0D1B2A]/90 transition-all duration-300 h-full backdrop-blur-sm">
                     {isGlobalMaster && (
                       <button
                         onClick={() => setIsStepFlowHidden(!isStepFlowHidden)}
@@ -5483,7 +5894,7 @@ const handleLogin = async (e: React.FormEvent) => {
                             />
                             {/* 📸 Step 1 論文原生圖表資產庫橫向面板 */}
                             {activeStep === 1 && (Object.keys(extractedFigures).length > 0 || isCroppingFigures) && (
-                              <div className="border-t border-[#10B981]/25 bg-[#0B0C10]/70/90 dark:bg-slate-900/90 backdrop-blur-md p-3.5 z-10 shrink-0">
+                              <div className="border-t border-[#10B981]/25 bg-[#0B0C10]/80 dark:bg-slate-900/90 backdrop-blur-md p-3.5 z-10 shrink-0">
                                 <div className="flex items-center justify-between mb-2">
                                   <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -5891,7 +6302,7 @@ const handleLogin = async (e: React.FormEvent) => {
                         { title: 'Neon Coding Vibes', style: 'Lofi Cyberpunk', dur: '01:45' },
                         { title: 'The travelpreneur Spirit', style: 'Acoustic Bright', dur: '02:30' }
                       ].map((track) => (
-                        <div key={track.title} className="flex items-center justify-between p-3 rounded-xl bg-[#0D1B2A]/90/30 border border-[#10B981]/20 hover:border-purple-500/30 transition-all">
+                        <div key={track.title} className="flex items-center justify-between p-3 rounded-xl bg-[#0D1B2A]/90 border border-[#10B981]/20 hover:border-purple-500/30 transition-all">
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 rounded bg-purple-500/10 flex items-center justify-center text-[#10B981]">
                               <Music className="w-4 h-4" />
@@ -5933,7 +6344,7 @@ const handleLogin = async (e: React.FormEvent) => {
             <div className="flex-1 p-6 overflow-y-auto bg-transparent custom-scrollbar">
               <div className="max-w-4xl mx-auto space-y-6">
                 
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#0D1B2A]/85 backdrop-blur-xl backdrop-blur-md p-4 rounded-2xl border border-[#10B981]/25 shadow-sm">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#0D1B2A]/85 backdrop-blur-xl p-4 rounded-2xl border border-[#10B981]/25 shadow-sm">
                   <div>
                     <h3 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2.5">
                       <BookOpen className="w-5 h-5 text-emerald-400" />
@@ -5980,7 +6391,7 @@ const handleLogin = async (e: React.FormEvent) => {
                          {extremeSource === 'step4' ? 'STEP 4 擴散式影音文案 (9:16)' : 'STEP 2 主軸腳本文案 (16:9)'}
                        </h4>
                      </div>
-                     <div className="p-4 bg-[#0B0C10]/700 text-white font-mono text-sm leading-relaxed overflow-y-auto custom-scrollbar whitespace-pre-wrap" style={{ height: 'calc(100vh - 250px)' }}>
+                     <div className="p-4 bg-[var(--os-log-bg)] text-[var(--os-log-text)] font-mono text-sm leading-relaxed overflow-y-auto custom-scrollbar whitespace-pre-wrap" style={{ height: 'calc(100vh - 250px)' }}>
                        {stepContents[extremeSource === 'step4' ? 4 : 2] || "尚無內容"}
                      </div>
                   </div>
@@ -6066,8 +6477,8 @@ const handleLogin = async (e: React.FormEvent) => {
                           }}
                           className={`flex-1 md:flex-none px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 border ${
                             globalIncludeVoiceoverInPrompt
-                              ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 hover:bg-emerald-500/20'
-                              : 'bg-[#0B0C10]/700/10 border-slate-400/40 text-slate-300 hover:bg-[#132236]/800/20'
+                              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-500/25'
+                              : 'bg-[#132236] border-slate-700/70 text-slate-300 hover:bg-[#0D1B2A]/90'
                           }`}
                           title="一鍵全選/取消：決定生圖時是否將各分鏡卡片的旁白加入繪圖 Prompt（畫面字卡維持固定生成）"
                         >
@@ -6137,7 +6548,7 @@ const handleLogin = async (e: React.FormEvent) => {
                             {/* Image Placeholder or Actual Image */}
                             <div className="relative aspect-video bg-slate-400 group">
                               {isGenerating ? (
-                                <div className="absolute inset-0 flex items-center justify-center flex-col bg-[#0B0C10]/70/80 backdrop-blur-sm z-10">
+                                <div className="absolute inset-0 flex items-center justify-center flex-col bg-[#0B0C10]/80 backdrop-blur-sm z-10">
                                   <Loader2 className="w-6 h-6 text-[#00FF87] animate-spin mb-2" />
                                   <span className="text-[10px] text-emerald-600 font-bold">Generating...</span>
                                 </div>
@@ -6422,7 +6833,7 @@ const handleLogin = async (e: React.FormEvent) => {
             </div>
 
             {/* Active Engine Card */}
-            <div className="border-transparent border border-slate-700/70 p-4 rounded-xl flex flex-col gap-2 shadow-[0_2px_10px_rgb(0,0,0,0.02)] relative overflow-hidden">
+            <div className="border border-slate-700/70 p-4 rounded-xl flex flex-col gap-2 shadow-[0_2px_10px_rgb(0,0,0,0.02)] relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-[#10B981] to-emerald-300"></div>
               <div className="flex items-center gap-2.5 pl-2">
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
@@ -6431,7 +6842,7 @@ const handleLogin = async (e: React.FormEvent) => {
               <div className="text-xl font-black tracking-widest text-[#F8FAFC] pl-2 mt-1">
                 PRO
               </div>
-              <div className="grid grid-cols-2 gap-2  text-[14px] text-slate-400 font-mono mt-3 border-transparent border-t border-slate-800/80 pt-3 pl-2">
+              <div className="grid grid-cols-2 gap-2  text-[14px] text-slate-400 font-mono mt-3 border-t border-slate-800/80 pt-3 pl-2">
                 <div>Uptime: <span className="text-[#10B981] font-bold">99.99%</span></div>
                 <div>Latency: <span className="text-[#F8FAFC] font-bold">1.2s</span></div>
               </div>
@@ -6439,8 +6850,8 @@ const handleLogin = async (e: React.FormEvent) => {
           </div>
 
           {/* _> 系統與日誌 (Log Terminal Box) */}
-          <div className="flex-1 flex flex-col overflow-hidden border-transparent border border-slate-700/70 shadow-[0_2px_10px_rgb(0,0,0,0.02)] rounded-2xl">
-            <div className="flex items-center justify-between px-4 py-3 border-transparent border-b border-slate-800/80 bg-transparent">
+          <div className="flex-1 flex flex-col overflow-hidden border border-slate-700/70 shadow-[0_2px_10px_rgb(0,0,0,0.02)] rounded-2xl">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800/80 bg-transparent">
               <div className="flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-slate-400" />
                 <h4 className="text-[11px]  font-bold text-[#F8FAFC] uppercase tracking-wider">系統與日誌</h4>
@@ -6476,13 +6887,13 @@ const handleLogin = async (e: React.FormEvent) => {
         </div>
 
         {/* Bottom Part (Matches Left Panel's padding and border-t) */}
-        <div className="p-4 border-transparent border-t border-slate-700/70 space-y-3">
+        <div className="p-4 border-t border-slate-700/70 space-y-3">
           <button
             onClick={() => {
               setActiveTab('creation');
               setViewState('hub');
             }}
-            className="w-full py-3 px-4 text-xs font-bold 'text-slate-400 border-transparent hover:text-[#00FF87] hover:bg-[#132236]/80  border border-slate-700/70 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
+            className="w-full py-3 px-4 text-xs font-bold text-slate-400 hover:text-[#00FF87] hover:bg-[#132236]/80 border border-slate-700/70 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
           >
             <LayoutDashboard className="w-4 h-4" />
             返回創作大廳
@@ -6493,7 +6904,7 @@ const handleLogin = async (e: React.FormEvent) => {
       {/* API Key Modal */}
       {showApiKeyModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
-          <div className="bg-[#0D1B2A]/90/60 backdrop-blur-2xl border-transparent border border-slate-700/70 p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4">
+          <div className="bg-[#0D1B2A]/90 backdrop-blur-2xl border border-slate-700/70 p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2">
                 <Key className="w-6 h-6 text-[#10B981]" />
@@ -6512,7 +6923,7 @@ const handleLogin = async (e: React.FormEvent) => {
                   placeholder="請輸入 Gemini API Key..."
                   value={geminiApiKey}
                   onChange={(e) => setGeminiApiKey(e.target.value)}
-                  className="w-full bg-[#0D1B2A]/90 border-transparent border border-slate-700/70 rounded-xl py-3 pl-12 pr-4 text-sm text-[#F8FAFC] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-inner backdrop-blur-sm"
+                  className="w-full bg-[#0D1B2A]/90 border border-slate-700/70 rounded-xl py-3 pl-12 pr-4 text-sm text-[#F8FAFC] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-inner backdrop-blur-sm"
                 />
               </div>
 
@@ -6542,7 +6953,7 @@ const handleLogin = async (e: React.FormEvent) => {
                   href="https://aistudio.google.com/app/apikey"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3 rounded-xl bg-[#132236] hover:bg-slate-200 text-slate-200 font-bold transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-xl bg-[#132236] hover:bg-[#0D1B2A]/90 text-slate-200 border border-slate-700/70 font-bold transition-colors flex items-center justify-center gap-2"
                 >
                   前往申請 Gemini API
                 </a>
@@ -6865,7 +7276,7 @@ const handleLogin = async (e: React.FormEvent) => {
                 </a>
                 <button
                   onClick={() => setPreviewFigureModal(null)}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-100 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
                 >
                   <X className="w-5 h-5" />
                 </button>
