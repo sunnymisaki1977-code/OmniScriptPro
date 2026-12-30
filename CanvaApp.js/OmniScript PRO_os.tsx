@@ -3421,7 +3421,7 @@ export default function App() {
 
   const getThemeLabel = (themeId: string) => {
     const map: Record<string, string> = {
-      heritage: '民俗信仰', senao: '神腦國際', travelpreneur: '旅遊生活',
+      heritage: '民俗信仰', senao: '通訊 3 C', travelpreneur: '旅遊生活',
       brandVisual: '品牌視覺', spatialAesthetics: '空間美學', eventVisual: '活動視覺',
       food: '美食探店', pet: '寵物照護', fintech: '財經知識',
       story: '銘印說書', 'thesis': '論文轉譯', proposal: '商務提案',
@@ -5136,7 +5136,7 @@ const handleLogin = async (e: React.FormEvent) => {
                             { label: '💼 商務提案', code: '未開放', showCode: true, enabled: false },
                             { label: '🎓 EdTech 知識賦能', code: '未開放', showCode: true, enabled: false },
                             { label: '🏛️ 民俗信仰・文化傳承', code: '未開放', showCode: true, enabled: false },
-                            { label: '💄 神腦國際・通路行銷', code: 'senao2026', showCode: true, enabled: true },
+                            { label: '💄 通訊 3 C・通路行銷', code: '未開放', showCode: true, enabled: false },
                             { label: '✈️ 旅遊生活・世界漫遊', code: '未開放', showCode: true, enabled: false },
                             { label: '🎨 品牌視覺', code: '未開放', showCode: true, enabled: false },
                             { label: '🏛️ 空間美學', code: '未開放', showCode: true, enabled: false },
